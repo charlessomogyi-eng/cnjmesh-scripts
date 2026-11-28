@@ -2929,3 +2929,6 @@ See the Nov 27 entry in `known-issues.md`. Assistant errors this evening: estima
 ## 2026-11-28 7:33 AM ET - Confirmed: #aprs-rf-nj shows other stations' RF messages
 - [V, Charlie's Discord screenshot] Nov 28 6:09 AM ET (11:09 UTC): an RF message between two other stations (NK1N to NU3E), Via KB2EAR-13* WIDE2-1, posted in #aprs-rf-nj. Neither station is ours. Earlier posts on Nov 20 and Nov 22 (From KE2BSB-1) are also in the screenshot.
 - Charlie confirmed it works and asked for this to be logged.
+
+## 2026-11-28 5:38 PM ET - Looked at the "APRS & Packet" app (OK1SIM)
+- [V, source at 44b10c6] Bluetooth LE only for the standard KISS service UUID, so it will not connect to the TD-H9 directly (AF00 profile). Noted in todos.md as a later try for K2GIA-9 / T-Deck Plus. Nothing installed. An earlier chat reply suggesting its BLE matched the TD-H9 apps was wrong.
