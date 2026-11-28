@@ -135,3 +135,7 @@ Tested the bridge's patterns against lines from the compiled firmware code:
 - The script's "confirmed" `TX / MESSAGE` example shows a full sender call, but
   the 3.2.4 source cuts 3 characters off it. One captured line would settle
   which is right.
+
+## Jon N7UV's dashboard (Discord, Nov 28 2026)
+
+Charlie asked Jon on Nov 26 whether his RXT dashboard is shared in a repo. Jon replied Nov 28 that he had not thought of it and would have to clean it up so it is customizable. No repo and no date yet. Nothing to act on; if it appears, compare it with this dashboard before borrowing anything, and keep the credit line for Jon in any shared version.
