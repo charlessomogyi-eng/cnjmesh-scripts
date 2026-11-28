@@ -139,3 +139,15 @@ Tested the bridge's patterns against lines from the compiled firmware code:
 ## Jon N7UV's dashboard (Discord, Nov 28 2026)
 
 Charlie asked Jon on Nov 26 whether his RXT dashboard is shared in a repo. Jon replied Nov 28 that he had not thought of it and would have to clean it up so it is customizable. No repo and no date yet. Nothing to act on; if it appears, compare it with this dashboard before borrowing anything, and keep the credit line for Jon in any shared version.
+
+## NJ LoRa APRS build-out plan (drafted Nov 28 2026, not started)
+
+Goal (Charlie): make NJ as busy with LoRa APRS as Arizona, using Jon N7UV's network as the example (mountaintop digipeaters linked to each other, RXT telemetry). NJ has no mountains, so the equivalent is height: tall buildings, water towers, ridgelines.
+
+- **Open decision, SF12 vs SF7:** NJ and the US default is SF12 (about 3.3 s for an 80 byte packet); Arizona runs SF7 (about 0.17 s, roughly 20 times the capacity) and the two cannot hear each other. Start on SF12; revisit once more stations exist.
+- **Unknown:** whether any NJ stations are on RF near K2GIA-10. The NJ contacts in the repo (KC2BPP-1, N2YDC-1 and -5) came through APRS-IS, not over the air. No public NJ digipeater list was found. Not yet checked: whether 433.775 MHz in NJ needs any coordination.
+- **Order:** (1) dashboard baseline for a few days; (2) start guide, which also becomes the LoRa APRS section for cnjmesh.me (buy this, flash this, these settings; no infrastructure details); (3) one post with a dashboard screenshot; (4) first digipeater sites chosen from the gaps the baseline shows.
+- **Where to post:** CNJ Mesh, MeshCore NJ and Central/South NJ Meshtastic Discords (K2GIA-10 traffic already relays to a `lora-aprs-70cm` channel on two of them); the "Meshtastic - New Jersey" Facebook group; local ham clubs and county groups, since a digipeater needs a licensed control operator. Not the ham-radio-lora-aprs Google group (global, low yield for NJ hosts; Charlie decided earlier not to post there).
+- **The ask:** a licensed ham with a high spot hosts a 433 MHz digipeater, buying their own board (about $30-60); Charlie supplies the guide and flashing help.
+- **Website:** the start guide is drafted in this folder first; moving it into `website/` needs Charlie's OK because another chat owns that area.
+- **Gate:** the dashboard install on cnjmesh3 is on hold until the mesh ops chat settles the cnjmesh3 address.
