@@ -144,6 +144,7 @@ Charlie asked Jon on Nov 26 whether his RXT dashboard is shared in a repo. Jon r
 
 Goal (Charlie): make NJ as busy with LoRa APRS as Arizona, using Jon N7UV's network as the example (mountaintop digipeaters linked to each other, RXT telemetry). NJ has no mountains, so the equivalent is height: tall buildings, water towers, ridgelines.
 
+- **SF7 for messaging (looked at Nov 28):** SF7 would carry messages and acks far better (about 20 times the capacity), but costs about 14 dB of sensitivity (SF7 about -123 dBm, SF12 about -137 dBm at 125 kHz; roughly 3 to 5 times less reach per hop by a rough estimate) and splits NJ from SF12 stations. Arizona offsets the range loss with mountain sites; NJ is flat. Decision: stay on SF12 until the baseline shows who is out there. If NJ later wants messaging, consider a separate SF7 channel on its own radio, since one radio cannot listen on both.
 - **Open decision, SF12 vs SF7:** NJ and the US default is SF12 (about 3.3 s for an 80 byte packet); Arizona runs SF7 (about 0.17 s, roughly 20 times the capacity) and the two cannot hear each other. Start on SF12; revisit once more stations exist.
 - **Unknown:** whether any NJ stations are on RF near K2GIA-10. The NJ contacts in the repo (KC2BPP-1, N2YDC-1 and -5) came through APRS-IS, not over the air. No public NJ digipeater list was found. Not yet checked: whether 433.775 MHz in NJ needs any coordination.
 - **Order:** (1) dashboard baseline for a few days; (2) start guide, which also becomes the LoRa APRS section for cnjmesh.me (buy this, flash this, these settings; no infrastructure details); (3) one post with a dashboard screenshot; (4) first digipeater sites chosen from the gaps the baseline shows.
@@ -181,3 +182,7 @@ What members of the NYMe community said about Ramble and APRS. Chat remarks, not
 9. **Treat lora-aprs.org as secondary.** Verify settings and numbers against firmware docs or source. *Applied:* airtime numbers in this folder come from the formula, not the site.
 10. **Show what each station runs.** *To apply:* add device identification from the tocall list (for example APLRG1 for CA2RXU iGate; `APZRMB` for Ramble if confirmed) to the dashboard station table. Public data, no outreach needed.
 11. **Visibility on aprs.fi matters to newcomers** (see lesson 4).
+
+## Possible partners (idea from Charlie, Nov 28 2026, not started)
+
+Two active NYMe members (one tried Ramble on LoRa APRS 433.775; one has a small LoRa APRS net in Suffolk County) are interested in APRS and may be willing to help grow NJ. Plan: wait until the dashboard has a few days of real data so there is something to show; then one friendly message with one specific, small ask (a test transmission to see whether K2GIA-10 hears it, and which settings their net uses). Use public material first (aprs-deviceid, Ramble's page) before asking for anything.
