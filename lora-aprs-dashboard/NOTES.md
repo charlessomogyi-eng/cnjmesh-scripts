@@ -163,3 +163,21 @@ Each lesson says where it gets applied. "Applied" means already done; "To apply"
 5. **Map pins can be placeholders.** Jon says Mingus is drawn on the map but is not installed there. *To apply:* the dashboard should label station positions as reported, not verified.
 6. **Do not edit shared docs for an address that is not confirmed.** The cnjmesh3 address change (.186 to .187 and back) cost two commits. *Applied:* host address stays as written until the mesh ops chat confirms it. *To apply:* when the install happens, put the address in one place in INSTALL.md.
 7. **Arizona has no network website to copy.** Its only public view found is Jon's personal RXT dashboard plus aprs.fi. *Applied:* the cnjmesh.me start guide is a real gap for NJ to fill.
+
+## NYMe Discord #ramble-app, APRS thread (read Nov 28 2026 from screenshots, posts about a month old)
+
+What members of the NYMe community said about Ramble and APRS. Chat remarks, not verified; names left out on purpose.
+
+- **Ramble has experimental APRS.** It is switched on in settings with a call sign. It sends and receives APRS text messages, status, position and bulletins. It has its own "custom frame" for longer messages and reactions, which the author says may change in breaking ways. A Kenwood TH-D75 showed a "Test response" sent from Ramble. For 2 m, Ramble relies on a TNC with KISS support and the TNC does the AFSK.
+- **Ramble on LoRa APRS 433.775 MHz was tried.** Raw packets in the screenshot used the tocall `APZRMB` (probably Ramble's) with path `WIDE1-1,WIDE2-1`. The tester said it mostly just works, but the default 125 kHz SF12 is dreadfully slow, and there is hardly any network.
+- **The NY-area LoRa APRS network is thin.** One member ran a LoRa APRS node for a while and got zero packets. Another said there is "exactly zero network" for LoRa APRS. Another gets 2 to 3 hops on Long Island, mostly from a local club's devices, and has a small net going in Suffolk County.
+- **Culture:** the tester found LoRa APRS is oriented around tracking and discourages chat. Several said APRS use is mostly about reaching the nearest iGate and showing up on aprs.fi.
+- **lora-aprs.org:** one member called the settings page "slop-py". The page's 1.3 s figure for an SF12 position packet (seen quoted in the thread, not through a summarizer) disagrees with our Semtech-formula figure of 3.28 s for 80 bytes.
+- **Useful for us:** the `aprsorg/aprs-deviceid` repo (tocall list) maps a packet's destination field to a device or app.
+
+### More lessons
+
+8. **Tracking network, not a chat network.** *To apply:* the NJ pitch and the start guide say so plainly: 433.775 SF12 is for positions and short messages; heavy chat does not belong there. Do not recruit Meshtastic/MeshCore people with a "chat" promise.
+9. **Treat lora-aprs.org as secondary.** Verify settings and numbers against firmware docs or source. *Applied:* airtime numbers in this folder come from the formula, not the site.
+10. **Show what each station runs.** *To apply:* add device identification from the tocall list (for example APLRG1 for CA2RXU iGate; `APZRMB` for Ramble if confirmed) to the dashboard station table. Public data, no outreach needed.
+11. **Visibility on aprs.fi matters to newcomers** (see lesson 4).
