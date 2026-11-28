@@ -151,3 +151,15 @@ Goal (Charlie): make NJ as busy with LoRa APRS as Arizona, using Jon N7UV's netw
 - **The ask:** a licensed ham with a high spot hosts a 433 MHz digipeater, buying their own board (about $30-60); Charlie supplies the guide and flashing help.
 - **Website:** the start guide is drafted in this folder first; moving it into `website/` needs Charlie's OK because another chat owns that area.
 - **Gate:** the dashboard install on cnjmesh3 is on hold until the mesh ops chat settles the cnjmesh3 address.
+
+## Lessons learned (running list; add one whenever we find something)
+
+Each lesson says where it gets applied. "Applied" means already done; "To apply" means waiting on something.
+
+1. **Check before suggesting outreach.** Repo docs and the web come first (RXT was already documented in `docs/lora-aprs-reference.md`; asking Jon was unnecessary). *Applied:* standing working rule for this project.
+2. **Infrastructure goes high, users stay where people live.** Arizona's digipeaters sit on mountains and ridges; the ordinary stations cluster in Phoenix. *Applied:* NJ build-out plan above picks host sites by height. *To apply:* the baseline should show which direction K2GIA-10 hears least.
+3. **Channel capacity is the limit at SF12.** An 80 byte packet is about 3.3 s on the air at SF12, about 0.17 s at SF7. Jon's dashboard shows ToA %, the share of channel busy time a station used. *To apply:* add a per-station and whole-channel airtime share to this dashboard (`aprs.airtime()` already exists).
+4. **Public maps may need APRS-IS or a syslog feed.** The firmware sets the L symbols and, as far as we can tell, maps like Arizona's are built from APRS-IS data; K2GIA-10 has APRS-IS off, so it would not appear. This is an inference, not confirmed. *To apply:* decide per digipeater, later, whether to feed lora-aprs.live (syslog) while staying RF-only on APRS-IS.
+5. **Map pins can be placeholders.** Jon says Mingus is drawn on the map but is not installed there. *To apply:* the dashboard should label station positions as reported, not verified.
+6. **Do not edit shared docs for an address that is not confirmed.** The cnjmesh3 address change (.186 to .187 and back) cost two commits. *Applied:* host address stays as written until the mesh ops chat confirms it. *To apply:* when the install happens, put the address in one place in INSTALL.md.
+7. **Arizona has no network website to copy.** Its only public view found is Jon's personal RXT dashboard plus aprs.fi. *Applied:* the cnjmesh.me start guide is a real gap for NJ to fill.
