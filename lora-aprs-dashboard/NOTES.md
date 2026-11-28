@@ -186,3 +186,13 @@ What members of the NYMe community said about Ramble and APRS. Chat remarks, not
 ## Possible partners (idea from Charlie, Nov 28 2026, not started)
 
 Two active NYMe members (one tried Ramble on LoRa APRS 433.775; one has a small LoRa APRS net in Suffolk County) are interested in APRS and may be willing to help grow NJ. Plan: wait until the dashboard has a few days of real data so there is something to show; then one friendly message with one specific, small ask (a test transmission to see whether K2GIA-10 hears it, and which settings their net uses). Use public material first (aprs-deviceid, Ramble's page) before asking for anything.
+
+## Ramble 0.2.0 (Android) hands-on findings (Nov 28 2026, Charlie's phone)
+- Install: sideloaded APK; Settings > Experimental features ("adds licensed protocols and multi-node") must be ON, then a new "Licensed protocols" section appears (toggle + callsign, entered without SSID, plus "APRS networks" and "APRS identities").
+- APRS network form (Add network): Protocol APRS, Region, Frequency (default 144.390), Baud (default 1200); note on screen says Ramble cannot tune a KISS TNC. So APRS in Ramble is the 2 m KISS-TNC path; no LoRa 433.775 option seen yet (dropdowns not yet checked). No auto-discovery of existing APRS stations.
+- Meshtastic network form: Name, Community, Protocol, Region, Frequency, then Bandwidth and Spread Factor fill in from the frequency ("LongFast @ slot 20"), plus a Public channel toggle. It is a profile only until a node is added.
+- Add Node: Protocol Meshtastic or Multi-node; Connection BLE or TCP. BLE scan listed only nearby nodes.
+- IMPORTANT: on first connect Ramble warns "Ramble does not use presets" and WRITES the network's explicit frequency, bandwidth and spread factor (and public channel name if defined) to the node. Connect it only to bench nodes, never gateways or the main roof node.
+- Tested on KPN8 (bench Heltec V3, 2.8 alpha, Long Fast): connected, showed node name, channel list (Primary, CentralNJ, KPCOMMS, KPTESTING) and live traffic with SNR/RSSI and the last relay path.
+- KPN8 now has explicit radio values (same numbers as Long Fast slot 20) instead of the preset; re-select Long Fast in the Meshtastic app to restore the preset if the 2.8 bench test needs it.
+- Lesson 12: read an app's connect dialog before accepting; this one changes the node.
