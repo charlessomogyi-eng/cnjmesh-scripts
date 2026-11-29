@@ -2932,3 +2932,10 @@ See the Nov 27 entry in `known-issues.md`. Assistant errors this evening: estima
 
 ## 2026-11-28 5:38 PM ET - Looked at the "APRS & Packet" app (OK1SIM)
 - [V, source at 44b10c6] Bluetooth LE only for the standard KISS service UUID, so it will not connect to the TD-H9 directly (AF00 profile). Noted in todos.md as a later try for K2GIA-9 / T-Deck Plus. Nothing installed. An earlier chat reply suggesting its BLE matched the TD-H9 apps was wrong.
+
+## 2026-11-29 — LoRa APRS: Charlie wants K2GIA-10 to be an iGate again
+
+- Stated by Charlie: he does not want to intermingle LoRa APRS and 2 m APRS operations, so each technology should have its own iGate (K2GIA-1 for 2 m, K2GIA-10 for LoRa).
+- This differs from the Aug 28 record in `docs/lora-aprs-reference.md`, which turned K2GIA-10's APRS-IS off.
+- Not yet applied or checked on the board. Planned in its web UI: Enable APRS-IS connection, Gate APRS-IS Messages to RF, Send beacon via APRS-IS, and remove `RFONLY,NOGATE` from Beacon Path.
+- K2GIA-9: the old to-do to add `RFONLY,NOGATE` would stop K2GIA-10 from gating it (confirmed in iGate firmware V3.2.4 source, `src/aprs_is_utils.cpp`). Reflash discussed, not done; on hold until Charlie confirms what he wants for K2GIA-9.
