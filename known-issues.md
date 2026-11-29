@@ -115,3 +115,8 @@ See `cnjmesh1-operations.md`'s own "Known Issues / Don't Touch" section — not 
 - Fix given: static `10.0.0.186` set on the Pi with `nmcli con mod` (gateway 10.0.0.1, DNS 10.0.0.1 and 8.8.8.8, method manual), then reboot.
 - [V, pasted output ~8:31 PM] `10.0.0.186` answered 4 of 4 pings from cnjmesh1.
 - Not yet checked: that the Pi shows method `manual`, the containers are up, what the router list now shows, why the address changed, Wi-Fi power save on cnjmesh3, and the cnjmesh2 login problem.
+
+**Update Nov 29 2026 ~4:50 PM ET (address settled):**
+- [V, router screenshot] Router list shows cnjmesh3 as Reserved IP `10.0.0.186`, MAC `B8:27:EB:62:6C:5A`.
+- [V, pasted output] SSH login to `somog@10.0.0.186` works; `ipv4.method` is `manual`, address `10.0.0.186/24`; `meshcore-mqtt-bridge` and `meshcore-packet-capture` both `Up 44 hours (healthy)`.
+- Still unknown: why the address changed. Wi-Fi power save not checked.

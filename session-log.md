@@ -2939,3 +2939,8 @@ See the Nov 27 entry in `known-issues.md`. Assistant errors this evening: estima
 - This differs from the Aug 28 record in `docs/lora-aprs-reference.md`, which turned K2GIA-10's APRS-IS off.
 - Not yet applied or checked on the board. Planned in its web UI: Enable APRS-IS connection, Gate APRS-IS Messages to RF, Send beacon via APRS-IS, and remove `RFONLY,NOGATE` from Beacon Path.
 - K2GIA-9: the old to-do to add `RFONLY,NOGATE` would stop K2GIA-10 from gating it (confirmed in iGate firmware V3.2.4 source, `src/aprs_is_utils.cpp`). Reflash discussed, not done; on hold until Charlie confirms what he wants for K2GIA-9.
+
+## 2026-11-29 — cnjmesh3 address settled at 10.0.0.186
+
+- Verified: SSH login works; connection is `manual`, `10.0.0.186/24`; router shows Reserved IP `10.0.0.186`; both MeshCore containers `Up 44 hours (healthy)`.
+- Charlie wants to set up the LoRa APRS dashboard next; the address no longer blocks it.
