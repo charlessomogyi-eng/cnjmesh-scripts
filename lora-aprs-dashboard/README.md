@@ -54,6 +54,8 @@ setting yet that hides them.
 | `app/static/index.html` | the page (no outside scripts or fonts) |
 | `deploy/` | example settings and systemd unit, **not installed** |
 | `tests/` | tests, firmware harness, sample packets, demo |
+| `K2GIA-10-CONSOLE-REFERENCE.md` | every menu and field of K2GIA-10's settings page, with its values (no secrets) |
+| `LORA-APRS-START-GUIDE.md` | the new-user training guide (also the source for the website section) |
 
 Needs Python 3 (tested on 3.13) and, for MQTT only, `paho-mqtt`
 (tested with 1.6.1 and 2.2.0).
