@@ -52,3 +52,11 @@ Charles asked that the website present 500 kHz and 62.5 kHz as two valid options
 
 ## Update 2026-10-16 22:30: deployed
 Charles deployed the corrected `getting-started.html` to cnjmesh.me via Netlify (drag the unzipped live-site folder onto the project overview's "Already built it?" box); confirmed the site looks good. Netlify's deploy showed "1 new file uploaded". Repo backup `website/cnjmesh-me/` was re-synced Oct 16 2026 from files Charles attached (index, about, contact, getting-started, styles.css). `network-news.html` does not exist on the live site (the homepage News link 404s; open todo). Observations: `styles.css` looks stale/unused (each page inlines its own CSS); the homepage has a News nav link that about/contact/getting-started lack. Both are noted only; live site untouched. The homepage includes the public CentralNJ-MC key and the SJMesh/Meshtastic MQTT logins as published site content (already public on cnjmesh.me).
+
+## Update 2026-11-29: LoRa APRS page staged (not deployed)
+
+- New page `website/cnjmesh-me/lora-aprs.html`, built from `website/lora-aprs-guide.md` by `python3 website/tools/build-lora-page.py`. Edit the guide, not the HTML. This replaces `lora-aprs-dashboard/LORA-APRS-START-GUIDE.md` as the public text.
+- "LoRa APRS" added to the header menu on all pages; header CSS tightened so five or more links fit.
+- Checked live the same day (page summaries via web fetch, not raw files): the home page already shows "CNJ Malla Secondary Site" and the count of 8, and Getting started already shows the Meshtastic 2.8 section, so the Oct 30 to Nov 6 repo changes are live. `website/pending/getting-started.html` is older than live; do not deploy it.
+- Still not working: the "Currently unavailable" notice. `index.html` has the page script, but no checker writes `status.json` yet (todo 15).
+- To deploy: follow `docs/website-update-howto.md`. All files in `website/cnjmesh-me/` go together.

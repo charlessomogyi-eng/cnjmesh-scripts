@@ -2944,3 +2944,9 @@ See the Nov 27 entry in `known-issues.md`. Assistant errors this evening: estima
 
 - Verified: SSH login works; connection is `manual`, `10.0.0.186/24`; router shows Reserved IP `10.0.0.186`; both MeshCore containers `Up 44 hours (healthy)`.
 - Charlie wants to set up the LoRa APRS dashboard next; the address no longer blocks it.
+
+## 2026-11-29 — LoRa APRS website page built (not yet uploaded)
+
+- Rewrote the LoRa APRS start guide for the public site and built `lora-aprs.html` with a menu link on all pages. Only mention of Charlie's stations is the K2GIA-9 test note at the bottom (his request).
+- Test note relies on tracker V2.4.3.2 source (`src/msg_utils.cpp`: acks messages to its callsign, answers `ping` with `pong, 73!`). Not tested on air.
+- Checked in firmware source: iGate defaults are SF12 / CR 4/5 in V3.2.4 and V4.0.4, so the earlier "V4 defaults to SF9 / CR 4/7" claim was left out.

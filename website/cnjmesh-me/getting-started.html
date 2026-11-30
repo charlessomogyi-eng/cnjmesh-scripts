@@ -436,6 +436,12 @@ footer a:hover { color: var(--ink); }
 .watch-more a:hover { color: var(--red); text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .livewatch .live-dot { animation: none; } }
 
+/* header fit with the LoRa APRS link (Nov 29 2026) */
+nav.links a { white-space: nowrap; }
+code, .config-block { font-variant-ligatures: none; }
+@media (max-width: 1040px) { .brand-full { display: none; } .brand-short { display: inline; } .brand { white-space: nowrap; } nav.links { gap: 14px; } }
+@media (max-width: 760px) and (min-width: 641px) { .brand { font-size: 1.15rem; } nav.links { gap: 10px; } nav.links a.hide-sm { display: none; } }
+@media (max-width: 640px) { .nav { padding: 10px 24px; } }
 </style>
 </head>
 <body>
@@ -446,6 +452,7 @@ footer a:hover { color: var(--ink); }
     <nav class="links">
       <a href="about.html">About</a>
       <a href="getting-started.html" class="current">Getting started</a>
+      <a href="lora-aprs.html">LoRa APRS</a>
       <a href="index.html#maps" class="hide-sm">Live maps</a>
       <a href="index.html#discords" class="hide-sm">Discords</a>
       <a href="contact.html">Contact</a>
