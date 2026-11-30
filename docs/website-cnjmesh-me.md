@@ -60,3 +60,4 @@ Charles deployed the corrected `getting-started.html` to cnjmesh.me via Netlify 
 - Checked live the same day (page summaries via web fetch, not raw files): the home page already shows "CNJ Malla Secondary Site" and the count of 8, and Getting started already shows the Meshtastic 2.8 section, so the Oct 30 to Nov 6 repo changes are live. `website/pending/getting-started.html` is older than live; do not deploy it.
 - Still not working: the "Currently unavailable" notice. `index.html` has the page script, but no checker writes `status.json` yet (todo 15).
 - To deploy: follow `docs/website-update-howto.md`. All files in `website/cnjmesh-me/` go together.
+- **Deployed 2026-11-29 late evening** (Charlie uploaded the folder; live pages checked the same night). `website/cnjmesh-me/` matches that upload as of this note.
