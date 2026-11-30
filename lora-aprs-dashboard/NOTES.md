@@ -210,3 +210,11 @@ Two active NYMe members (one tried Ramble on LoRa APRS 433.775; one has a small 
 - TNC: TCP KISS server (8001) ON, serial KISS ON, accept own frames ON, APRS bridge off. Anyone on the home LAN who connects to 8001 can make it transmit.
 - Wi-Fi: home 2.4 GHz network; auto-AP on with the firmware's default AP password. OTA username/password empty. NTP GMT offset still -4 (summer); it is -5 since Nov 1.
 - Reading the backup file needs no change on the board; the file holds plaintext passwords and stays out of the repo.
+
+## Nov 29 2026: first live end-to-end test (K2GIA-9 to K2GIA-10)
+
+- Dashboard on cnjmesh3 installed and running; K2GIA-10 syslog now goes to cnjmesh3 (10.0.0.186:1514), which forwards unchanged to cnjmesh1. First syslog line (K2GIA-10's own beacon) arrived 17:38:43; the page showed it, firmware 3.2.4, 0 unreadable lines.
+- APRSdroid (phone, Bluetooth SPP, TNC KISS) to K2GIA-9 sent a beacon at 18:32:37; K2GIA-10 digipeated it (path `K2GIA-10*`), seen again by K2GIA-9 12 s later. Same at 06:53 that morning. Addressed messages K2GIA-9 to K2GIA-10 work too.
+- The `lora-aprs-70cm-relay` Discord channels were deleted Aug 30 (webhook leak). Charlie made a new `#lora-aprs-70cm-relay` in the Central & South NJ server and a webhook for his MeshCore Discord; the bridge was reinstalled on cnjmesh1 as a systemd service (script swapped for the repo copy, md5 1ed1c2f0...), webhook URLs only in the root-only `/opt/lora-aprs-discord/.env`, never in the repo.
+- Bridge test at 19:32: the real RX line matched the bridge's guessed `RX / MESSAGE` pattern (it was never confirmed before), so received messages do reach Discord.
+- One message produced two Discord posts: "Received" (K2GIA-10 heard it) and "Sent/Relayed" (K2GIA-10 digipeated it). The second shows the sender as `IA-9`: the 3.2.4 firmware drops the first 3 characters of the sender in `TX / MESSAGE` lines. This was predicted from the source and is now seen on a real line. Fix is in the bridge folder (another chat's), not applied.
