@@ -31,7 +31,7 @@ On 2 m, APRS uses 144.390 MHz in North America and is nearly 40 years old. It wo
 LoRa is a spread-spectrum modulation (chirps). The practical effects for APRS:
 
 - **It can decode signals below the noise.** At the settings we use (SF12), a packet decodes down to about **-20 dB signal-to-noise**. Ordinary FM or AFSK needs a signal well above the noise.
-- **It is slow on the air.** An 80-byte packet at our settings takes roughly 3 seconds (our calculation from the Semtech formula). One 70 cm channel is shared by everyone, so we keep beacons infrequent.
+- **It is slow on the air at SF12.** At our settings the bit rate is only about 293 bps, and an 80-byte packet takes roughly 3.3 seconds (our calculation from the Semtech formula). One 70 cm channel is shared by everyone, so airtime is the scarce resource and we keep beacons infrequent. Part 1.4 shows how much a lower spreading factor helps.
 - **The hardware is cheap.** A LilyGO board with an ESP32 and a LoRa chip is about $18. No separate radio, no TNC, no sound card.
 - **It is regular APRS underneath.** The text is the same APRS text. A LoRa APRS iGate can put your packets on aprs.fi, and messages from the internet can come back out over RF.
 
@@ -51,9 +51,28 @@ Every station must use the same radio settings, or they cannot hear each other.
 | Coding rate | **4/5** (the iGate page just shows `5`) |
 | Transmit power | up to 20 dBm on a T3 (we run 20) |
 
-Read this twice: **a station on SF7 cannot hear a station on SF12.** Arizona, Southern California and Sacramento run SF7 with CR 4/6 on the same frequency. The US and world default, and what New Jersey stations use, is SF12 / 4/5. (Sources: lora-aprs.org and our own K2GIA-9 and K2GIA-10 tests.)
+Read this twice: **a station on SF7 cannot hear a station on SF12.** Arizona and Southern California run a low spreading factor on the same frequency (N7UV says a typical packet there is on the air for about 100 ms), and lora-aprs.org lists SF7 for other regions too. The US and world default, and what New Jersey stations use today, is SF12 / 4/5. (Sources: lora-aprs.org and our own K2GIA-9 and K2GIA-10 tests.)
 
 **After you flash, always open the LoRa settings and check them.** Newer firmware may ship with different defaults. A third-party write-up says V4.0.0 of the iGate firmware changed the transmit defaults to SF9 and CR 4/7, and we have not checked that ourselves.
+
+**Airtime by spreading factor.** N7UV (who runs the Arizona network) pointed out how much this setting matters. These are our numbers from the Semtech formula: 125 kHz bandwidth, coding rate 4/5, an 80-byte packet.
+
+| Setting | Bit rate | Time on air |
+|---|---|---|
+| SF12 | 293 bps | about 3.3 s |
+| SF11 | 537 bps | about 1.8 s |
+| SF10 | 977 bps | about 0.86 s |
+| SF9 | 1,758 bps | about 0.45 s |
+| SF8 | 3,125 bps | about 0.26 s |
+| SF7 | 5,469 bps | about 0.14 s |
+| *2 m APRS, 1200-baud AFSK, for comparison* | 1,200 bps | about 0.53 s |
+
+- Each step down in spreading factor roughly **halves the airtime**. Transmitting is also the biggest drain on a battery, so lower SF means longer battery life.
+- **SF9 at 125 kHz is about the same speed as 2 m AFSK**, a little faster. N7UV says performance there is far better than 1200-baud AFSK.
+- The price of a lower SF is sensitivity. The radio chip's datasheet figures are about -7.5 dB signal-to-noise at SF7, -12.5 dB at SF9 and -20 dB at SF12. Shorter packets, but you need a stronger signal.
+- **Coding rate:** N7UV says CR differences do not stop two stations from hearing each other as long as bandwidth and spreading factor match. CR 4/5 gives the fastest rate and CR 4/7 the best error correction. CR 4/6 and 4/8 add no extra benefit. (The iGate firmware we checked does not switch to implicit-header mode, which fits that.)
+
+**What we do in New Jersey for now, and where we want to go.** We start on SF12 / CR 4/5 because it is the common default and what the stations we have heard use, and a station on a different SF cannot hear them. While the network is small and we are still finding out who is on the air, being compatible matters more than being efficient. The long-term goal is the Arizona model: agreed settings, short packets, channel activity detection on, and planned digipeater and iGate sites. Moving everyone to a lower SF would be a coordinated change, so we will discuss it with the local operators as the network grows, not one station at a time.
 
 ### 1.5 Words you will see
 
@@ -97,7 +116,8 @@ You need **433 MHz** hardware. The radio chip is built for one band. A 915 or 86
 
 | Board | Use it for | Buy |
 |---|---|---|
-| **LILYGO T3 LoRa32 V1.6.1** (ESP32, SX1278 radio, 0.96" OLED), about $17.80 | Home digipeater/iGate, or a small tracker that uses your phone for GPS | https://lilygo.cc/products/lora3 (in the **Version** list pick **433 MHz, LILYGO [Q134]**) |
+| **LILYGO T3 LoRa32 V1.6.1** (ESP32, first-generation SX127x radio, 0.96" OLED), about $17.80 | Budget home station, or a small tracker that uses your phone for GPS | https://lilygo.cc/products/lora3 (in the **Version** list pick **433 MHz, LILYGO [Q134]**) |
+| **Heltec WiFi LoRa 32 V3** (ESP32-S3, newer SX1262 radio, OLED), about $17.90 to $19.90 | A home station with better receive and channel-activity detection. N7UV recommends this family over the T3 | https://heltec.org/project/wifi-lora-32-v3/ (choose the **433 MHz** band option) |
 | **LILYGO T-Deck Plus** (keyboard, screen, built-in GPS, 2000 mAh battery), about $70.99 | A standalone mobile tracker and messenger, and a good on-the-road station | https://lilygo.cc/products/t-deck-plus (pick **Frequency: 433 MHz external antenna**; choose the warehouse nearest you) |
 
 Check these before you order:
@@ -105,6 +125,7 @@ Check these before you order:
 - When we looked on Nov 29 2026, **both pages showed "Sold out"**, and every T-Deck Plus option was greyed out. LILYGO stock changes often, and the page may be showing a regional listing. The US and Germany warehouses are options on the page. Look again when you are ready to buy.
 - The T3's box includes the board, a JST battery cable, one antenna and two header pins. The battery is not included. We did not verify that the supplied antenna is the 433 MHz one, so confirm it before you transmit.
 - The T-Deck Plus page lists **two GPS module choices (u-blox and L76K)**. We have not checked which one the tracker firmware likes best.
+- **Why the Heltec V3 is on the list.** N7UV points out that the T3 V1.6.1 uses a first-generation SX127x chip, where channel-activity detection (CAD, the LoRa "listen before you talk") works poorly. He recommends boards with the second-generation SX126x chip, like the Heltec V3, which have better sensitivity and more transmit power. The Heltec V3 is on the firmware's supported-board lists, and its listing shows a 433 MHz option, 20 dBm class power and the same price range as the T3. The T-Deck Plus 433 also uses an SX1262, according to a forum post. We have not flashed or compared these boards ourselves yet, and the Heltec choice in the iGate flasher's board list is unchecked.
 - Do not buy the T3-S3 or other "T3" variants by mistake. Our guide is for the **T3 LoRa32 V1.6.1** (the firmware's README treats V1.6 and V2.1 as the same board).
 
 ### 2.2 Other boards that work
@@ -129,6 +150,8 @@ The firmware authors list many more: T-Beam, Heltec V3, RAK4631, QRP Labs LightG
 ## Part 3. Build a home station (the iGate firmware)
 
 The home station runs **CA2RXU's LoRa APRS iGate/Digipeater firmware**. Despite the name it can be a digipeater, an iGate, or both. Ours is a digipeater only (K2GIA-10).
+
+> **Think twice before digipeating at SF12.** N7UV (Arizona) advises against it. Every repeated packet costs the channel another 3 seconds or so, and a quiet band can afford that, which is why K2GIA-10 does it for now. As stations are added the airtime adds up. Repeating is cheap at a low SF (about 0.14 s at SF7) and costly at SF12. If you only want to hear and be heard on the internet, run as an iGate with Repeater Mode **OFF** (Style B below) and leave repeating to a few planned sites.
 
 ### Step 1. Flash it
 
@@ -210,7 +233,7 @@ Leave blank. It is a list of callsigns you want the station to ignore.
 
 | Setting | Value | Notes |
 |---|---|---|
-| Repeater Mode | **WIDE2 (+WIDE1) Digi** | The other choices are OFF and "WIDE1 (fill-in) Digi". |
+| Repeater Mode | **WIDE2 (+WIDE1) Digi** | The other choices are OFF and "WIDE1 (fill-in) Digi". Use OFF if you only want to be an iGate (see the caution above). |
 | Eco Mode | off (normal mode) | Eco is for solar sites without Wi-Fi. |
 | Backup Digipeater Mode | off | For iGates: if the internet fails, switch to digipeating. |
 
@@ -224,6 +247,8 @@ Leave blank. It is a list of callsigns you want the station to ignore.
 | Rx and Tx Coding Rate | `5` |
 | Rx and Tx Signal Bandwidth | `125000` (125 kHz) |
 | Power | `20` |
+
+**CAD (channel activity detection).** N7UV recommends turning it on whatever network you build. It is the LoRa version of listening before you transmit, so your packets collide less often. He says CA2RXU's firmware has it on by default, and to check the LoRa tab. The 3.2.4 setup page we have does not show a CAD option, and a search of the 3.2.4 source found no channel-scan code, so look at the LoRa tab of the version you flash and turn CAD on if you see it. On the first-generation SX127x chip in the T3, CAD works poorly (per N7UV).
 
 #### Display, Battery, WX Telemetry
 
@@ -415,7 +440,8 @@ We wrote a small web dashboard that reads both feeds and shows a map, a packet l
 - **Beacon sparingly.** Fixed stations: every 15 minutes. Moving stations: SmartBeaconing. A packet takes a few seconds on a shared channel.
 - **Standard path only**: `WIDE1-1,WIDE2-1`.
 - **Fixed stations that you do not want on the internet**: add `RFONLY,NOGATE` to the path.
-- **Pick digipeater sites with care.** Higher is better, but several digipeaters in one area repeat each other's traffic and use up shared airtime.
+- **Pick digipeater sites with care.** Higher is better, but every repeat costs the airtime again (about 3 seconds each at SF12), and several digipeaters in one area repeat each other's traffic.
+- **Turn on CAD** (channel activity detection) if your firmware offers it.
 - **Back up your configuration** and keep the file private.
 - **Change the default passwords** (setup Wi-Fi, web page, OTA).
 
@@ -454,6 +480,7 @@ Frequency      433.775 MHz     Spreading factor  12
 Bandwidth      125 kHz         Coding rate       4/5
 Path           WIDE1-1,WIDE2-1 Beacon (fixed)    every 15 minutes
 Digipeater     WIDE2 (+WIDE1)  Power (T3)        20 dBm
+Airtime, 80 B  SF12 3.3 s   SF9 0.45 s   SF7 0.14 s   (2 m AFSK 0.53 s)
 iGate flash    richonguzman.github.io/lora-igate-web-flasher/installer.html
 Tracker flash  richonguzman.github.io/lora-tracker-web-flasher/installer.html
 Tracker board  T3: "LoRa32 V2.1/1.6.1 TNC (433MHz)"    T-Deck: "T-Deck Plus"
@@ -482,5 +509,8 @@ Not verified, so double-check before publishing:
 - N7UV's Arizona coverage numbers are from his Nov 23 2026 slide deck.
 - The lora-aprs.org numbers (default settings, SF7 regions) were read through a page summarizer, not the page itself.
 - The T-Deck SSID `-8` is a recommendation. Charlie has not confirmed it.
+- Feedback from N7UV on Nov 30 shaped Parts 1.4, 2 and 3. We recomputed his bit-rate and airtime numbers ourselves (SF12 293 bps, 80-byte packet 3.3 s at SF12, 0.45 s at SF9). The sensitivity figures (-7.5, -12.5, -20 dB) are the standard Semtech datasheet values.
+- From N7UV, not independently verified by us: CAD works poorly on the first-generation SX127x chip, CA2RXU's firmware enables CAD by default, CR 4/6 and 4/8 add nothing, and a typical packet in Arizona and Southern California is about 100 ms on the air. We found no CAD setting in the 3.2.4 iGate source, so the "on by default" claim may apply only to newer versions.
+- Heltec V3 433 MHz: the heltec.org listing and Meshtastic's device page both show a 433 MHz option. We did not check current stock, and one heltec.org table lists only 470-510 and 863-928 MHz, so confirm the 433 option when ordering.
 - Placeholders to fill: Discord and contact links (Part 9).
 - Check for any aprs.fi/APRS-IS passcode wording you would rather leave out.
