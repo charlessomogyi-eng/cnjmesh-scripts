@@ -408,6 +408,8 @@ Both are for people who want to collect data or build their own displays.
 | Not on aprs.fi | An iGate must hear you, and your path must not contain `NOGATE` or `RFONLY` |
 | Log times off by an hour | Change the GMT correction |
 
+Still stuck? Ask on the [LoRa APRS Discord](https://discord.gg/Hr77dhxjK5).
+
 # Part 9. Quick reference and join us {#join}
 
 ```
@@ -421,6 +423,10 @@ APRSdroid       TNC (KISS), Bluetooth SPP, Client Mode on
 ```
 
 We want New Jersey to be busy with LoRa APRS. Put up a home station, add a tracker, and tell us what you hear: who is on the air near you, how far your tracker reaches, and which high spots would make good digipeater sites. Find us on the [contact page](contact.html).
+
+## Questions? Join the discussion {#discord}
+
+If you have questions, or want to be part of LoRa APRS discussions, join the [LoRa APRS Discord](https://discord.gg/Hr77dhxjK5).
 
 ## Test your node {#test-node}
 
