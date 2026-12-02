@@ -241,3 +241,5 @@ His points, what we checked, and what we decided.
 - F4MLV firmware (Jon's digipeater mod): not found in searches.
 - Before upgrading K2GIA-10 to V4.x: download a backup, run tests/harness/build.sh and test_firmware.py against V4.0.4 (MIC-E syslog lines changed), check Repeater Mode afterwards.
 - Discord post drafted for the LoRa APRS server; website LoRa APRS page is owned by the other chat (hand-off given to Charlie).
+- Board confirmed by Charlie (Dec 2): K2GIA-10 is a LilyGO T3 V1.6.1 (433 MHz, SX1278); he bought two T3s direct from LILYGO and a T-Deck Plus is on the way (the only three nodes ordered). The "ESP32-S3" line in cnjmesh1-operations.md for K2GIA-10 is wrong (other chat's file, not edited here).
+- Decision Dec 2: leave K2GIA-10 on 3.2.4. V4's main benefit (CAD) is weak on the SX127x chip, and an upgrade means re-entering settings and risking the dashboard's MIC-E matching. Settings backup downloaded first in case. Revisit when the T-Deck arrives or if a Heltec V3 is added.
