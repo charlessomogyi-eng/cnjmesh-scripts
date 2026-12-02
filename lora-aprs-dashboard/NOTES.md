@@ -121,9 +121,13 @@ in the copyright year):
 Before upgrading: run `tests/harness/build.sh` against V4.0.4 and rerun
 `tests/test_firmware.py`.
 
-From a third-party write-up (hamradio.my, not checked in source): V4.0.0
-(Aug 16 2026) changes the transmit defaults to SF9 and CR 4/7, adds channel
-activity detection before transmit, and adds a web page with a live map.
+From a third-party write-up (hamradio.my): V4.0.0 (Aug 16 2026) adds channel
+activity detection before transmit (CAD; the project's releases page also lists
+it for V4.0.0, with a 10 s CAD timeout added in V4.0.2) and a new web page with a
+live map. The write-up also says the transmit defaults changed to SF9 and CR 4/7.
+**That part is wrong:** the iGate source defaults are SF12 / CR 4/5 in both
+V3.2.4 and V4.0.4 (checked Nov 29 2026). Its other claims (digipeater mode
+numbers renumbered, config kept on OTA update) are not checked in source.
 
 ## Seen in `lora-aprs-discord-bridge/` (not changed, outside this folder)
 
