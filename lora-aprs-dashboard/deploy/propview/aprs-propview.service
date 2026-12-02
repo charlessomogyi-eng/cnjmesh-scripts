@@ -1,0 +1,16 @@
+[Unit]
+Description=APRS PropView (receive-only, reads K2GIA-10 KISS port)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=somog
+WorkingDirectory=/home/somog/APRS-PropView
+Environment=PROPVIEW_LAUNCH_BROWSER=none
+ExecStart=/home/somog/APRS-PropView/.venv/bin/python /home/somog/APRS-PropView/main.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
