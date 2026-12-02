@@ -234,3 +234,10 @@ His points, what we checked, and what we decided.
 - **CAD (channel activity detection):** Jon recommends it on; says CA2RXU firmware has it on by default and to check the LoRa tab. In the 3.2.4 source we have there is no CAD or channel-scan code and no setting for it on the LoRa page, so either it is in newer versions only or not present. Check the LoRa tab after any firmware update.
 - **Hardware:** per Jon, the LilyGO T3 V1.6.1 (K2GIA-9 and K2GIA-10) has a first-generation SX127x chip where CAD works poorly; he suggests Heltec V3 (SX1262). Checked: Heltec WiFi LoRa 32 V3 has a 433 MHz option, about $17.90 to $19.90 at heltec.org, up to about 21 dBm; it is in the iGate and tracker supported-board lists (tracker flasher lists "Heltec V3 TNC" and "Heltec V3 + GPS (DIY)"). The T-Deck Plus 433 is SX1262 per a forum post. Not flashed or compared by us yet.
 - Added all of this to LORA-APRS-START-GUIDE.md (Part 1.4 airtime table, Part 2 board table and note, Part 3 digipeating caution and CAD, Part 7, quick reference, editor notes).
+
+## CAD and firmware check, Dec 2 2026
+- K2GIA-10's live LoRa section has no CAD option (screenshot): matches firmware 3.2.4. CAD is in CA2RXU V4.0.0 and later (releases page). The 3.2.4 page shows no version number; the syslog header does.
+- Chip check: LILYGO T3 V1.6.1 = SX1276 (868/915) or SX1278 (433), both SX127x, per LILYGO's pages. That CAD works poorly on SX127x is Jon's claim, not tested by us. Heltec V3 = SX1262, 433 MHz version exists.
+- F4MLV firmware (Jon's digipeater mod): not found in searches.
+- Before upgrading K2GIA-10 to V4.x: download a backup, run tests/harness/build.sh and test_firmware.py against V4.0.4 (MIC-E syslog lines changed), check Repeater Mode afterwards.
+- Discord post drafted for the LoRa APRS server; website LoRa APRS page is owned by the other chat (hand-off given to Charlie).

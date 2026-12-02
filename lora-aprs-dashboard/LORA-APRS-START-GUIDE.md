@@ -125,7 +125,7 @@ Check these before you order:
 - When we looked on Nov 29 2026, **both pages showed "Sold out"**, and every T-Deck Plus option was greyed out. LILYGO stock changes often, and the page may be showing a regional listing. The US and Germany warehouses are options on the page. Look again when you are ready to buy.
 - The T3's box includes the board, a JST battery cable, one antenna and two header pins. The battery is not included. We did not verify that the supplied antenna is the 433 MHz one, so confirm it before you transmit.
 - The T-Deck Plus page lists **two GPS module choices (u-blox and L76K)**. We have not checked which one the tracker firmware likes best.
-- **Why the Heltec V3 is on the list.** N7UV points out that the T3 V1.6.1 uses a first-generation SX127x chip, where channel-activity detection (CAD, the LoRa "listen before you talk") works poorly. He recommends boards with the second-generation SX126x chip, like the Heltec V3, which have better sensitivity and more transmit power. The Heltec V3 is on the firmware's supported-board lists, and its listing shows a 433 MHz option, 20 dBm class power and the same price range as the T3. The T-Deck Plus 433 also uses an SX1262, according to a forum post. We have not flashed or compared these boards ourselves yet, and the Heltec choice in the iGate flasher's board list is unchecked.
+- **Why the Heltec V3 is on the list.** N7UV points out that the T3 V1.6.1 uses a first-generation SX127x chip, where channel-activity detection (CAD, the LoRa "listen before you talk") works poorly. He recommends boards with the second-generation SX126x chip, like the Heltec V3, which have better sensitivity and more transmit power. The T3 V1.6.1 chip family is confirmed from LILYGO's own pages (SX1276 for 868/915 MHz, SX1278 for 433 MHz, both SX127x); the claim that CAD works poorly on it is N7UV's, not tested by us. The Heltec V3 uses an SX1262 and is on the firmware's supported-board lists, and its listing shows a 433 MHz option, 20 dBm class power and the same price range as the T3. The T-Deck Plus 433 also uses an SX1262, according to a forum post. We have not flashed or compared these boards ourselves yet, and the Heltec choice in the iGate flasher's board list is unchecked.
 - Do not buy the T3-S3 or other "T3" variants by mistake. Our guide is for the **T3 LoRa32 V1.6.1** (the firmware's README treats V1.6 and V2.1 as the same board).
 
 ### 2.2 Other boards that work
@@ -248,7 +248,7 @@ Leave blank. It is a list of callsigns you want the station to ignore.
 | Rx and Tx Signal Bandwidth | `125000` (125 kHz) |
 | Power | `20` |
 
-**CAD (channel activity detection).** N7UV recommends turning it on whatever network you build. It is the LoRa version of listening before you transmit, so your packets collide less often. He says CA2RXU's firmware has it on by default, and to check the LoRa tab. The 3.2.4 setup page we have does not show a CAD option, and a search of the 3.2.4 source found no channel-scan code, so look at the LoRa tab of the version you flash and turn CAD on if you see it. On the first-generation SX127x chip in the T3, CAD works poorly (per N7UV).
+**CAD (channel activity detection).** N7UV recommends turning it on whatever network you build. It is the LoRa version of listening before you transmit, so your packets collide less often. CA2RXU's iGate firmware added CAD in **V4.0.0** (16 Aug 2026, listed on the project's releases page), with a 10-second CAD timeout added in V4.0.2; V4.0.4 (14 Oct 2026) was the newest we found. Firmware 3.2.4 has no CAD setting: we checked its source and the live LoRa page of K2GIA-10 (Dec 2 2026), and there is no CAD checkbox. So check the LoRa section of the version you flash and turn CAD on if you see it; if you do not see it, you are on an older version. Before updating, download a backup of your settings and check Repeater Mode afterwards. On the first-generation SX127x chip in the T3, CAD works poorly (per N7UV, not tested by us).
 
 #### Display, Battery, WX Telemetry
 
@@ -441,7 +441,7 @@ We wrote a small web dashboard that reads both feeds and shows a map, a packet l
 - **Standard path only**: `WIDE1-1,WIDE2-1`.
 - **Fixed stations that you do not want on the internet**: add `RFONLY,NOGATE` to the path.
 - **Pick digipeater sites with care.** Higher is better, but every repeat costs the airtime again (about 3 seconds each at SF12), and several digipeaters in one area repeat each other's traffic.
-- **Turn on CAD** (channel activity detection) if your firmware offers it.
+- **Turn on CAD** (channel activity detection) if your firmware offers it. CA2RXU iGate V4.0.0 and later do; 3.2.4 does not.
 - **Back up your configuration** and keep the file private.
 - **Change the default passwords** (setup Wi-Fi, web page, OTA).
 
@@ -510,7 +510,7 @@ Not verified, so double-check before publishing:
 - The lora-aprs.org numbers (default settings, SF7 regions) were read through a page summarizer, not the page itself.
 - The T-Deck SSID `-8` is a recommendation. Charlie has not confirmed it.
 - Feedback from N7UV on Nov 30 shaped Parts 1.4, 2 and 3. We recomputed his bit-rate and airtime numbers ourselves (SF12 293 bps, 80-byte packet 3.3 s at SF12, 0.45 s at SF9). The sensitivity figures (-7.5, -12.5, -20 dB) are the standard Semtech datasheet values.
-- From N7UV, not independently verified by us: CAD works poorly on the first-generation SX127x chip, CA2RXU's firmware enables CAD by default, CR 4/6 and 4/8 add nothing, and a typical packet in Arizona and Southern California is about 100 ms on the air. We found no CAD setting in the 3.2.4 iGate source, so the "on by default" claim may apply only to newer versions.
+- From N7UV, not independently verified by us: CAD works poorly on the first-generation SX127x chip, CA2RXU's firmware enables CAD by default, CR 4/6 and 4/8 add nothing, and a typical packet in Arizona and Southern California is about 100 ms on the air. We found no CAD setting in the 3.2.4 iGate source or on K2GIA-10's live LoRa page, and the releases page lists CAD from V4.0.0, so the "on by default" claim can only apply to V4.x. The F4MLV digipeater firmware N7UV mentioned could not be found in searches.
 - Heltec V3 433 MHz: the heltec.org listing and Meshtastic's device page both show a 433 MHz option. We did not check current stock, and one heltec.org table lists only 470-510 and 863-928 MHz, so confirm the 433 option when ordering.
 - Placeholders to fill: Discord and contact links (Part 9).
 - Check for any aprs.fi/APRS-IS passcode wording you would rather leave out.

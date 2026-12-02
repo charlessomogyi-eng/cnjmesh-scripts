@@ -130,7 +130,7 @@ Page note: "Config LoRa APRS Xmitting settings."
 | Tx Signal Bandwidth | `lora.txSignalBandwidth` | same | `125000` | |
 | Power | `lora.power` | number 0 to 20, dBm | `20` | |
 
-Rx and Tx are set separately. Keep them identical unless there is a plan. There is **no CAD (listen before talk) setting** anywhere on this page in 3.2.4.
+Rx and Tx are set separately. Keep them identical unless there is a plan. There is **no CAD (listen before talk) setting** anywhere on this page in 3.2.4. Confirmed on the live page (Dec 2 2026): Enable LoRa RX/TX on, 433775000 Hz, SF12, CR 5, BW 125 kHz, power 20 dBm, no CAD checkbox. CAD arrived in CA2RXU V4.0.0. The 3.2.4 page does not show a firmware version number; the syslog header (`CA2RXU_LoRa_iGate_3.2.4`) does.
 
 ## Display
 
