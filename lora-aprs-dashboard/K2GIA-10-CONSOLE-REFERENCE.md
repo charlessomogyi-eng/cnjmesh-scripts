@@ -1,5 +1,7 @@
 # K2GIA-10 web console: every menu and field
 
+> **Dec 2 2026: K2GIA-10 now runs V4.0.4.** This reference was written for 3.2.4 and its menus differ from the new V4 page (left menu: Station, Beaconing, Connectivity, APRS-IS, Digipeater, Remote Management, Black List, LoRa, Services, Hardware, WX Telemetry, Administration, About / Info). Field values carried over; the LoRa section now has an Enable CAD switch (on). Re-check this file against the V4 pages before relying on field names.
+
 The settings page of K2GIA-10 (CA2RXU LoRa iGate firmware 3.2.4, open `http://10.0.0.74`). Written Nov 30 2026 so nobody has to guess or re-send screenshots. Ask about any section by its name here.
 
 **Where this came from**
