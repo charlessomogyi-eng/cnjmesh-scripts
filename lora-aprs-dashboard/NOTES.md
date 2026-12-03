@@ -275,3 +275,11 @@ His points, what we checked, and what we decided.
 - **T-Deck keyboard has no "=" key**, which some CA2RXU firmware remote-control functions need (K2GIA-10's manager messages such as ?TX=ON use "="). Do those from a phone client (K2GIA-5 APRSdroid), not the T-Deck. Not verified by us.
 - Jon runs "the F4MLV moricef version" of CA2RXU firmware on the T-Deck. Searched Dec 2: no such build found (same as the earlier digipeater-mod search). CA2RXU's own tracker lists T-Deck Plus support since 2024.10.11.
 - 33 cm: Jon says Phoenix noise is too high to build out there, so 70 cm is the focus. Opinion about Phoenix only.
+
+## Standing lens: "how does this reach Discord?" (Charlie, Dec 2 23:08)
+When we discuss new LoRa APRS ideas, also look at them as Discord relays. Current and candidate relays:
+- **Exists:** text messages heard/sent by K2GIA-10 (lora-aprs-discord-bridge/ at the repo root, owned by another folder; one-way, webhooks in its .env).
+- **Planned:** daily WXBOT forecasts (north/central/south NJ) to the APRS New Jersey Discord (wxbot-relay/, own webhook).
+- **Planned:** NJLORA ANSRVR group mirrored into Discord. One-way first (relay joins the group with its own SSID and posts what arrives). Two-way (Discord to APRS) raises a rules question, since non-hams in Discord would be originating traffic from a licensed station; check before building.
+- **Ideas:** "new NJ station heard" announcements from K2GIA-10's feed; daily digest from the dashboard (stations heard, packets, best RSSI); iGate-down alert to a private channel; NWS severe-weather alert relay.
+- **Design note:** one small relay service logged into APRS-IS as K2GIA-12 (filter g/K2GIA-12) can serve both the WXBOT replies and the NJLORA group, with one webhook per Discord channel. Webhook URLs stay in a local .env, never the repo.
