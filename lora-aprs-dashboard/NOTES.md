@@ -256,3 +256,6 @@ His points, what we checked, and what we decided.
 - **CAD on SX127x vs SX126x, checked Dec 2 (Charlie asked us not to lean on one Discord source):** a vendor guide (nicerf.com) lists SX1276 CAD as preamble-only and SX1262 as full packet; the Gaillard/Pham paper found SX1276 CAD stable to roughly 400 m, SX1262 to roughly 1.3 km; both are blind to weak or distant signals. Jon's claim is directionally supported but "works poorly" is too strong for nearby stations. Also verified on aprs.fi: N7UV-4 is a T-Deck+ tracker on 433.775 running the CA2RXU tracker firmware.
 - **T-Deck role decision (Dec 2):** tracker/messenger only. CA2RXU tracker has a digipeater mode in its emergency menu and no iGate (iGate is a separate firmware); Platy has iGate and digipeater but a mobile iGate or digipeater is discouraged by operators (forum consensus, weak source), and K2GIA-10 already covers home. Keep digi and iGate off on the T-Deck.
 
+
+## Antenna idea (Dec 2 22:08)
+- Charlie wants to keep in mind for LoRa APRS: SignalStuff **Super-Elastic Signal Stick, 440 MHz monoband, SMA male, black**, about $22 (seen on a Google Shopping page). Not bought. Before buying: check which connector each node has (T3 V1.6.1, T-Deck Plus) and that it matches SMA male. 433.775 MHz sits just below the 440 band, so the tuning fit is plausible but unmeasured.
