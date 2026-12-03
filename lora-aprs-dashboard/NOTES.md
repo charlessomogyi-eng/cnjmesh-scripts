@@ -283,3 +283,9 @@ When we discuss new LoRa APRS ideas, also look at them as Discord relays. Curren
 - **Planned:** NJLORA ANSRVR group mirrored into Discord. One-way only, APRS to Discord (relay joins the group with its own SSID and posts what arrives). Charlie does not want Discord-to-APRS.
 - **Ideas:** "new NJ station heard" announcements from K2GIA-10's feed; daily digest from the dashboard (stations heard, packets, best RSSI); iGate-down alert to a private channel; NWS severe-weather alert relay.
 - **Design note:** one small relay service logged into APRS-IS as K2GIA-12 (filter g/K2GIA-12) can serve both the WXBOT replies and the NJLORA group, with one webhook per Discord channel. Webhook URLs stay in a local .env, never the repo.
+
+## Idea: shed weather station (Charlie, Dec 2 23:30)
+- Pasted AI text, checked Dec 2. **2 m route is real:** Byonics WXTrak encodes Peet Bros Ultimeter (and a few others) data as APRS weather and needs a radio. **LoRa route partly checked:** CA2RXU tracker firmware transmits WX from a BME280/BMP280 (since 2023.10; sent only when standing still more than 15 min), and CA2RXU iGate firmware sends BME/BMP280/BME680 weather to APRS-IS. Not found: the "LoRa APRS Meteo firmware" and a LoRa board receiving Misol/Ecowitt sensors; treat as unverified.
+- BME280 = temperature, humidity, pressure only. Wind and rain need a real station (Ecowitt etc.) plus a converter such as ecowitt2aprs on a Pi, which posts to APRS-IS (internet), not RF.
+- Open: tracker firmware (RF only, shed must be in range of K2GIA-10, GPS needed?) vs iGate firmware (needs Wi-Fi at the shed). Check before buying. BME280 outdoors needs a radiation shield; V4 WX page has a temperature correction field.
+- Discord lens: weather beacons gated by K2GIA-10 reach APRS-IS, so the K2GIA-12 relay (filter on the shed's callsign) could post readings to Discord. Current bridge ignores beacons.
