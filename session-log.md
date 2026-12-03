@@ -2955,3 +2955,8 @@ See the Nov 27 entry in `known-issues.md`. Assistant errors this evening: estima
 
 - Charlie uploaded the new site folder to Netlify (reported 11:25 PM). Checked live right after: all five pages load, each header shows "LoRa APRS", and the new page has all nine parts, the LoRa APRS Discord link and the test-node note.
 - Still to do: his own look on phone/computer; on-air `ping` test of the test node; status checker (todo 15) planned next.
+
+## 2026-12-03 (6:25 PM) — KPN9 checked from its screen (Charlie's photos)
+
+- KPN9 is still on **Long Turbo** (home screen "LTurbo"), name "Tst Node So Bruns", fixed GPS, 0 nodes online, channel use 0%. Firmware **2.8.2 (d5f1619)**, the Nov 3 Alpha re-release. Battery 100% at 4.24 V (on USB). Uptime only 2 to 3 minutes at the time, so it had just been powered on or restarted.
+- Wi-Fi: connected to the home 2.4 GHz network, RSSI -62, IP **10.0.0.27**, `meshtastic.local`. "No App Connected". Router reservation for .27 not yet confirmed. `!ID` not read.
