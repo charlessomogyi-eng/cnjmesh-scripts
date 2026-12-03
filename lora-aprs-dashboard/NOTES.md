@@ -269,3 +269,9 @@ His points, what we checked, and what we decided.
 ## In progress: daily WXBOT forecast to Discord (Dec 2)
 - Plan: script logs into APRS-IS as K2GIA-12 (own SSID, not K2GIA-1 which Graywolf holds), asks WXBOT for forecasts (north: Newton 07860 / FWN, central: Charlie's zip / TTN, south: Atlantic City 08401 / ACY), posts to a new webhook for the APRS New Jersey Discord. Runs on cnjmesh1 or cnjmesh3.
 - Test script: wxbot-relay/wxbot_test.py (pushed). Waiting on Charlie to run it and paste the output. Repo shows earlier WXBOT attempts in July were unsuccessful (reason not recorded).
+
+## Message pasted by Charlie Dec 2 23:03 (attributed to Jon N7UV by Charlie; not independently checked)
+- Phoenix digipeaters: all QRP Labs LightGateway Plus V1.0 (already in start guide). Jon's mobile: T-Deck Plus with an in-line bi-directional amp for over 1 W at the antenna; also used a T-Beam Supreme (good GPS only with the u-blox version) and the aprs.fi iPhone app. Portable: T-Deck.
+- **T-Deck keyboard has no "=" key**, which some CA2RXU firmware remote-control functions need (K2GIA-10's manager messages such as ?TX=ON use "="). Do those from a phone client (K2GIA-5 APRSdroid), not the T-Deck. Not verified by us.
+- Jon runs "the F4MLV moricef version" of CA2RXU firmware on the T-Deck. Searched Dec 2: no such build found (same as the earlier digipeater-mod search). CA2RXU's own tracker lists T-Deck Plus support since 2024.10.11.
+- 33 cm: Jon says Phoenix noise is too high to build out there, so 70 cm is the focus. Opinion about Phoenix only.
