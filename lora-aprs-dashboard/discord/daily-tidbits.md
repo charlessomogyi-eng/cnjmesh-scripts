@@ -2,6 +2,9 @@
 
 Short, checked facts Charlie can post one per day. Each says where it was checked. Add new ones at the bottom; move a line to "Posted" with the date when it goes out. No webhooks or personal details belong in this file (public repo).
 
+## Pace
+Baby steps (Charlie, Dec 3): not every day, and nothing that floods the channel. Charlie decides what and when to post; offer a tidbit only when he asks or something worth sharing comes up. The queue below is a pantry, not a schedule.
+
 ## Queue
 
 1. **The standard setup.** US LoRa APRS runs on 433.775 MHz, usually SF12, 125 kHz, coding rate 4/5. One packet takes roughly 3 seconds on the air, so the channel fills up fast; that's why polite, sparse beaconing matters. (Checked: K2GIA-10's settings and the Platy and CA2RXU defaults, Dec 2.)
@@ -19,4 +22,4 @@ Short, checked facts Charlie can post one per day. Each says where it was checke
 - Daily NJ forecasts (WXBOT relay, planned).
 
 ## Posted
-(none yet)
+- Dec 3: the SQ2CPA flasher page (flasher.lora-aprs.pl/en/article/lora-aprs-ca2rxu), shared by Charlie himself.
