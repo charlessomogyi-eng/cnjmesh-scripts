@@ -2,8 +2,8 @@
 """One-off WXBOT test: send one APRS message to WXBOT over APRS-IS and print
 whatever comes back for a while. Nothing is posted anywhere; this only prints.
 
-Usage:  python3 wxbot_test.py <ZIP or "today"> [SSID] [seconds]
-Example: python3 wxbot_test.py 00000 K2GIA-12 60
+Usage:  python3 wxbot_test.py <SSID> <seconds> <query> [<query> ...]
+Example: python3 wxbot_test.py K2GIA-12 90 00000 "00000 tomorrow" EWR
 
 No secrets are stored here. The APRS-IS passcode is computed from the callsign
 with the standard public hash, the same way every APRS client does.
@@ -32,9 +32,9 @@ def message_packet(src: str, dest: str, text: str, msgid: str = "") -> str:
 
 
 def main() -> None:
-    query = sys.argv[1] if len(sys.argv) > 1 else "today"
-    me = sys.argv[2] if len(sys.argv) > 2 else "K2GIA-12"
-    listen_for = int(sys.argv[3]) if len(sys.argv) > 3 else 60
+    me = sys.argv[1] if len(sys.argv) > 1 else "K2GIA-12"
+    listen_for = int(sys.argv[2]) if len(sys.argv) > 2 else 90
+    queries = sys.argv[3:] or ["today"]
 
     s = socket.create_connection(SERVER, timeout=15)
     s.settimeout(5)
@@ -60,8 +60,10 @@ def main() -> None:
                 continue
             print(text)
             if text.startswith("#") and "logresp" in text and not sent:
-                s.sendall(message_packet(me, "WXBOT", query, "1").encode())
-                print(f">>> sent to WXBOT: {query!r}")
+                for n, query in enumerate(queries, start=1):
+                    s.sendall(message_packet(me, "WXBOT", query, str(n)).encode())
+                    print(f">>> sent to WXBOT: {query!r} (msg {n})")
+                    time.sleep(3)
                 sent = True
             elif f"::{me.ljust(9)}:" in text and "{" in text:
                 # WXBOT reply with a message number: ack it so it stops resending.
