@@ -259,3 +259,13 @@ His points, what we checked, and what we decided.
 
 ## Antenna idea (Dec 2 22:08)
 - Charlie wants to keep in mind for LoRa APRS: SignalStuff **Super-Elastic Signal Stick, 440 MHz monoband, SMA male, black**, about $22 (seen on a Google Shopping page). Not bought. Before buying: check which connector each node has (T3 V1.6.1, T-Deck Plus) and that it matches SMA male. 433.775 MHz sits just below the 440 band, so the tuning fit is plausible but unmeasured.
+
+## TODO: NJLORA group on ANSRVR (added Dec 2 23:03, Charlie's call)
+- Goal: a "public channel" for NJ LoRa APRS stations. APRS has no built-in one; ANSRVR groups are the closest (checked Dec 2: aprs.org/cqsrvr.html, newenglanddigitalradio.com, hamwaves APRS queries PDF).
+- Steps when ready: (1) message ANSRVR with `?` to list active groups and confirm NJLORA is free; (2) send ANSRVR `CQ NJLORA <hello text>` from a non-LoRa station (K2GIA-5 APRSdroid or K2GIA-1): this creates the group and makes Charlie the owner; (3) others join with `J NJLORA`; (4) test that K2GIA-10 (Rx+Tx) passes a group message to a LoRa station it has heard (untested).
+- Open questions: do memberships expire after about 12 h (sources conflict)? Own-server alternative: ioreth bot (hickey fork has group distribution over RF and IS).
+- Possible follow-on: mirror the group into the APRS New Jersey Discord (needs a relay; webhook kept out of the repo).
+
+## In progress: daily WXBOT forecast to Discord (Dec 2)
+- Plan: script logs into APRS-IS as K2GIA-12 (own SSID, not K2GIA-1 which Graywolf holds), asks WXBOT for forecasts (north: Newton 07860 / FWN, central: Charlie's zip / TTN, south: Atlantic City 08401 / ACY), posts to a new webhook for the APRS New Jersey Discord. Runs on cnjmesh1 or cnjmesh3.
+- Test script: wxbot-relay/wxbot_test.py (pushed). Waiting on Charlie to run it and paste the output. Repo shows earlier WXBOT attempts in July were unsuccessful (reason not recorded).
