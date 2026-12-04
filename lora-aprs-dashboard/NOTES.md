@@ -208,7 +208,7 @@ Two active NYMe members (one tried Ramble on LoRa APRS 433.775; one has a small 
 - Our gear: K2GIA-9 (LILYGO T3 V1.6.1 tracker) is Bluetooth Classic today, has no config button (any setting change needs the IO15-to-GND fix or a re-flash), Classic pairing failed on the Pixel 7, and it sits on cnjmesh1 USB with a serial log service. Not a good first test board. Better: the T-Deck Plus on its arrival, flashed with CA2RXU Tracker firmware set to BLE + KISS, then Ramble > NJ LORA APRS > Add Node > BLE. A Ramble test message through it is a real transmission on 433.775 with K2GIA.
 
 ## K2GIA-10 settings read from its config backup (Nov 29 2026, secrets deliberately not recorded)
-- APRS-IS: off (server rotate.aprs2.net:14580, filter m/150, gate messages to RF on, objects off). Beacon: via RF only, 15 min, path `WIDE1-1,WIDE2-1,RFONLY,NOGATE`, not via APRS-IS. Digipeater mode 3. Beacon position is the board's own (about 1.5 mi from the house, i.e. town-level); the dashboard map will show that point.
+- (OUT OF DATE, describes K2GIA-10 before Nov 30; APRS-IS and beacon via APRS-IS have been on since Nov 30, confirmed Dec 4) APRS-IS: off (server rotate.aprs2.net:14580, filter m/150, gate messages to RF on, objects off). Beacon: via RF only, 15 min, path `WIDE1-1,WIDE2-1,RFONLY,NOGATE`, not via APRS-IS. Digipeater mode 3. Beacon position is the board's own (about 1.5 mi from the house, i.e. town-level); the dashboard map will show that point.
 - LoRa: RX and TX on, 433.775 MHz, SF12, BW125, CR5, 20 dBm.
 - Syslog on to 10.0.0.181:1514 (Step 8 repoints it to cnjmesh3). MQTT on to 10.0.0.181:1883, topic `aprs-k2gia-10`, user `somog`.
 - TNC: TCP KISS server (8001) ON, serial KISS ON, accept own frames ON, APRS bridge off. Anyone on the home LAN who connects to 8001 can make it transmit.
@@ -369,3 +369,8 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Why 175: straight-line distance from South Brunswick to the far corners of NJ is about 169 km to Cape May Point, 128 km to Salem County, 105 km to High Point. 175 covers all of NJ.
 - Expect little change in what reaches Discord: an internet message is only sent over LoRa if its addressee was heard on RF, so the RF-heard rule is the real limit. The wider circle mostly adds APRS-IS traffic (and pulls in NYC and Philadelphia). Watch the T3 for instability after the change.
 - Older mentions of `m/150` earlier in this file are history.
+
+## Dec 4, 18:06: beacon via APRS-IS confirmed on
+
+- Screenshot of the V4 Beaconing page: "Send beacon via APRS-IS" on, "Send beacon via RF" on, interval 15 minutes, position ambiguity ~110 m. So the APRS-IS server learns K2GIA-10's position every 15 minutes and the `m/175` filter has its center.
+- The older line about "beacon via RF only, not via APRS-IS" (Aug-Nov, before Nov 30) is now marked out of date in place. Not re-checked: the beacon path (RFONLY,NOGATE or not), which lives on a different page.

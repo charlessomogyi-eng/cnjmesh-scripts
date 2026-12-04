@@ -88,7 +88,7 @@ Page note: "Set APRS beacon attributes."
 
 | Label | JSON key | Type / range | Backup value | Notes |
 |---|---|---|---|---|
-| Send beacon via APRS-IS | `beacon.sendViaAPRSIS` | checkbox | off | Turned on Nov 30. |
+| Send beacon via APRS-IS | `beacon.sendViaAPRSIS` | checkbox | off | Default off. Turned on Nov 30; confirmed on in the V4 page Dec 4 2026 (beacon every 15 min, "~110 m forced Ambiguity", via RF also on). This is what gives the `m/` APRS-IS filter its center. |
 | Send beacon via RF | `beacon.sendViaRF` | checkbox | on | |
 | Send beacon now | button | | | Sends one beacon at once. Page text: ignored if APRS-IS and LoRa TX are both disabled. |
 | (Select LoRa Beacon Frequency) | `beacon.beaconFreq` | list | `1` | `0` = Beacon on Rx Freq, `1` = Beacon on Tx Freq. |
