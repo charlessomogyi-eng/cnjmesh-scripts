@@ -2960,3 +2960,10 @@ See the Nov 27 entry in `known-issues.md`. Assistant errors this evening: estima
 
 - KPN9 is still on **Long Turbo** (home screen "LTurbo"), name "Tst Node So Bruns", fixed GPS, 0 nodes online, channel use 0%. Firmware **2.8.2 (d5f1619)**, the Nov 3 Alpha re-release. Battery 100% at 4.24 V (on USB). Uptime only 2 to 3 minutes at the time, so it had just been powered on or restarted.
 - Wi-Fi: connected to the home 2.4 GHz network, RSSI -62, IP **10.0.0.27**, `meshtastic.local`. "No App Connected". Router reservation for .27 not yet confirmed. `!ID` not read.
+
+## 2026-12-03 (evening) — SGA wants to feed Meshview/Malla as a gateway
+
+- SGA (local, direct to KPN6) wants his node to show as a gateway in Meshview "Seen By" (hops + signal).
+- Corrections made: Liam Cottle's broker is uplink-only (our inbound `liamcottle` bridge probably delivers nothing; unverified), so it is not a route for SGA. `mqtt.meshtastic.org` is outbound-only on cnjmesh1; it only feeds Malla2 on cnjmesh2. `mqtt.cnjmesh.me` is tunnel-only (WSS 443), not open to the internet, so nodes can't log in to it directly (ops table fixed, commit 16e22a6).
+- Only route found in the repo: SGA uplinks CentralNJ to `mqtt.sjmesh.net:1883`; `sjmesh-relay` on cnjmesh1 pulls it in. Not yet confirmed that Meshview reads the local topic the relay writes.
+- Next: Charlie runs `grep -n -i "server\|topic" ~/meshview/config.ini` on cnjmesh1; find out which Malla shows "Gateway Diversity 7" and which gateways those are; re-read SGA's MQTT Config screenshot (what his node is set to today); then send SGA the settings. Also fix Getting Started page wording (public broker feeds Malla2, not Meshview) once verified.
