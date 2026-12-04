@@ -334,3 +334,8 @@ When we discuss new LoRa APRS ideas, also look at them as Discord relays. Curren
 
 - `aprs_discord_relay.py watchdog` plus `relay/aprs-discord-watchdog.service/.timer` (every 10 min). Pattern copied from the existing watchdogs: alert once per problem to a private channel (`ALERT_WEBHOOK_URL` in relay.env, never in the repo), recovery message, flag set only after Discord accepts the post, no auto-restart. Checks: relay timer/service active, last forecast run not failed, forecast not stale (30 h), dashboard answering, K2GIA-10 silent for 3 h. `--test-alert` rehearses the route. 65 tests pass.
 - Also seen in passing (outside this folder): `watchdogs/disk-temp-watchdog/watchdog.py` still has the token half of an old webhook URL as a default (the ID part is scrubbed and the webhook was deleted after Aug 30, so it is unusable); worth removing in the repo chat.
+
+## Dec 3, 21:36: where the existing cnjmesh3 alert webhook goes
+
+- On cnjmesh3, `disk-temp-watchdog.service` and `peer-check.service` set `CNJ_DISCORD_WEBHOOK`. A TEST post through that webhook landed in **#cnjmesh** (public community channel, about 29 online), not in a private alerts channel. Worth checking in the repo chat whether disk/temp and peer-check alerts are meant to go there; the graywolf watchdog README says alerts should use the private #cnj-infrastructure-alerts channel.
+- Rule for this folder: never test-post through a webhook until its channel is identified (a GET on the webhook URL returns name and channel id without posting; filter out the token). The relay's ALERT_WEBHOOK_URL on cnjmesh3 was blanked; it needs a webhook from a private channel before the watchdog timer is installed.
