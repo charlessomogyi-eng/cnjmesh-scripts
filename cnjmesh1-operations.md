@@ -222,7 +222,7 @@ docker logs meshcore-packet-capture --tail 10
 | Broker | Host | Port | Username | Password |
 |---|---|---|---|---|
 | Local (cnjmesh1) | localhost | 1883 | meshdev | see Charles |
-| CNJ Mesh public | mqtt.cnjmesh.me | 1883 | meshuser | see Charles |
+| CNJ Mesh public | mqtt.cnjmesh.me | 443 (WSS via Cloudflare Tunnel; not raw 1883, not port-forwarded) | meshuser | see Charles |
 | SJMesh | mqtt.sjmesh.net | 1883 | meshuser | see Compy/KD2QED |
 
 ---
