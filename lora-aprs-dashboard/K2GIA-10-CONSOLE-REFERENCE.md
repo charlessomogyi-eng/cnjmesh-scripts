@@ -80,7 +80,7 @@ Page note: "Enter you APRS-IS server and credentials." (sic)
 | Server | `aprs_is.server` | text | `rotate.aprs2.net` | Each new connection can land on a different server. |
 | Port | `aprs_is.port` | text | `14580` | |
 | Passcode | `aprs_is.passcode` | text | not recorded | Standard APRS-IS passcode for the base callsign (K2GIA). |
-| Filter | `aprs_is.filter` | text | `m/150` | Limits what the internet sends back: stations within 150 km of this station. |
+| Filter | `aprs_is.filter` | text | `m/175` | Limits what the internet sends back: stations within 175 km (about 109 miles) of this station. `m` is "My Range", centered on the iGate's own last beacon position; all APRS-IS filter distances are km. Changed from `m/150` on Dec 4 2026 so the circle reaches Cape May from South Brunswick (169 km). |
 
 ## Beaconing
 

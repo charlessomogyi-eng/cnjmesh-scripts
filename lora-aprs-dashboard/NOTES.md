@@ -362,3 +362,10 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Read cnjmesh1/graywolf-discord/graywolf-discord-bridge.py: it has an RF channel and an Internet channel (two webhooks), posts messages only, drops ack/rej, text under 3 characters, non-printable junk, blocks ANSRVR/9W2KEY-12/CT7AQH-5/OTA, dedupes 120 s, caps 20 posts/min per webhook, and labels RF Direct / RF Message / Internet Message with From, To, Message, Via.
 - `aprs_discord_relay.py rf` now does the same: kind rx goes to the RF channel (`DISCORD_WEBHOOK_RF`), kind tx goes to the Internet channel (`DISCORD_WEBHOOK_IS`), same blocklist (`RF_BLOCKLIST`), min length 3, same post style without Via (syslog TX lines carry no path). 65 tests pass.
 - Why tx = internet: K2GIA-10's APRS-IS has been on since Nov 30 (filter m/150, Gate APRS-IS Messages to RF on; an internet message is sent over LoRa only if its addressee was heard on RF). A TX message may also be a digipeated copy or a query reply; verify with the first dry run.
+
+## Dec 4, 18:03: APRS-IS filter widened to m/175
+
+- K2GIA-10 APRS-IS filter changed from `m/150` to `m/175` on the iGate web page (APRS-IS section, then Save). The number is kilometers (about 109 miles), centered on the iGate's own last beacon position ("My Range").
+- Why 175: straight-line distance from South Brunswick to the far corners of NJ is about 169 km to Cape May Point, 128 km to Salem County, 105 km to High Point. 175 covers all of NJ.
+- Expect little change in what reaches Discord: an internet message is only sent over LoRa if its addressee was heard on RF, so the RF-heard rule is the real limit. The wider circle mostly adds APRS-IS traffic (and pulls in NYC and Philadelphia). Watch the T3 for instability after the change.
+- Older mentions of `m/150` earlier in this file are history.

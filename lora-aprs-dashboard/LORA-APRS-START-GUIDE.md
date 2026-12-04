@@ -207,7 +207,7 @@ Pick a style first.
 | Enable APRS-IS connection | **off** | **on** |
 | Server / Port | `rotate.aprs2.net` / `14580` | same |
 | Passcode | not needed | your APRS-IS passcode (made from your callsign; the manual and aprs.fi explain how) |
-| Filter | `m/150` | `m/150` is what K2GIA-10 has stored. It limits what the internet sends to you to a 150 km range around the station. |
+| Filter | `m/175` | `m/175` is what K2GIA-10 has stored (changed from `m/150` on Dec 4 2026). It limits what the internet sends to you to a 175 km (about 109 mile) range around the station. |
 | Gate APRS-IS Messages to RF | on | on |
 | Gate APRS-IS Objects to RF | off | off |
 | Beacon path | keep `RFONLY,NOGATE` | **remove `RFONLY,NOGATE`** or your own beacon will never reach the internet |
