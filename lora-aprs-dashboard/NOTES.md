@@ -323,3 +323,9 @@ When we discuss new LoRa APRS ideas, also look at them as Discord relays. Curren
 - A Discord member (Komplikated) described a MeshCore ham app branch ("feat/ham-shack"): Net Control (check-ins from callsigns in node names, ICS-309 export), ICS-213/Radiogram forms split across messages, callook.info callsign lookup, POTA/SOTA, ADIF/CSV log export, band-plan warnings (70 cm, 33 cm), grids worked, station-ID dashboard, and APRS-IS that sends only the user's own position (internet only, off by default, own passcode). He also said he is working on an APRS project.
 - Status: "committed locally", i.e. not published. A web search found no public page for it (only the normal MeshCore apps). Not installable yet; ask for a build or link when released.
 - Ideas for us (nothing built): (1) look up heard callsigns on callook.info (verify the API first) to flag which are in NJ, for the "who is near me" check and a "new NJ station" Discord post; (2) relay `listen` mode could watch chosen callsigns (APRS-IS `b/` filter) and post when a MeshCore ham's position shows up on APRS-IS; (3) NJLORA group could double as a simple net, with check-ins visible in Discord.
+
+## Dec 3, 21:21: WXBOT is alive (relay dry run on cnjmesh3)
+
+- `forecast --dry-run` as K2GIA-12 got answers from WXBOT for all three regions within seconds (APRS-IS login verified, server T2PANAMA). Resolves the July "unsuccessful" vs "worked" conflict: it works, at least tonight.
+- A plain zip query returns only the current period, one line each (e.g. "Kendall Park NJ. Tonight,Mostly Cloudy Low 39"). The reply names the nearest NWS point (north zip came back as "3 Miles SE Swartswood NJ"; south as Atlantic City).
+- Next: try `FORECAST_WHEN=tomorrow` for a fuller reply, then one real post, then the 07:00 timer. rf mode and second webhook still to do.
