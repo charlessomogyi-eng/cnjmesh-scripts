@@ -1,0 +1,94 @@
+# LoRa APRS chat handoff (written Thu Dec 3, 2026)
+
+Paste or attach this to start a new LoRa APRS chat. The repo is the source of truth: `charlessomogyi-eng/cnjmesh-scripts`, folder `lora-aprs-dashboard/`. Read `NOTES.md` there first for the full running log.
+
+## 1. Who and the goal
+
+Charlie (K2GIA), Kendall Park NJ, General class. Goal: make New Jersey busy with LoRa APRS the way Arizona is (inspired by N7UV's network). He wants to build a local community: a dashboard, Discord relays, and more NJ stations on air.
+
+## 2. Working rules (Charlie's standing preferences)
+
+- Call him Charlie, rarely. Partnership tone, direct, not tentative.
+- Plain text chat. No multiple-choice prompts.
+- "Check it, don't guess": search the web and check the repo before suggesting anything. Dig deep into tips from other hams, but verify them independently (one Discord source, Jon N7UV, has been wrong before on CAD claims).
+- He runs every command himself. Don't say changes "need his OK"; just give the commands. Each command in its own fenced block, one per block, and say whether it finishes by itself or needs Ctrl+C.
+- Always give full step-by-step instructions before starting any process.
+- Mobile app: short answers (one to two screens), lead with the answer. When he says he's tired, shrink to the fewest steps.
+- Repo is public: no webhooks, no real passwords (openly published community broker passwords are fine), no private keys, no exact home coordinates, nothing about neighbors' equipment. Keep firearms material out of radio chats and the repo.
+- Push repo changes yourself (`git pull` before every push). Another chat handles the rest of the repo; this chat changes only `lora-aprs-dashboard/`.
+- Real .docx files for anything he downloads to his phone.
+- **Discord lens:** for any new LoRa APRS idea, also say how it could be relayed to Discord. Relays are one-way only: APRS to Discord, never Discord to APRS.
+- **Daily tidbits:** baby steps. He decides what and when to post in his NJ APRS Discord. Don't end replies with ready-made posts; offer one only when he asks or something is really worth sharing. Queue lives in `discord/daily-tidbits.md`.
+
+## 3. His LoRa APRS setup
+
+- Frequency 433.775 MHz, SF12, BW125, CR 4/5.
+- **K2GIA-10**: iGate, LilyGO T3 V1.6.1 (SX1278), CA2RXU iGate firmware V4.0.4, CAD on, Rx+Tx, at 10.0.0.74. Syslog (UDP 1514) goes to cnjmesh1 (10.0.0.181); MQTT broker is on cnjmesh1. KISS server on port 8001 only transmits what is sent to it (never echoes received frames).
+- Hosts: cnjmesh1 (Pi 4B, 10.0.0.181), cnjmesh3 (Pi 3B+, 10.0.0.186, runs the dashboard).
+- SSIDs: K2GIA-1 = 2 m Graywolf on cnjmesh1 (digipeater + iGate, holds an APRS-IS login; don't reuse), -5 APRSdroid, -7 TD-H9, -9 T3 tracker, -10 LoRa iGate, -11 PropView, -8 reserved for the T-Deck Plus, **-12 = the new Discord relay's APRS-IS login**, -13 suggested for a future weather station.
+- Hardware ordered: T-Deck Plus (433 MHz, GPS, external antenna) arriving soon, to run CA2RXU tracker firmware as K2GIA-8. He has two T3s bought direct from LilyGO. He is not buying the RPC Electronics ESP32-LoRa SAK ($65 board only).
+- Keep in mind: SignalStuff Signal Stick 440 SMA-M (about $22) as a possible antenna; check connector types on the T3 V1.6.1 and T-Deck Plus before buying anything.
+
+## 4. What exists in `lora-aprs-dashboard/`
+
+| Path | What |
+|---|---|
+| `app/` | The dashboard: collector plus web page, runs on cnjmesh3 port 8090. Reads K2GIA-10's syslog (and optional MQTT). `/api/summary`, `/api/packets?limit=N` (max 500; fields include kind rx/tx/crc, sender, transmitter, rssi, snr, type, info, header, ts). Modeled on N7UV's RXT dashboard. Parser labels weather packets but doesn't decode them. |
+| `deploy/` | env example, systemd unit, PropView files. |
+| `relay/` | **New today.** One-way APRS to Discord relay (see section 5). |
+| `wxbot-relay/wxbot_test.py` | One-off test that messages WXBOT and prints replies. Charlie has not run it yet. |
+| `discord/daily-tidbits.md` | Queue of 8 tidbits, ideas, and a pace note. Posted log: Dec 3 he shared the SQ2CPA flasher page himself. |
+| `NOTES.md` | Running log of every decision and research result. |
+| `LORA-APRS-START-GUIDE.md`, `K2GIA-10-CONSOLE-REFERENCE.md`, `INSTALL.md`, `README.md` | Guides and reference. |
+| `tests/` | 56 tests, all passing (includes `test_relay.py`). |
+
+## 5. The Discord relay (built today, NOT yet run for real)
+
+`relay/aprs_discord_relay.py`, standard library only, logs into APRS-IS as K2GIA-12, never transmits on RF, nothing goes Discord to APRS.
+
+- `forecast` mode: sends WXBOT (KI6WJP) a zip code per region, joins the reply lines, posts one Discord message, exits. Regions: North NJ (07860, Sussex County; Newark is too close to count as north), Central NJ (Charlie's own zip, kept only in the Pi's `relay.env`, never in the repo), South NJ (08401). Daily systemd timer at 07:00.
+- `listen` mode: posts messages addressed to K2GIA-12 (for the NJLORA group via ANSRVR) and decoded weather packets from `WX_WATCH` stations. Not needed yet. The format of ANSRVR group deliveries has never been seen, so first run is `--dry-run`.
+- `--dry-run` prints instead of posting. Webhook only in `relay.env` (mode 600, git-ignored), never logged. Mentions disabled. Rate limited.
+- Full set-up steps (6 steps, about 10 minutes) are in `relay/README.md`.
+
+**Charlie still needs to:**
+1. Create a new Discord webhook in the APRS New Jersey server (Edit Channel, Integrations, Webhooks, New Webhook). Don't paste the URL in chat or repo.
+2. Follow `relay/README.md` steps 2 to 5 on cnjmesh3 (copy files, fill in `relay.env`, dry run, one real post), then step 6 for the daily timer.
+3. If the dry run says "WXBOT never answered", WXBOT is down or doesn't serve that query. Repo notes conflict on whether it ever worked (a July test was logged as unsuccessful; an earlier chat said it worked). Check by running `wxbot-relay/wxbot_test.py` and, if dead, look for another forecast source (NWS API directly would be the fallback, posted to Discord without APRS).
+
+## 6. The two LoRa APRS websites (checked today)
+
+- **lora-aprs.live**: iGate syslog-fed. Only /search.html and /map.html (map is JavaScript-loaded). No API, docs, or syslog address published. Nothing to relay from it. K2GIA-10's syslog does not go there. Community aggregator option: m7xsj.co.uk:1516, which mirrors to lora-aprs.live (built for CA2RXU's syslog format, beta; guide at m7xsj.pages.dev).
+- **lora.ham-radio-op.net**: EA2RCF map built on APRS Track Direct, fed from APRS-IS. Pages: /views/search.php, /views/latest.php, /views/about.php, /views/faq.php. No feed or API mentioned. Pointed out by Innismir/N1WBV, a local NJ operator.
+- Neither gives a feed for Discord. For "new NJ station heard" posts, use our own dashboard API or APRS-IS.
+- Also keep: https://flasher.lora-aprs.pl/en/article/lora-aprs-ca2rxu (SQ2CPA's flasher page; lists RPC Electronics support, and the phone-as-Bluetooth-KISS-TNC idea Charlie likes: APRSdroid on Android, aprs.fi on iOS).
+
+## 7. To-do list: LoRa APRS first
+
+**Next, in order**
+1. Webhook and relay set-up (section 5). Then watch the first few daily forecasts.
+2. Run `wxbot-relay/wxbot_test.py` (usage in its docstring) if the relay dry run fails; also try FWN/TTN/ACY airport codes for METAR (unconfirmed that WXBOT supports them).
+3. **NJLORA group** (his idea, on his todo list): check name availability by sending `?` to ANSRVR from a non-LoRa station, create with `CQ NJLORA <text>`, test whether K2GIA-10 (Rx+Tx) delivers group messages to LoRa stations that it recently heard. Then point the relay's `listen` mode at it (`NJLORA_GROUP`, `NJLORA_JOIN=1`). Membership expiry (12 h) is disputed between sources; verify.
+4. Run the "who does K2GIA-10 hear" check: `curl` the dashboard's `/api/packets?limit=500` on cnjmesh3 and list distinct senders, and look up K2GIA-10 on aprs.fi. Goal: find local NJ stations (there is a local cluster, not just KD2ZHO-2 about 30 miles away).
+5. **T-Deck Plus arrival:** read the CA2RXU tracker wiki, flasher entry "T-Deck Plus", settle SSID K2GIA-8, set up the phone-app/pairing route, then Platy. (Per Jon, the T-Deck keyboard lacks an "=" key; unverified.)
+6. Optional modules for the relay: "new NJ station heard" and a daily digest from the dashboard; WX packet decoding is already built in for when a weather station exists.
+7. Weather station: only if Charlie decides. Researched, nothing bought. Best fit: Ecowitt GW2000 + WS90 (about $200-230) plus ecowitt2aprs on a small Pi posting to APRS-IS (not RF). Davis Vantage Vue $425 (sensor) / $652-725 with console. A single sensor on a node was ruled out as unreasonable. Shed mounting idea.
+
+**Open housekeeping**
+- PropView watchdog timer; confirm K2GIA-10 beacon stability and digipeat behavior; MIC-E test on V4; update console reference for V4; tell the website chat that K2GIA-10 is V4.0.4 with CAD.
+- Optionally add K2GIA-10's syslog to lora-aprs.live (needs a host/port; not found yet).
+- Reword or retire the earlier Discord draft's "Per Jon" paragraph.
+- Check whether the old Discord bridge (`lora-aprs-discord-bridge/` at repo root, outside this folder, relays only TX/RX MESSAGE events; its webhooks were destroyed after the Aug 30 leak) is still running. Nothing relays K2GIA-10 to Discord today.
+- Long-standing: CJG2/KPN6 reservations, Winlink/bots tests, recruitment post, first digipeater sites, guide Part 9 placeholders, delete editor notes, K2GIA-9's exact position is public on aprs.fi, Nov 4 K2GIA-7 not on aprs.fi.
+
+## 8. Technical facts worth keeping
+
+- APRS-IS: `rotate.aprs2.net:14580`; passcode is a public hash of the callsign (K2GIA = 16025). Filter `g/<SSID>` passes messages addressed to that SSID. Message format: `SRC>APRS,TCPIP*::ADDRESSEE(9 chars):text{msgid`; ack is `ackN`.
+- WXBOT: message a zip (optionally "today"/"tomorrow") and it replies with the NWS forecast split into short lines. ANSRVR: `CQ <group> <text>` creates/joins, `J <group>` joins silently, `U <group>` leaves, `?` lists, `D` describes. Bulletins (BLN0-9) are one-way.
+- APRS weather packets are compact coded text (e.g. `_220/004g010t034r000p000h62b10160`), not human readable; the relay's `decode_wx` turns them into a sentence.
+- A TD-H9/2 m station can't reach the Internet; the relay uses its own APRS-IS login, independent of Graywolf.
+- Tool quirks: aprs.fi blocks automated fetches; lora-aprs.live's map is JavaScript-only. Give Charlie manual steps for those.
+
+## 9. Mistakes already made, don't repeat
+
+Relying on one Discord source's unverified claims; assuming two-way Discord/APRS relays (he wants one-way only); saying changes need his OK; proposing a daily tidbit cadence (he wants baby steps); leaving placeholders in instructions; confusing replies about K2GIA-1 vs a second program needing its own SSID.

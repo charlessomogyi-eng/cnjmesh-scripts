@@ -1,0 +1,421 @@
+#!/usr/bin/env python3
+"""One-way APRS -> Discord relay. Nothing ever goes from Discord to APRS.
+
+The relay logs in to APRS-IS under its own callsign-SSID (default K2GIA-12),
+independent of the iGate and of Graywolf. Two modes:
+
+  forecast   Ask WXBOT for the NWS forecast for each region (zip code by
+             message), wait for the replies, post ONE Discord message, exit.
+             Meant to run from a systemd timer once or twice a day.
+
+  listen     Stay connected and post to Discord:
+               - messages addressed to the relay's SSID (e.g. NJLORA group
+                 traffic delivered by ANSRVR), and
+               - decoded weather packets from stations named in WX_WATCH
+                 (at most one post per station per WX_INTERVAL_MIN).
+
+Everything comes from environment variables (see relay.env.example), so the
+webhook URL never sits in the repo. Add --dry-run to print what would be
+posted instead of posting it.
+
+The relay only transmits APRS-IS messages: the WXBOT queries, acks for
+replies it receives, and (optional) one "J <group>" join to ANSRVR.
+"""
+import argparse
+import json
+import os
+import re
+import socket
+import sys
+import time
+import urllib.error
+import urllib.request
+
+VERS = "k2gia-aprs-discord-relay 0.1"
+USER_AGENT = "k2gia-aprs-discord-relay/0.1"
+
+REGIONS = (("North NJ", "FORECAST_NORTH"),
+           ("Central NJ", "FORECAST_CENTRAL"),
+           ("South NJ", "FORECAST_SOUTH"))
+
+
+# --------------------------------------------------------------- APRS bits
+
+def passcode(call: str) -> int:
+    """Standard public APRS-IS passcode hash (derived from the callsign)."""
+    call = call.split("-")[0].upper()
+    h = 0x73E2
+    for i in range(0, len(call), 2):
+        h ^= ord(call[i]) << 8
+        if i + 1 < len(call):
+            h ^= ord(call[i + 1])
+    return h & 0x7FFF
+
+
+def message_packet(src: str, dest: str, text: str, msgid: str = "") -> str:
+    addressee = dest.ljust(9)[:9]
+    tail = "{" + msgid if msgid else ""
+    return f"{src}>APRS,TCPIP*::{addressee}:{text}{tail}\r\n"
+
+
+MSG_RE = re.compile(r"^([A-Za-z0-9\-]+)>[^:]*::(.{9}):(.*)$")
+ANY_RE = re.compile(r"^([A-Za-z0-9\-]+)>[^:]*:(.*)$")
+
+
+def parse_message(line: str):
+    """-> (src, addressee, text, msgid) for an APRS message packet, else None."""
+    m = MSG_RE.match(line.strip())
+    if not m:
+        return None
+    src, addressee, body = m.group(1), m.group(2).strip(), m.group(3)
+    msgid = ""
+    if "{" in body:
+        body, msgid = body.rsplit("{", 1)
+        msgid = msgid.strip()
+    return src.upper(), addressee.upper(), body.strip(), msgid
+
+
+def parse_packet(line: str):
+    """-> (src, info) for any APRS-IS packet line, else None."""
+    m = ANY_RE.match(line.strip())
+    return (m.group(1).upper(), m.group(2)) if m else None
+
+
+COMPASS = ("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+           "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
+
+
+def _num(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def decode_wx(info: str, station: str = ""):
+    """Turn an APRS weather packet's info field into one readable sentence.
+
+    Handles the positional form (`...N/...W_220/004g010t034r000p000h62b10160`)
+    and the positionless form (`_10090556c220s004g010t034...`).
+    Returns None if this is not a weather packet or has nothing readable.
+    """
+    f = {}
+    m = re.search(r"_(\d{3}|\.{3}|\s{3})/(\d{3}|\.{3}|\s{3})(.*)$", info)
+    if m:
+        f["c"], f["s"] = _num(m.group(1)), _num(m.group(2))
+        rest, tags = m.group(3), "gtrpPhb"
+    else:
+        m = re.match(r"_\d{8}(.*)$", info)
+        if not m:
+            return None
+        rest, tags = m.group(1), "csgtrpPhb"
+    for tag, val in re.findall(r"([%s])(-?\d{2,5}|\.{2,5})" % tags, rest):
+        f.setdefault(tag, _num(val))
+
+    parts = []
+    if f.get("t") is not None:
+        parts.append(f"{f['t']}°F")
+    if f.get("s") is not None:
+        if f["s"] == 0:
+            parts.append("wind calm")
+        else:
+            w = f"wind {f['s']} mph"
+            if f.get("c") is not None:
+                w += f" from the {COMPASS[int((f['c'] % 360) / 22.5 + 0.5) % 16]}"
+            if f.get("g"):
+                w += f", gusting {f['g']}"
+            parts.append(w)
+    if f.get("h") is not None:
+        parts.append(f"humidity {100 if f['h'] == 0 else f['h']}%")
+    if f.get("b") is not None:
+        parts.append(f"pressure {f['b'] / 10 * 0.02953:.2f} inHg")
+    if f.get("r") is not None:
+        parts.append(f"rain {f['r'] / 100:.2f} in last hour")
+    if f.get("p") is not None and f["p"] > 0:
+        parts.append(f"{f['p'] / 100:.2f} in last 24 h")
+    if not parts:
+        return None
+    who = f"**{station}** " if station else ""
+    return f"{who}weather: " + ", ".join(parts)
+
+
+class AprsIs:
+    """Minimal APRS-IS client: login, send a line, read whatever has arrived."""
+
+    def __init__(self, host, port, call, aprs_filter, log=print):
+        self.host, self.port, self.call = host, port, call
+        self.filter, self.log = aprs_filter, log
+        self.sock, self.buf = None, b""
+
+    def connect(self, timeout=20):
+        self.sock = socket.create_connection((self.host, self.port), timeout=15)
+        self.sock.settimeout(1.0)
+        self.buf = b""
+        login = (f"user {self.call} pass {passcode(self.call)} vers {VERS}"
+                 f" filter {self.filter}\r\n")
+        self.sock.sendall(login.encode())
+        end = time.time() + timeout
+        while time.time() < end:
+            for line in self.read():
+                if line.startswith("#") and "logresp" in line:
+                    if "unverified" in line:
+                        raise RuntimeError(f"APRS-IS login not verified: {line}")
+                    self.log(f"aprs-is: {line}")
+                    return
+        raise RuntimeError("no APRS-IS login reply")
+
+    def send(self, line: str):
+        self.sock.sendall(line.encode())
+
+    def read(self):
+        """Lines that arrived within about a second (may be empty)."""
+        try:
+            chunk = self.sock.recv(4096)
+        except socket.timeout:
+            chunk = None
+        if chunk == b"":
+            raise ConnectionError("APRS-IS closed the connection")
+        if chunk:
+            self.buf += chunk
+        out = []
+        while b"\n" in self.buf:
+            raw, self.buf = self.buf.split(b"\n", 1)
+            text = raw.decode("utf-8", "replace").strip()
+            if text:
+                out.append(text)
+        return out
+
+    def close(self):
+        try:
+            self.sock.close()
+        except Exception:
+            pass
+
+
+# ------------------------------------------------------------- Discord bit
+
+def post_discord(url, text, dry_run=False, username="NJ LoRa APRS relay", log=print):
+    text = text[:1900]
+    if dry_run or not url:
+        log("---- DISCORD (dry run, not posted) ----\n" + text + "\n----")
+        return True
+    body = json.dumps({"content": text, "username": username,
+                       "allowed_mentions": {"parse": []}}).encode()
+    req = urllib.request.Request(
+        url, data=body, method="POST",
+        headers={"Content-Type": "application/json", "User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            r.read()
+        return True
+    except urllib.error.HTTPError as e:
+        log(f"discord: HTTP {e.code} {e.reason}")  # never print the URL
+    except Exception as e:
+        log(f"discord: {type(e).__name__}")
+    return False
+
+
+# ------------------------------------------------------------ configuration
+
+def load_env_file(path):
+    """Read KEY=VALUE lines (no export, no quotes needed) into os.environ."""
+    with open(path) as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip("'\""))
+
+
+def config(env=None):
+    e = os.environ if env is None else env
+    g = lambda k, d="": (e.get(k) or d).strip()
+    return {
+        "call": g("RELAY_CALL", "K2GIA-12").upper(),
+        "host": g("APRS_HOST", "rotate.aprs2.net"),
+        "port": int(g("APRS_PORT", "14580")),
+        "webhook": g("DISCORD_WEBHOOK_URL"),
+        "when": g("FORECAST_WHEN"),            # "", "today" or "tomorrow"
+        "regions": [(name, g(var)) for name, var in REGIONS if g(var)],
+        "quiet": float(g("REPLY_QUIET_SECONDS", "20")),
+        "maxwait": float(g("REPLY_MAX_SECONDS", "60")),
+        "group": g("NJLORA_GROUP"),            # e.g. NJLORA
+        "join": g("NJLORA_JOIN") == "1",
+        "wx_watch": [c.upper() for c in g("WX_WATCH").split() if c],
+        "wx_interval": float(g("WX_INTERVAL_MIN", "60")) * 60,
+        "rate": int(g("RATE_PER_MIN", "6")),
+    }
+
+
+# ----------------------------------------------------------------- forecast
+
+def collect_replies(conn, call, bot, quiet, maxwait, query, log=print):
+    """Wait for the bot's reply lines to `query`, ack each, return them in order."""
+    replies, seen = [], set()
+    start = last = time.time()
+    resent = False
+    while True:
+        now = time.time()
+        if replies and now - last > quiet:
+            break
+        if now - start > maxwait:
+            break
+        if not replies and not resent and now - start > min(20, maxwait / 2):
+            log(f"no reply yet from {bot}; sending the query once more")
+            conn.send(message_packet(call, bot, query, "9"))
+            resent = True
+        for line in conn.read():
+            msg = parse_message(line)
+            if not msg:
+                continue
+            src, dest, text, msgid = msg
+            if src != bot or dest != call:
+                continue
+            if text.lower().startswith(("ack", "rej")) and len(text) < 12:
+                continue
+            if msgid:
+                conn.send(message_packet(call, bot, "ack" + msgid))
+                if msgid in seen:
+                    continue
+                seen.add(msgid)
+            replies.append(text)
+            last = time.time()
+    return replies
+
+
+def run_forecast(cfg, dry_run=False, log=print):
+    if not cfg["regions"]:
+        log("no FORECAST_NORTH / FORECAST_CENTRAL / FORECAST_SOUTH set")
+        return 2
+    conn = AprsIs(cfg["host"], cfg["port"], cfg["call"],
+                  f"g/{cfg['call']}", log)
+    conn.connect()
+    blocks = []
+    try:
+        for n, (name, zipcode) in enumerate(cfg["regions"], start=1):
+            query = f"{zipcode} {cfg['when']}".strip()
+            conn.send(message_packet(cfg["call"], "WXBOT", query, str(n)))
+            log(f"asked WXBOT for {name}")
+            replies = collect_replies(conn, cfg["call"], "WXBOT",
+                                      cfg["quiet"], cfg["maxwait"], query, log)
+            if replies:
+                blocks.append(f"**{name}:** " + " ".join(replies))
+            else:
+                log(f"no reply for {name}")
+    finally:
+        conn.close()
+    if not blocks:
+        log("WXBOT never answered; nothing posted")
+        return 2
+    text = "**NJ forecast** (National Weather Service, fetched by APRS)\n" + "\n".join(blocks)
+    return 0 if post_discord(cfg["webhook"], text, dry_run, log=log) else 1
+
+
+# ------------------------------------------------------------------- listen
+
+class Limiter:
+    def __init__(self, per_min):
+        self.per_min, self.stamps = per_min, []
+
+    def ok(self, now=None):
+        now = time.time() if now is None else now
+        self.stamps = [t for t in self.stamps if now - t < 60]
+        if len(self.stamps) >= self.per_min:
+            return False
+        self.stamps.append(now)
+        return True
+
+
+def handle_line(line, cfg, state, post, send):
+    """One APRS-IS line -> maybe a Discord post. Pure enough to test."""
+    call = cfg["call"]
+    msg = parse_message(line)
+    if msg:
+        src, dest, text, msgid = msg
+        if dest != call:
+            return
+        if msgid:
+            send(message_packet(call, src, "ack" + msgid))
+        if text.lower().startswith(("ack", "rej")) and len(text) < 12:
+            return
+        key = (src, msgid, text)
+        now = time.time()
+        state["dupes"] = {k: t for k, t in state["dupes"].items() if now - t < 600}
+        if key in state["dupes"]:
+            return
+        state["dupes"][key] = now
+        label = cfg["group"] or "APRS message"
+        body = text if src == "ANSRVR" else f"{src}: {text}"
+        post(f"**{label}** — {body}")
+        return
+    pkt = parse_packet(line)
+    if pkt and pkt[0] in cfg["wx_watch"]:
+        src, info = pkt
+        now = time.time()
+        if now - state["wx_last"].get(src, 0) < cfg["wx_interval"]:
+            return
+        text = decode_wx(info, src)
+        if text:
+            state["wx_last"][src] = now
+            post(text)
+
+
+def run_listen(cfg, dry_run=False, log=print):
+    flt = f"g/{cfg['call']}"
+    if cfg["wx_watch"]:
+        flt += " b/" + "/".join(cfg["wx_watch"])
+    limiter = Limiter(cfg["rate"])
+    state = {"dupes": {}, "wx_last": {}}
+
+    def post(text):
+        if not limiter.ok():
+            log("rate limit: dropped one post")
+            return
+        post_discord(cfg["webhook"], text, dry_run, log=log)
+
+    delay = 5
+    while True:
+        conn = AprsIs(cfg["host"], cfg["port"], cfg["call"], flt, log)
+        try:
+            conn.connect()
+            delay = 5
+            if cfg["join"] and cfg["group"]:
+                conn.send(message_packet(cfg["call"], "ANSRVR",
+                                         f"J {cfg['group']}", "1"))
+                log(f"asked ANSRVR to join {cfg['group']}")
+            while True:
+                for line in conn.read():
+                    handle_line(line, cfg, state, post, conn.send)
+        except KeyboardInterrupt:
+            conn.close()
+            return 0
+        except Exception as e:
+            log(f"connection lost ({type(e).__name__}: {e}); retry in {delay}s")
+            conn.close()
+            time.sleep(delay)
+            delay = min(delay * 2, 300)
+
+
+# --------------------------------------------------------------------- main
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("mode", choices=("forecast", "listen"))
+    ap.add_argument("--dry-run", action="store_true",
+                    help="print what would be posted; post nothing")
+    ap.add_argument("--env-file", help="read KEY=VALUE lines from this file")
+    a = ap.parse_args(argv)
+    if a.env_file:
+        load_env_file(a.env_file)
+    cfg = config()
+    if not a.dry_run and not cfg["webhook"]:
+        print("DISCORD_WEBHOOK_URL is not set (use --dry-run to test without it)",
+              file=sys.stderr)
+        return 2
+    log = lambda s: print(s, file=sys.stderr, flush=True)
+    return (run_forecast if a.mode == "forecast" else run_listen)(cfg, a.dry_run, log)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

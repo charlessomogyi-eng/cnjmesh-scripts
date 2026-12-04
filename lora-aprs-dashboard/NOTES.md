@@ -296,3 +296,18 @@ When we discuss new LoRa APRS ideas, also look at them as Discord relays. Curren
 - **Phone app:** the Tracker firmware offers Bluetooth KISS/TNC (BLE or Bluetooth Classic, chosen in the firmware). Android: APRSdroid. iPhone: the aprs.fi app (BLE). The phone then sends and receives APRS through the device's LoRa radio. Page gives no pairing steps.
 - **Boards listed:** LILYGO LoRa32, T-Beam (all), T-Deck, T-Deck Plus, T-Beam S3; Heltec V2, V3, V3.2, Wireless Stick/Tracker/Paper; RAK4631; QRP Labs, **RPC Electronics (1 W support added Aug 2025)**, and ESP32 boards with SX1278, SX1268 or LLCC68.
 - Relevance: (1) RPC's boards are supported by CA2RXU firmware, which eases the SAK firmware worry (not confirmed for the SAK itself); (2) a phone keyboard avoids the T-Deck's missing "=" key for remote-control commands; (3) K2GIA-5 (APRSdroid) could pair with a tracker over Bluetooth.
+
+## Dec 3: the two "who is on LoRa APRS near me" sites, checked
+
+- **lora-aprs.live**: syslog-fed (iGates send their CA2RXU syslog to it). Home page only links to /search.html and /map.html (map is JavaScript-loaded). No API, docs, or syslog address published on the site. Nothing to relay from it. Community option for adding an iGate: the m7xsj aggregator (m7xsj.co.uk:1516, mirrors to lora-aprs.live).
+- **lora.ham-radio-op.net**: EA2RCF "LoRa APRS MAP Backup", built on APRS Track Direct (github.com/qvarforth/trackdirect), fed from APRS-IS. Pages: /views/search.php, /views/latest.php ("Latest heard"), /views/about.php, /views/faq.php. No feed or API mentioned. Recommended by Innismir/N1WBV (Nov 2026). No iGate syslog path, because it takes APRS-IS data.
+- Neither offers a feed to relay to Discord. A "new NJ station heard" post is better built from our own dashboard (`/api/packets`) or APRS-IS.
+
+## Dec 3: one-way Discord relay built (relay/)
+
+- `relay/aprs_discord_relay.py`, stdlib only. APRS-IS login as K2GIA-12, never touches RF, nothing goes Discord to APRS.
+- `forecast` mode: asks WXBOT per region (north 07860, central = Charlie's zip kept in the Pi's relay.env, south 08401), joins the split replies, posts one Discord message, exits. Daily systemd timer (07:00 system time) in relay/.
+- `listen` mode (not needed yet): posts messages addressed to K2GIA-12 (NJLORA group via ANSRVR) and decoded weather from stations in `WX_WATCH`. Format of ANSRVR group deliveries not yet seen, so first run is `--dry-run`.
+- `--dry-run` prints instead of posting. Webhook only in relay.env (mode 600, git-ignored), never logged. `allowed_mentions` off.
+- Tests: tests/test_relay.py (fake APRS-IS and fake Discord, 15 tests; whole suite 56 pass). NOT yet run against the real WXBOT, so WXBOT being alive is still unknown until step 4 of relay/README.md.
+- Open: Charlie to create the webhook and run relay/README.md steps 1-5; NJLORA group creation; first live run of listen mode; weather station (only if he decides to buy).

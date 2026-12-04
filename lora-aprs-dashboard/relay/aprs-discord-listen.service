@@ -1,0 +1,18 @@
+[Unit]
+Description=APRS-IS to Discord listener (NJLORA group mirror, weather watch)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/opt/aprs-discord-relay/relay.env
+ExecStart=/usr/bin/python3 -I /opt/aprs-discord-relay/aprs_discord_relay.py listen
+Restart=always
+RestartSec=10
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

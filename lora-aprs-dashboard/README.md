@@ -54,6 +54,10 @@ setting yet that hides them.
 | `app/static/index.html` | the page (no outside scripts or fonts) |
 | `deploy/` | example settings and systemd unit, **not installed** |
 | `tests/` | tests, firmware harness, sample packets, demo |
+| `relay/` | one-way APRS to Discord relay (daily NJ forecast via WXBOT, optional NJLORA mirror); see `relay/README.md` |
+| `wxbot-relay/` | one-off WXBOT test script (prints only) |
+| `discord/` | daily tidbit queue for the NJ Discord |
+| `HANDOFF.md` | project state, decisions, and to-do list for starting a new chat |
 | `K2GIA-10-CONSOLE-REFERENCE.md` | every menu and field of K2GIA-10's settings page, with its values (no secrets) |
 | `LORA-APRS-START-GUIDE.md` | the new-user training guide (also the source for the website section) |
 
