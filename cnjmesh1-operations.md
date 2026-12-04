@@ -222,8 +222,10 @@ docker logs meshcore-packet-capture --tail 10
 | Broker | Host | Port | Username | Password |
 |---|---|---|---|---|
 | Local (cnjmesh1) | localhost | 1883 | meshdev | see Charles |
-| CNJ Mesh public | mqtt.cnjmesh.me | 443 (WSS via Cloudflare Tunnel; not raw 1883, not port-forwarded) | meshuser | see Charles |
+| CNJ Mesh public | mqtt.cnjmesh.me | 443 (WSS via Cloudflare Tunnel; not raw 1883, not port-forwarded) | see Charles (NOT `meshuser`) | see Charles |
 | SJMesh | mqtt.sjmesh.net | 1883 | meshuser | see Compy/KD2QED |
+
+> **`meshuser` is SJMesh's account, not ours.** It belongs to `mqtt.sjmesh.net` (their login, published on cnjmesh.me for people who want to bridge to them). It has nothing to do with Charlie's own broker. Older notes in `session-log.md` and `CLAUDE_CONTEXT-backup-2026-07-24.md` list `meshuser` against `mqtt.cnjmesh.me`; Charlie says that is wrong. `meshdev` is the login on his own cnjmesh1 broker (password in his password manager, not in the repo). Still to reconcile: `cnjmesh1/configs/meshcore-mqtt.env.example` shows `MQTT_USERNAME=meshuser`.
 
 ---
 
