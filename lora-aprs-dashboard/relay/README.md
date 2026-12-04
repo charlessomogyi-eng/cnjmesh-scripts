@@ -6,7 +6,7 @@ Standard library only; needs Python 3 and an internet connection.
 
 | Mode | What it does | How it runs |
 |---|---|---|
-| `forecast` | Messages WXBOT a zip code per region (north, central, south), waits for the NWS forecast replies, posts one Discord message, exits | systemd timer, once a day |
+| `forecast` | Messages WXBOT a zip code per region (north, central, south), waits for the NWS forecast replies, posts one Discord message per region (same webhook), exits | systemd timer, once a day |
 | `listen` | Stays connected. Posts messages addressed to the relay's SSID (NJLORA group traffic from ANSRVR) and decoded weather from stations in `WX_WATCH` | systemd service, always on. **Not needed yet.** |
 
 The Discord post names regions only ("North NJ", "Central NJ", "South NJ"),

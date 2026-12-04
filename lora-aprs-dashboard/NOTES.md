@@ -306,7 +306,7 @@ When we discuss new LoRa APRS ideas, also look at them as Discord relays. Curren
 ## Dec 3: one-way Discord relay built (relay/)
 
 - `relay/aprs_discord_relay.py`, stdlib only. APRS-IS login as K2GIA-12, never touches RF, nothing goes Discord to APRS.
-- `forecast` mode: asks WXBOT per region (north 07860, central = Charlie's zip kept in the Pi's relay.env, south 08401), joins the split replies, posts one Discord message, exits. Daily systemd timer (07:00 system time) in relay/.
+- `forecast` mode: asks WXBOT per region (north 07860, central = Charlie's zip kept in the Pi's relay.env, south 08401), joins the split replies, posts one Discord message per region, exits. Daily systemd timer (07:00 system time) in relay/.
 - `listen` mode (not needed yet): posts messages addressed to K2GIA-12 (NJLORA group via ANSRVR) and decoded weather from stations in `WX_WATCH`. Format of ANSRVR group deliveries not yet seen, so first run is `--dry-run`.
 - `--dry-run` prints instead of posting. Webhook only in relay.env (mode 600, git-ignored), never logged. `allowed_mentions` off.
 - Tests: tests/test_relay.py (fake APRS-IS and fake Discord, 15 tests; whole suite 56 pass). NOT yet run against the real WXBOT, so WXBOT being alive is still unknown until step 4 of relay/README.md.

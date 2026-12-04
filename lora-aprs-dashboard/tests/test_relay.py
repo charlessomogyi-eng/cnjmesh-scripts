@@ -164,14 +164,16 @@ class Forecast(unittest.TestCase):
         code = r.run_forecast(cfg, log=logs.append)
         web.shutdown()
         self.assertEqual(code, 0, logs)
-        (body, ua), = FakeDiscord.bodies
-        self.assertEqual(body["allowed_mentions"], {"parse": []})
+        self.assertEqual(len(FakeDiscord.bodies), 2)  # one post per region
+        (north, ua), (south, _) = FakeDiscord.bodies
+        self.assertEqual(north["allowed_mentions"], {"parse": []})
         self.assertEqual(ua, r.USER_AGENT)
-        text = body["content"]
-        self.assertIn("**North NJ:** Forecast for 07860 part one. Part two.", text)
-        self.assertIn("**South NJ:** Forecast for 08401 part one. Part two.", text)
-        self.assertNotIn("Central", text)
-        self.assertEqual(text.count("part one"), 2)  # resend not duplicated
+        self.assertIn("**North NJ forecast**", north["content"])
+        self.assertIn("Forecast for 07860 part one. Part two.", north["content"])
+        self.assertNotIn("South", north["content"])
+        self.assertIn("**South NJ forecast**", south["content"])
+        self.assertIn("Forecast for 08401 part one. Part two.", south["content"])
+        self.assertEqual(north["content"].count("part one"), 1)  # resend not duplicated
         self.assertTrue(any(l.startswith("K2GIA-12>APRS,TCPIP*::WXBOT    :ack")
                             for l in aprs.received))
         self.assertTrue(aprs.received[0].endswith("filter g/K2GIA-12"))

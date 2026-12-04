@@ -5,7 +5,7 @@ The relay logs in to APRS-IS under its own callsign-SSID (default K2GIA-12),
 independent of the iGate and of Graywolf. Two modes:
 
   forecast   Ask WXBOT for the NWS forecast for each region (zip code by
-             message), wait for the replies, post ONE Discord message, exit.
+             message), wait for the replies, post one Discord message per region, exit.
              Meant to run from a systemd timer once or twice a day.
 
   listen     Stay connected and post to Discord:
@@ -291,7 +291,7 @@ def run_forecast(cfg, dry_run=False, log=print):
     conn = AprsIs(cfg["host"], cfg["port"], cfg["call"],
                   f"g/{cfg['call']}", log)
     conn.connect()
-    blocks = []
+    posts, failed = [], False
     try:
         for n, (name, zipcode) in enumerate(cfg["regions"], start=1):
             query = f"{zipcode} {cfg['when']}".strip()
@@ -300,16 +300,21 @@ def run_forecast(cfg, dry_run=False, log=print):
             replies = collect_replies(conn, cfg["call"], "WXBOT",
                                       cfg["quiet"], cfg["maxwait"], query, log)
             if replies:
-                blocks.append(f"**{name}:** " + " ".join(replies))
+                posts.append(f"**{name} forecast** (National Weather Service)\n"
+                             + " ".join(replies))
             else:
                 log(f"no reply for {name}")
     finally:
         conn.close()
-    if not blocks:
+    if not posts:
         log("WXBOT never answered; nothing posted")
         return 2
-    text = "**NJ forecast** (National Weather Service, fetched by APRS)\n" + "\n".join(blocks)
-    return 0 if post_discord(cfg["webhook"], text, dry_run, log=log) else 1
+    # One Discord message per region, so nobody has to read the other regions.
+    for text in posts:
+        if not post_discord(cfg["webhook"], text, dry_run, log=log):
+            failed = True
+        time.sleep(0 if dry_run else 1)
+    return 1 if failed else 0
 
 
 # ------------------------------------------------------------------- listen
