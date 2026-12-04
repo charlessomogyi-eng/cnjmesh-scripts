@@ -356,3 +356,9 @@ Webhook map (names only, URLs live only in relay.env):
 | DISCORD_WEBHOOK_RF | not set yet | planned: its own channel in APRS New Jersey |
 
 Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-check.service posts to #cnjmesh (public MeshCore community channel). A stray relay TEST post went there once at 21:33 and was deleted by Charlie.
+
+## Dec 3, 21:55: rf mode now matches the 2 m relay
+
+- Read cnjmesh1/graywolf-discord/graywolf-discord-bridge.py: it has an RF channel and an Internet channel (two webhooks), posts messages only, drops ack/rej, text under 3 characters, non-printable junk, blocks ANSRVR/9W2KEY-12/CT7AQH-5/OTA, dedupes 120 s, caps 20 posts/min per webhook, and labels RF Direct / RF Message / Internet Message with From, To, Message, Via.
+- `aprs_discord_relay.py rf` now does the same: kind rx goes to the RF channel (`DISCORD_WEBHOOK_RF`), kind tx goes to the Internet channel (`DISCORD_WEBHOOK_IS`), same blocklist (`RF_BLOCKLIST`), min length 3, same post style without Via (syslog TX lines carry no path). 65 tests pass.
+- Why tx = internet: K2GIA-10's APRS-IS has been on since Nov 30 (filter m/150, Gate APRS-IS Messages to RF on; an internet message is sent over LoRa only if its addressee was heard on RF). A TX message may also be a digipeated copy or a query reply; verify with the first dry run.

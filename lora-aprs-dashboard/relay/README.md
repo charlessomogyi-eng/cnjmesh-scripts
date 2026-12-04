@@ -51,11 +51,20 @@ never the zip codes.
    `sudo systemctl start aprs-discord-forecast.service`, then
    `journalctl -u aprs-discord-forecast.service -n 30 --no-pager`.
 
-## RF messages mode (the old relay channel, for APRS New Jersey)
+## RF messages mode (same idea as the 2 m relay)
 
-Use the same webhook, or make a second webhook in its own channel (for
-example `#lora-aprs-relay`) and put it after `DISCORD_WEBHOOK_RF=` in
-`relay.env`. The dashboard must be running on the same Pi (port 8090).
+Two channels, like the 2 m relay: **RF messages** (heard by K2GIA-10) and
+**Internet messages** (internet messages that K2GIA-10 transmits over LoRa,
+because Gate APRS-IS Messages to RF is on). Make a webhook for each; put them
+after `DISCORD_WEBHOOK_RF=` and `DISCORD_WEBHOOK_IS=` in `relay.env`. Either
+one left empty falls back to the other, then to the forecast webhook.
+Filters match the 2 m relay: messages only; no beacons, positions, acks,
+junk, text under 3 characters, or blocklisted stations (`RF_BLOCKLIST`,
+default ANSRVR 9W2KEY-12 CT7AQH-5 OTA); repeats within 2 minutes dropped;
+max 10 posts a minute. A transmitted message may also be a digipeated copy or
+a reply to a query, since the syslog line has no path; the first dry run will
+show what actually appears. The dashboard must be running on the same Pi
+(port 8090).
 
 1. Test first. It runs until you press Ctrl+C, prints what it would post
    (nothing goes to Discord), and only shows messages that arrive while it runs:

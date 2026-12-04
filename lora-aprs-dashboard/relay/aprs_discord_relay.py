@@ -23,8 +23,10 @@ posted instead of posting it.
              stale, dashboard down, K2GIA-10 silent) and says when it clears.
 
   rf         Stay running on cnjmesh3 and post the text messages K2GIA-10 hears
-             or sends (read from the dashboard's /api/packets). Positions,
-             beacons, acks and garbage are never posted.
+             (RF channel) or transmits (Internet channel: internet messages
+             gated to LoRa), read from the dashboard's /api/packets. Same
+             filters as the 2 m relay: no beacons, positions, acks, junk,
+             very short text, or blocklisted stations (ANSRVR etc.).
 
 The relay only transmits APRS-IS messages: the WXBOT queries, acks for
 replies it receives, and (optional) one "J <group>" join to ANSRVR.
@@ -257,6 +259,12 @@ def config(env=None):
         # rf mode: text messages K2GIA-10 hears or sends, read from the dashboard
         "dashboard": g("DASHBOARD_URL", "http://127.0.0.1:8090").rstrip("/"),
         "rf_webhook": g("DISCORD_WEBHOOK_RF") or g("DISCORD_WEBHOOK_URL"),
+        # Internet messages (APRS-IS gated to LoRa) can go to their own channel
+        "is_webhook": g("DISCORD_WEBHOOK_IS") or g("DISCORD_WEBHOOK_RF")
+                      or g("DISCORD_WEBHOOK_URL"),
+        # same noise sources the 2 m relay blocks; matched on sender or addressee
+        "blocklist": {c.upper() for c in g(
+            "RF_BLOCKLIST", "ANSRVR 9W2KEY-12 CT7AQH-5 OTA").split()},
         "rf_poll": float(g("RF_POLL_SECONDS", "10")),
         "rf_rate": int(g("RF_RATE_PER_MIN", "10")),
         "rf_call": g("IGATE_CALL", "K2GIA-10").upper(),
@@ -431,11 +439,14 @@ def run_listen(cfg, dry_run=False, log=print):
 RF_INFO_RE = re.compile(r"^:?:?(.{9}):(.*)$", re.S)
 
 
-def rf_event(row, igate="K2GIA-10"):
-    """One dashboard packet row -> (dedupe key, Discord text), or None.
+def rf_event(row, igate="K2GIA-10", blocklist=()):
+    """One dashboard packet row -> (dedupe key, channel, Discord text), or None.
 
     Only text messages: no positions, beacons, telemetry, acks, rejects, CRC
-    errors, or non-printable garbage.
+    errors, junk, text under 3 characters, or blocklisted stations.
+    channel is "rf" for a message the iGate heard, "is" for one it transmitted
+    (K2GIA-10 sends internet messages out over LoRa when the addressee was
+    heard on RF; it can also be a digipeated copy or a query reply).
     """
     if row.get("type") != "message" or row.get("kind") not in ("rx", "tx"):
         return None
@@ -447,14 +458,20 @@ def rf_event(row, igate="K2GIA-10"):
     if "{" in text:
         text, msgid = text.rsplit("{", 1)
         text, msgid = text.strip(), msgid.strip()
-    if not text or text.lower().startswith(("ack", "rej")) and len(text) < 12:
+    if len(text) < 3 or (text.lower().startswith(("ack", "rej")) and len(text) < 12):
         return None
     if sum(1 for c in text if c.isprintable()) < 0.9 * len(text):
         return None
     sender = (row.get("sender") or "?").upper()
-    how = "Heard on RF" if row["kind"] == "rx" else f"Sent by {igate}"
-    return ((row["kind"], sender, dest, text, msgid),
-            f"**LoRa APRS** — {how}: {sender} → {dest}: {text}")
+    if sender in blocklist or dest in blocklist:
+        return None
+    if row["kind"] == "rx":
+        channel, icon, label = "rf", "📡", "RF Message"
+    else:
+        channel, icon, label = "is", "🌐", f"Internet Message (sent by {igate})"
+    return ((row["kind"], sender, dest, text, msgid), channel,
+            f"{icon} **{label}**\n**From:** {sender}\n**To:** {dest}\n"
+            f"**Message:** {text[:200]}")
 
 
 def fetch_packets(base, limit=200):
@@ -478,11 +495,11 @@ def rf_poll_once(cfg, state, post, fetch=fetch_packets):
         return 0
     n = 0
     for row in fresh:
-        ev = rf_event(row, cfg["rf_call"])
+        ev = rf_event(row, cfg["rf_call"], cfg["blocklist"])
         if not ev or ev[0] in state["dupes"]:
             continue
         state["dupes"][ev[0]] = now
-        post(ev[1])
+        post(ev[2], ev[1])
         n += 1
     return n
 
@@ -491,11 +508,12 @@ def run_rf(cfg, dry_run=False, log=print):
     limiter = Limiter(cfg["rf_rate"])
     state = {"dupes": {}, "last_id": 0, "first": True}
 
-    def post(text):
+    def post(text, channel="rf"):
         if not limiter.ok():
             log("rate limit: dropped one post")
             return
-        post_discord(cfg["rf_webhook"], text, dry_run, log=log)
+        hook = cfg["is_webhook"] if channel == "is" else cfg["rf_webhook"]
+        post_discord(hook, text, dry_run, log=log)
 
     log(f"watching {cfg['dashboard']} for text messages")
     while True:
