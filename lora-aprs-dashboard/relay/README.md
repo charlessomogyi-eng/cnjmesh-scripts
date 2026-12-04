@@ -7,6 +7,7 @@ Standard library only; needs Python 3 and an internet connection.
 | Mode | What it does | How it runs |
 |---|---|---|
 | `forecast` | Messages WXBOT a zip code per region (north, central, south), waits for the NWS forecast replies, posts one Discord message per region (same webhook), exits | systemd timer, once a day |
+| `rf` | Stays running on cnjmesh3. Reads the dashboard and posts the **text messages K2GIA-10 hears or sends** ("Heard on RF: N0CALL-9 → K2GIA-10: hello"). Never posts positions, beacons, acks or garbage; repeats within 2 minutes are dropped; max 10 posts a minute; history is not reposted at start-up. This is the replacement for the old lora-aprs-discord-bridge | systemd service, always on |
 | `listen` | Stays connected. Posts messages addressed to the relay's SSID (NJLORA group traffic from ANSRVR) and decoded weather from stations in `WX_WATCH` | systemd service, always on. **Not needed yet.** |
 
 The Discord post names regions only ("North NJ", "Central NJ", "South NJ"),
@@ -50,6 +51,29 @@ never the zip codes.
    `sudo systemctl start aprs-discord-forecast.service`, then
    `journalctl -u aprs-discord-forecast.service -n 30 --no-pager`.
 
+## RF messages mode (the old relay channel, for APRS New Jersey)
+
+Use the same webhook, or make a second webhook in its own channel (for
+example `#lora-aprs-relay`) and put it after `DISCORD_WEBHOOK_RF=` in
+`relay.env`. The dashboard must be running on the same Pi (port 8090).
+
+1. Test first. It runs until you press Ctrl+C, prints what it would post
+   (nothing goes to Discord), and only shows messages that arrive while it runs:
+   ```
+   sudo python3 -I /opt/aprs-discord-relay/aprs_discord_relay.py rf --dry-run --env-file /opt/aprs-discord-relay/relay.env
+   ```
+2. If a message was heard while it ran and it printed, install the service
+   (finishes on its own):
+   ```
+   sudo cp lora-aprs-dashboard/relay/aprs-discord-rf.service /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now aprs-discord-rf.service
+   ```
+3. Watch it (needs Ctrl+C to stop):
+   ```
+   journalctl -u aprs-discord-rf.service -f
+   ```
+
 ## Listen mode (later)
 
 Only after NJLORA exists on ANSRVR (see `../NOTES.md`). The format of ANSRVR's
@@ -73,4 +97,4 @@ That one runs until you press Ctrl+C.
 ## Tests
 
 `python3 -m unittest discover -s tests` from `lora-aprs-dashboard/`
-(uses a fake APRS-IS server and a fake Discord endpoint; no network).
+(60 tests in all; relay tests use a fake APRS-IS server and a fake Discord endpoint; no network).

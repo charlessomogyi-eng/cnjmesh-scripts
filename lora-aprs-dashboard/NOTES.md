@@ -311,3 +311,9 @@ When we discuss new LoRa APRS ideas, also look at them as Discord relays. Curren
 - `--dry-run` prints instead of posting. Webhook only in relay.env (mode 600, git-ignored), never logged. `allowed_mentions` off.
 - Tests: tests/test_relay.py (fake APRS-IS and fake Discord, 15 tests; whole suite 56 pass). NOT yet run against the real WXBOT, so WXBOT being alive is still unknown until step 4 of relay/README.md.
 - Open: Charlie to create the webhook and run relay/README.md steps 1-5; NJLORA group creation; first live run of listen mode; weather station (only if he decides to buy).
+
+## Dec 3: rf mode added (replaces the old Discord bridge's job)
+
+- `relay/aprs_discord_relay.py rf` polls the dashboard's `/api/packets` and posts K2GIA-10's text messages (type message, kind rx or tx) to Discord. Same webhook as the forecast, or its own via `DISCORD_WEBHOOK_RF`. Service file: `relay/aprs-discord-rf.service`. Reads the dashboard because its parser is tested; the old bridge's RX line format was never confirmed against a real capture.
+- The old `lora-aprs-discord-bridge/` (cnjmesh1, outside this folder) is untouched. Its webhooks were destroyed after the Aug 30 leak and nothing has been checked about whether it still runs; if it does, it posts nowhere useful.
+- Public by design: APRS messages are public, and the post names the sender and addressee. Charlie set this scope in Aug 2026.

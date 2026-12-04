@@ -91,6 +91,45 @@ class Handle(unittest.TestCase):
         self.assertEqual(self.posts, [])
 
 
+class Rf(unittest.TestCase):
+    def row(self, i, kind="rx", type_="message", info="K2GIA-10 :hello there{12",
+            sender="N0CALL-9"):
+        return {"id": i, "kind": kind, "type": type_, "info": info, "sender": sender}
+
+    def test_event_labels_and_cleaning(self):
+        key, text = r.rf_event(self.row(1))
+        self.assertEqual(text, "**LoRa APRS** — Heard on RF: N0CALL-9 → K2GIA-10: hello there")
+        self.assertIn("Sent by K2GIA-10", r.rf_event(self.row(2, kind="tx"))[1])
+        self.assertIsNotNone(r.rf_event(self.row(3, info="::K2GIA-10 :via mqtt{5")))
+
+    def test_not_posted(self):
+        for row in (self.row(1, type_="position"), self.row(2, kind="crc"),
+                    self.row(3, info="K2GIA-10 :ack12"),
+                    self.row(4, info="K2GIA-10 :\x01\x02\x03\x04\x05"),
+                    self.row(5, info="K2GIA-10 :")):
+            self.assertIsNone(r.rf_event(row), row)
+
+    def test_poll_skips_history_then_posts_new_once(self):
+        cfg = r.config({})
+        state = {"dupes": {}, "last_id": 0, "first": True}
+        posts = []
+        rows = [self.row(1), self.row(2, info="K2GIA-10 :second{2")]
+        fetch = lambda base, rows=rows: [dict(x) for x in rows]
+        self.assertEqual(r.rf_poll_once(cfg, state, posts.append, fetch), 0)
+        self.assertEqual(posts, [])              # history not reposted
+        rows.append(self.row(3, info="K2GIA-10 :third{3"))
+        rows.append(self.row(4, info="K2GIA-10 :third{3"))  # retry of the same
+        self.assertEqual(r.rf_poll_once(cfg, state, posts.append, fetch), 1)
+        self.assertEqual(r.rf_poll_once(cfg, state, posts.append, fetch), 0)
+        self.assertEqual(len(posts), 1)
+        self.assertIn("third", posts[0])
+
+    def test_rf_webhook_falls_back(self):
+        self.assertEqual(r.config({"DISCORD_WEBHOOK_URL": "a"})["rf_webhook"], "a")
+        self.assertEqual(r.config({"DISCORD_WEBHOOK_URL": "a",
+                                   "DISCORD_WEBHOOK_RF": "b"})["rf_webhook"], "b")
+
+
 class FakeAprsIs(threading.Thread):
     """Answers the login, then replies to each WXBOT query with two lines."""
 

@@ -2,7 +2,7 @@
 """One-way APRS -> Discord relay. Nothing ever goes from Discord to APRS.
 
 The relay logs in to APRS-IS under its own callsign-SSID (default K2GIA-12),
-independent of the iGate and of Graywolf. Two modes:
+independent of the iGate and of Graywolf. Three modes:
 
   forecast   Ask WXBOT for the NWS forecast for each region (zip code by
              message), wait for the replies, post one Discord message per region, exit.
@@ -17,6 +17,10 @@ independent of the iGate and of Graywolf. Two modes:
 Everything comes from environment variables (see relay.env.example), so the
 webhook URL never sits in the repo. Add --dry-run to print what would be
 posted instead of posting it.
+
+  rf         Stay running on cnjmesh3 and post the text messages K2GIA-10 hears
+             or sends (read from the dashboard's /api/packets). Positions,
+             beacons, acks and garbage are never posted.
 
 The relay only transmits APRS-IS messages: the WXBOT queries, acks for
 replies it receives, and (optional) one "J <group>" join to ANSRVR.
@@ -245,6 +249,12 @@ def config(env=None):
         "wx_watch": [c.upper() for c in g("WX_WATCH").split() if c],
         "wx_interval": float(g("WX_INTERVAL_MIN", "60")) * 60,
         "rate": int(g("RATE_PER_MIN", "6")),
+        # rf mode: text messages K2GIA-10 hears or sends, read from the dashboard
+        "dashboard": g("DASHBOARD_URL", "http://127.0.0.1:8090").rstrip("/"),
+        "rf_webhook": g("DISCORD_WEBHOOK_RF") or g("DISCORD_WEBHOOK_URL"),
+        "rf_poll": float(g("RF_POLL_SECONDS", "10")),
+        "rf_rate": int(g("RF_RATE_PER_MIN", "10")),
+        "rf_call": g("IGATE_CALL", "K2GIA-10").upper(),
     }
 
 
@@ -402,11 +412,93 @@ def run_listen(cfg, dry_run=False, log=print):
             delay = min(delay * 2, 300)
 
 
+# ----------------------------------------------------------------------- rf
+
+RF_INFO_RE = re.compile(r"^:?:?(.{9}):(.*)$", re.S)
+
+
+def rf_event(row, igate="K2GIA-10"):
+    """One dashboard packet row -> (dedupe key, Discord text), or None.
+
+    Only text messages: no positions, beacons, telemetry, acks, rejects, CRC
+    errors, or non-printable garbage.
+    """
+    if row.get("type") != "message" or row.get("kind") not in ("rx", "tx"):
+        return None
+    m = RF_INFO_RE.match(row.get("info") or "")
+    if not m:
+        return None
+    dest = m.group(1).strip().upper()
+    text, msgid = m.group(2).strip(), ""
+    if "{" in text:
+        text, msgid = text.rsplit("{", 1)
+        text, msgid = text.strip(), msgid.strip()
+    if not text or text.lower().startswith(("ack", "rej")) and len(text) < 12:
+        return None
+    if sum(1 for c in text if c.isprintable()) < 0.9 * len(text):
+        return None
+    sender = (row.get("sender") or "?").upper()
+    how = "Heard on RF" if row["kind"] == "rx" else f"Sent by {igate}"
+    return ((row["kind"], sender, dest, text, msgid),
+            f"**LoRa APRS** — {how}: {sender} → {dest}: {text}")
+
+
+def fetch_packets(base, limit=200):
+    req = urllib.request.Request(f"{base}/api/packets?limit={limit}",
+                                 headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read())
+
+
+def rf_poll_once(cfg, state, post, fetch=fetch_packets):
+    """Fetch recent packets, post the new text messages, oldest first."""
+    rows = fetch(cfg["dashboard"])
+    rows.sort(key=lambda r: r.get("id", 0))
+    now = time.time()
+    state["dupes"] = {k: t for k, t in state["dupes"].items() if now - t < 120}
+    fresh = [r for r in rows if r.get("id", 0) > state["last_id"]]
+    if rows:
+        state["last_id"] = max(state["last_id"], rows[-1].get("id", 0))
+    if state["first"]:                 # don't repost history on start-up
+        state["first"] = False
+        return 0
+    n = 0
+    for row in fresh:
+        ev = rf_event(row, cfg["rf_call"])
+        if not ev or ev[0] in state["dupes"]:
+            continue
+        state["dupes"][ev[0]] = now
+        post(ev[1])
+        n += 1
+    return n
+
+
+def run_rf(cfg, dry_run=False, log=print):
+    limiter = Limiter(cfg["rf_rate"])
+    state = {"dupes": {}, "last_id": 0, "first": True}
+
+    def post(text):
+        if not limiter.ok():
+            log("rate limit: dropped one post")
+            return
+        post_discord(cfg["rf_webhook"], text, dry_run, log=log)
+
+    log(f"watching {cfg['dashboard']} for text messages")
+    while True:
+        try:
+            rf_poll_once(cfg, state, post)
+        except KeyboardInterrupt:
+            return 0
+        except Exception as e:
+            log(f"dashboard fetch failed ({type(e).__name__}); will retry")
+        time.sleep(cfg["rf_poll"])
+
+
 # --------------------------------------------------------------------- main
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("mode", choices=("forecast", "listen"))
+    ap.add_argument("mode", choices=("forecast", "listen", "rf"))
     ap.add_argument("--dry-run", action="store_true",
                     help="print what would be posted; post nothing")
     ap.add_argument("--env-file", help="read KEY=VALUE lines from this file")
@@ -414,12 +506,14 @@ def main(argv=None):
     if a.env_file:
         load_env_file(a.env_file)
     cfg = config()
-    if not a.dry_run and not cfg["webhook"]:
+    hook = cfg["rf_webhook"] if a.mode == "rf" else cfg["webhook"]
+    if not a.dry_run and not hook:
         print("DISCORD_WEBHOOK_URL is not set (use --dry-run to test without it)",
               file=sys.stderr)
         return 2
     log = lambda s: print(s, file=sys.stderr, flush=True)
-    return (run_forecast if a.mode == "forecast" else run_listen)(cfg, a.dry_run, log)
+    run = {"forecast": run_forecast, "listen": run_listen, "rf": run_rf}[a.mode]
+    return run(cfg, a.dry_run, log)
 
 
 if __name__ == "__main__":
