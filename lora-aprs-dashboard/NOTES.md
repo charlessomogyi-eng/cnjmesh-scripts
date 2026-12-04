@@ -374,3 +374,10 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 
 - Screenshot of the V4 Beaconing page: "Send beacon via APRS-IS" on, "Send beacon via RF" on, interval 15 minutes, position ambiguity ~110 m. So the APRS-IS server learns K2GIA-10's position every 15 minutes and the `m/175` filter has its center.
 - The older line about "beacon via RF only, not via APRS-IS" (Aug-Nov, before Nov 30) is now marked out of date in place. Not re-checked: the beacon path (RFONLY,NOGATE or not), which lives on a different page.
+
+## Dec 4, 18:30: rf service watches its own Discord webhooks
+
+- Gap found: a deleted RF or Internet webhook would leave `aprs-discord-rf.service` showing `active` while every post failed, with the error only in the journal.
+- Fix: `Health` tracker in `run_rf`. Three failed posts in a row to a channel raise one alert to the private `ALERT_WEBHOOK_URL`; an hourly GET on each webhook (posts nothing) raises one alert at once if Discord answers 404 or 401. Recovery messages when fixed. Network trouble alone ("unknown") never alarms.
+- Still open: nothing watches cnjmesh3 itself from outside (the watchdog runs on cnjmesh3). Idea: a check from cnjmesh1; look at what the existing peer-check service covers first.
+- Tests: 70 pass (5 new).

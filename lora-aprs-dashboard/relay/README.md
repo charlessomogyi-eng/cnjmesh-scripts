@@ -107,6 +107,12 @@ with a recovery message when it clears. It never restarts anything. It checks:
 - the dashboard answers
 - K2GIA-10 has produced something on the dashboard within `IGATE_SILENT_HOURS` (3)
 
+The RF service also watches its own two webhooks and uses the same
+`ALERT_WEBHOOK_URL`. It alerts once if posts to a channel fail 3 times in a row,
+and once, within the hour, if Discord says a webhook was deleted (it checks with a
+GET, which posts nothing). Both send a recovery message when fixed. After a
+change, restart it: `sudo systemctl restart aprs-discord-rf.service`.
+
 Set up on **cnjmesh3**: put the private channel's webhook after
 `ALERT_WEBHOOK_URL=` in `relay.env`, then:
 

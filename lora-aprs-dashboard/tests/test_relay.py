@@ -209,6 +209,69 @@ class Watchdog(unittest.TestCase):
         self.assertEqual(len(posts), 1)
 
 
+class HealthTests(unittest.TestCase):
+    def test_alerts_once_after_three_failures_then_recovery(self):
+        sent = []
+        h = r.Health(lambda t: sent.append(t) or True)
+        h.result("post-rf", False, "RF posts failing")
+        h.result("post-rf", False, "RF posts failing")
+        self.assertEqual(sent, [])                       # not yet
+        h.result("post-rf", False, "RF posts failing")
+        self.assertEqual(len(sent), 1)
+        h.result("post-rf", False, "RF posts failing")
+        self.assertEqual(len(sent), 1)                   # only once
+        h.result("post-rf", True, "")
+        self.assertEqual(len(sent), 2)
+        self.assertIn("recovered", sent[1])
+        h.result("post-rf", True, "")
+        self.assertEqual(len(sent), 2)                   # recovery only once
+
+    def test_success_resets_the_count(self):
+        sent = []
+        h = r.Health(lambda t: sent.append(t) or True)
+        for ok in (False, False, True, False, False):
+            h.result("k", ok, "bad")
+        self.assertEqual(sent, [])
+
+    def test_immediate_alert_for_dead_webhook(self):
+        sent = []
+        h = r.Health(lambda t: sent.append(t) or True)
+        h.result("webhook-is", False, "gone", immediate=True)
+        self.assertEqual(len(sent), 1)
+
+    def test_failed_alert_is_retried(self):
+        results = iter([False, True])
+        sent = []
+        h = r.Health(lambda t: sent.append(t) or next(results))
+        h.result("k", False, "gone", immediate=True)     # alert refused
+        h.result("k", False, "gone", immediate=True)     # tried again
+        h.result("k", False, "gone", immediate=True)     # accepted earlier: quiet
+        self.assertEqual(len(sent), 2)
+
+    def test_webhook_status(self):
+        import io
+        import urllib.error
+
+        class Ok:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b"{}"
+
+        def err(code):
+            def op(req, timeout=0):
+                raise urllib.error.HTTPError("u", code, "x", {}, io.BytesIO())
+            return op
+
+        def net(req, timeout=0):
+            raise urllib.error.URLError("down")
+
+        self.assertEqual(r.webhook_status("http://x", lambda q, timeout=0: Ok()), "ok")
+        self.assertEqual(r.webhook_status("http://x", err(404)), "dead")
+        self.assertEqual(r.webhook_status("http://x", err(401)), "dead")
+        self.assertEqual(r.webhook_status("http://x", err(500)), "unknown")
+        self.assertEqual(r.webhook_status("http://x", net), "unknown")
+
+
 class FakeAprsIs(threading.Thread):
     """Answers the login, then replies to each WXBOT query with two lines."""
 

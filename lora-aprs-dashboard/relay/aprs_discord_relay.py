@@ -364,6 +364,44 @@ class Limiter:
         return True
 
 
+class Health:
+    """Tell the private alerts channel when Discord posts keep failing.
+
+    A post that fails 3 times in a row (or a webhook that Discord says no
+    longer exists) raises ONE alert; a later success says it recovered.
+    The 'already told you' flag is set only after the alert was accepted.
+    """
+
+    def __init__(self, alert, threshold=3):
+        self.alert, self.threshold = alert, threshold
+        self.fails, self.told = {}, set()
+
+    def result(self, key, ok, problem, immediate=False):
+        if ok:
+            self.fails[key] = 0
+            if key in self.told and self.alert(f"✅ recovered: {key} is fine again."):
+                self.told.discard(key)
+            return
+        self.fails[key] = self.fails.get(key, 0) + 1
+        if key not in self.told and (immediate or self.fails[key] >= self.threshold):
+            if self.alert(f"⚠️ {problem}"):
+                self.told.add(key)
+
+
+def webhook_status(url, opener=urllib.request.urlopen):
+    """GET the webhook (this posts nothing). 'ok', 'dead' (Discord says it
+    is gone or invalid) or 'unknown' (network trouble; do not alarm)."""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with opener(req, timeout=15) as r:
+            r.read()
+        return "ok"
+    except urllib.error.HTTPError as e:
+        return "dead" if e.code in (401, 404) else "unknown"
+    except Exception:
+        return "unknown"
+
+
 def handle_line(line, cfg, state, post, send):
     """One APRS-IS line -> maybe a Discord post. Pure enough to test."""
     call = cfg["call"]
@@ -504,18 +542,48 @@ def rf_poll_once(cfg, state, post, fetch=fetch_packets):
     return n
 
 
-def run_rf(cfg, dry_run=False, log=print):
+def run_rf(cfg, dry_run=False, log=print, status=webhook_status):
     limiter = Limiter(cfg["rf_rate"])
     state = {"dupes": {}, "last_id": 0, "first": True}
+    node = cfg["node"]
+
+    def alert(text):
+        if not cfg["alert_webhook"]:
+            log(f"(no ALERT_WEBHOOK_URL) {text}")
+            return False
+        return post_discord(cfg["alert_webhook"], f"{node} rf relay: {text}",
+                            dry_run, log=log)
+
+    health = Health(alert)
+    names = {"rf": "RF channel", "is": "Internet channel"}
+
+    def hook_for(channel):
+        return cfg["is_webhook"] if channel == "is" else cfg["rf_webhook"]
 
     def post(text, channel="rf"):
         if not limiter.ok():
             log("rate limit: dropped one post")
             return
-        hook = cfg["is_webhook"] if channel == "is" else cfg["rf_webhook"]
-        post_discord(hook, text, dry_run, log=log)
+        ok = post_discord(hook_for(channel), text, dry_run, log=log)
+        if not dry_run and hook_for(channel):
+            health.result(f"post-{channel}", ok,
+                          f"posts to the {names[channel]} keep failing "
+                          "(webhook deleted? see journalctl -u aprs-discord-rf)")
+
+    def check_webhooks():
+        for channel in ("rf", "is"):
+            url = hook_for(channel)
+            if not url:
+                continue
+            st = status(url)
+            if st != "unknown":
+                health.result(f"webhook-{channel}", st == "ok",
+                              f"the {names[channel]} webhook no longer exists "
+                              "or was rejected by Discord; make a new one",
+                              immediate=True)
 
     log(f"watching {cfg['dashboard']} for text messages")
+    next_check = time.time() + 60
     while True:
         try:
             rf_poll_once(cfg, state, post)
@@ -523,6 +591,12 @@ def run_rf(cfg, dry_run=False, log=print):
             return 0
         except Exception as e:
             log(f"dashboard fetch failed ({type(e).__name__}); will retry")
+        if not dry_run and time.time() >= next_check:
+            next_check = time.time() + 3600
+            try:
+                check_webhooks()
+            except Exception as e:
+                log(f"webhook check failed ({type(e).__name__})")
         time.sleep(cfg["rf_poll"])
 
 
