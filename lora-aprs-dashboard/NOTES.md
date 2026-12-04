@@ -339,3 +339,20 @@ When we discuss new LoRa APRS ideas, also look at them as Discord relays. Curren
 
 - On cnjmesh3, `disk-temp-watchdog.service` and `peer-check.service` set `CNJ_DISCORD_WEBHOOK`. A TEST post through that webhook landed in **#cnjmesh** (public community channel, about 29 online), not in a private alerts channel. Worth checking in the repo chat whether disk/temp and peer-check alerts are meant to go there; the graywolf watchdog README says alerts should use the private #cnj-infrastructure-alerts channel.
 - Rule for this folder: never test-post through a webhook until its channel is identified (a GET on the webhook URL returns name and channel id without posting; filter out the token). The relay's ALERT_WEBHOOK_URL on cnjmesh3 was blanked; it needs a webhook from a private channel before the watchdog timer is installed.
+
+## Dec 3, 21:47: relay live on cnjmesh3
+
+Installed on cnjmesh3 under /opt/aprs-discord-relay/ (script plus relay.env, mode 600; installed by `git show origin/main:...`, because cnjmesh3's clone has unpushed August commits and `git pull` refuses to merge):
+- Daily forecast timer `aprs-discord-forecast.timer`: first run Fri Dec 4 07:00 EST (system time zone is America/New_York). A real post at 21:26 on Dec 3 confirmed the weather webhook; three posts arrived.
+- Watchdog timer `aprs-discord-watchdog.timer` every 10 min; first run: dashboard ok, igate-silent ok; posts nothing unless a check fails. TEST post confirmed in #cnj-infrastructure-alerts.
+- NOT installed yet: rf mode (`aprs-discord-rf.service`, needs its own channel and webhook), listen mode (needs NJLORA).
+
+Webhook map (names only, URLs live only in relay.env):
+
+| relay.env setting | Channel | Server |
+|---|---|---|
+| DISCORD_WEBHOOK_URL | #nj-lora-aprs-weather-via-wxbot | APRS New Jersey |
+| ALERT_WEBHOOK_URL | #cnj-infrastructure-alerts (private) | CNJ Mesh |
+| DISCORD_WEBHOOK_RF | not set yet | planned: its own channel in APRS New Jersey |
+
+Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-check.service posts to #cnjmesh (public MeshCore community channel). A stray relay TEST post went there once at 21:33 and was deleted by Charlie.

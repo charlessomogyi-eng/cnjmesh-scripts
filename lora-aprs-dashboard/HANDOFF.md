@@ -53,7 +53,9 @@ Charlie (K2GIA), Kendall Park NJ, General class. Goal: make New Jersey busy with
 - `--dry-run` prints instead of posting. Webhook only in `relay.env` (mode 600, git-ignored), never logged. Mentions disabled. Rate limited.
 - Full set-up steps (6 steps, about 10 minutes) are in `relay/README.md`.
 
-**Charlie still needs to:**
+**Status at 21:47 Dec 3:** installed and running on cnjmesh3 (/opt/aprs-discord-relay/): daily forecast timer (first scheduled run Fri Dec 4 07:00 EST) and the 10-minute watchdog (alerts #cnj-infrastructure-alerts). The real forecast post worked (three posts, WXBOT answers). WXBOT replies are one line per region (current period only). Still to do: rf mode (needs its own channel and webhook in APRS New Jersey), NJLORA, listen mode. See the webhook map in NOTES.md. Charlie dislikes extra webhook fuss: webhook URLs in chat are fine, just keep them out of the public repo, and never test-post through a webhook until its channel is known. cnjmesh3's repo clone has unpushed August commits, so `git pull` fails there: copy files with `git fetch -q` then `git show origin/main:<path>`.
+
+**(Older checklist, steps 1 to 3 are now done)** Charlie still needed to:
 1. Create a new Discord webhook in the APRS New Jersey server (Edit Channel, Integrations, Webhooks, New Webhook). Don't paste the URL in chat or repo.
 2. Follow `relay/README.md` steps 2 to 5 on cnjmesh3 (copy files, fill in `relay.env`, dry run, one real post), then step 6 for the daily timer.
 3. If the dry run says "WXBOT never answered", WXBOT is down or doesn't serve that query. Repo notes conflict on whether it ever worked (a July test was logged as unsuccessful; an earlier chat said it worked). Check by running `wxbot-relay/wxbot_test.py` and, if dead, look for another forecast source (NWS API directly would be the fallback, posted to Discord without APRS).
