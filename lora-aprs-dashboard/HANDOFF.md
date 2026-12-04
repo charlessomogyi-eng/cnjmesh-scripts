@@ -48,6 +48,7 @@ Charlie (K2GIA), Kendall Park NJ, General class. Goal: make New Jersey busy with
 
 - `forecast` mode: sends WXBOT (KI6WJP) a zip code per region, joins the reply lines, posts one Discord message, exits. Regions: North NJ (07860, Sussex County; Newark is too close to count as north), Central NJ (Charlie's own zip, kept only in the Pi's `relay.env`, never in the repo), South NJ (08401). Daily systemd timer at 07:00.
 - `rf` mode (added after the first handoff version): reads the dashboard and posts K2GIA-10's heard/sent text messages to Discord, the APRS New Jersey version of the old relay channel in the Meshtastic/MeshCore servers. Optional second webhook `DISCORD_WEBHOOK_RF`; steps in `relay/README.md`.
+- `watchdog` mode (every 10 min, alerts a private channel; set-up in `relay/README.md`).
 - `listen` mode: posts messages addressed to K2GIA-12 (for the NJLORA group via ANSRVR) and decoded weather packets from `WX_WATCH` stations. Not needed yet. The format of ANSRVR group deliveries has never been seen, so first run is `--dry-run`.
 - `--dry-run` prints instead of posting. Webhook only in `relay.env` (mode 600, git-ignored), never logged. Mentions disabled. Rate limited.
 - Full set-up steps (6 steps, about 10 minutes) are in `relay/README.md`.

@@ -2,7 +2,7 @@
 """One-way APRS -> Discord relay. Nothing ever goes from Discord to APRS.
 
 The relay logs in to APRS-IS under its own callsign-SSID (default K2GIA-12),
-independent of the iGate and of Graywolf. Three modes:
+independent of the iGate and of Graywolf. Modes:
 
   forecast   Ask WXBOT for the NWS forecast for each region (zip code by
              message), wait for the replies, post one Discord message per region, exit.
@@ -18,6 +18,10 @@ Everything comes from environment variables (see relay.env.example), so the
 webhook URL never sits in the repo. Add --dry-run to print what would be
 posted instead of posting it.
 
+  watchdog   Run every 10 minutes from a timer. Alerts a PRIVATE channel once
+             per problem (relay timer/service down, last forecast failed or
+             stale, dashboard down, K2GIA-10 silent) and says when it clears.
+
   rf         Stay running on cnjmesh3 and post the text messages K2GIA-10 hears
              or sends (read from the dashboard's /api/packets). Positions,
              beacons, acks and garbage are never posted.
@@ -30,6 +34,7 @@ import json
 import os
 import re
 import socket
+import subprocess
 import sys
 import time
 import urllib.error
@@ -255,6 +260,15 @@ def config(env=None):
         "rf_poll": float(g("RF_POLL_SECONDS", "10")),
         "rf_rate": int(g("RF_RATE_PER_MIN", "10")),
         "rf_call": g("IGATE_CALL", "K2GIA-10").upper(),
+        # watchdog mode: alerts go to a PRIVATE channel, never the public ones
+        "alert_webhook": g("ALERT_WEBHOOK_URL"),
+        "wd_units": g("WATCH_UNITS",
+                      "aprs-discord-forecast.timer aprs-discord-rf.service").split(),
+        "wd_state": g("WATCHDOG_STATE",
+                      "/var/lib/aprs-discord-watchdog/state.json"),
+        "silent_hours": float(g("IGATE_SILENT_HOURS", "3")),
+        "forecast_max_age_h": float(g("FORECAST_MAX_AGE_HOURS", "30")),
+        "node": g("NODE_LABEL") or socket.gethostname(),
     }
 
 
@@ -494,24 +508,143 @@ def run_rf(cfg, dry_run=False, log=print):
         time.sleep(cfg["rf_poll"])
 
 
+# ------------------------------------------------------------------ watchdog
+
+def systemctl(*args):
+    try:
+        r = subprocess.run(["systemctl", *args], capture_output=True,
+                           text=True, timeout=15)
+        return r.stdout.strip()
+    except Exception:
+        return ""
+
+
+def http_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read())
+
+
+def check_all(cfg, run=systemctl, get=http_json, now=None):
+    """-> list of (key, ok, problem text). Pure enough to test."""
+    now = time.time() if now is None else now
+    out = []
+    for unit in cfg["wd_units"]:
+        if run("is-enabled", unit) != "enabled":
+            continue                      # not installed on this Pi: skip
+        state = run("is-active", unit)
+        out.append((f"unit:{unit}", state == "active",
+                    f"{unit} is {state or 'unknown'}, not active"))
+
+    if run("is-enabled", "aprs-discord-forecast.timer") == "enabled":
+        props = dict(l.split("=", 1) for l in run(
+            "show", "aprs-discord-forecast.service", "-p", "ActiveState",
+            "-p", "Result", "-p", "ExecMainStartTimestamp",
+            "--timestamp=unix").splitlines() if "=" in l)
+        failed = props.get("ActiveState") == "failed"
+        out.append(("forecast-run", not failed,
+                    "the last daily forecast run failed (WXBOT silent or "
+                    "Discord refused the post); see journalctl -u "
+                    "aprs-discord-forecast.service"))
+        stamp = props.get("ExecMainStartTimestamp", "").lstrip("@")
+        if stamp.isdigit():
+            age_h = (now - int(stamp)) / 3600
+            out.append(("forecast-stale", age_h <= cfg["forecast_max_age_h"],
+                        f"no forecast run for {age_h:.0f} hours "
+                        "(timer not firing, or the Pi was off at the time)"))
+
+    base = cfg["dashboard"]
+    try:
+        get(f"{base}/api/summary")
+        up = True
+    except Exception:
+        up = False
+    out.append(("dashboard", up, f"the dashboard at {base} is not answering"))
+    if up:
+        try:
+            rows = get(f"{base}/api/packets?limit=1")
+        except Exception:
+            rows = []
+        if rows:
+            age_h = (now - rows[0]["ts"]) / 3600
+            out.append(("igate-silent", age_h <= cfg["silent_hours"],
+                        f"{cfg['rf_call']} has produced nothing for "
+                        f"{age_h:.1f} hours (iGate, syslog or power?)"))
+    return out
+
+
+def watchdog_step(cfg, results, state, post):
+    """Alert once per problem, say so when it clears. Returns new state.
+
+    The 'already told you' flag is set only after Discord accepted the post,
+    so a failed post is retried on the next run.
+    """
+    new = dict(state)
+    tag = f"{cfg['node']}"
+    for key, ok, text in results:
+        if ok and state.get(key):
+            if post(f"✅ {tag}: recovered, {key} is fine again."):
+                new.pop(key, None)
+        elif not ok and not state.get(key):
+            if post(f"🚨 {tag}: {text}"):
+                new[key] = True
+    return new
+
+
+def run_watchdog(cfg, dry_run=False, log=print, test_alert=False):
+    hook = cfg["alert_webhook"]
+    post = lambda t: post_discord(hook, t, dry_run, "Relay watchdog", log)
+    if test_alert:
+        return 0 if post(f"🧪 TEST from the relay watchdog on {cfg['node']}: "
+                         "rehearsal only, everything is fine.") else 1
+    results = check_all(cfg)
+    for key, ok, text in results:
+        log(f"{'ok ' if ok else 'BAD'} {key}" + ("" if ok else f": {text}"))
+    if not hook and not dry_run:
+        log("ALERT_WEBHOOK_URL is not set: problems are only in this log")
+        return 0 if all(ok for _, ok, _ in results) else 1
+    path = cfg["wd_state"]
+    try:
+        with open(path) as fh:
+            state = json.load(fh)
+    except Exception:
+        state = {}
+    new = watchdog_step(cfg, results, state, post)
+    if not dry_run and new != state:
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as fh:
+                json.dump(new, fh)
+        except OSError as e:
+            log(f"could not save state: {e}")
+    return 0
+
+
 # --------------------------------------------------------------------- main
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("mode", choices=("forecast", "listen", "rf"))
+    ap.add_argument("mode", choices=("forecast", "listen", "rf", "watchdog"))
     ap.add_argument("--dry-run", action="store_true",
                     help="print what would be posted; post nothing")
+    ap.add_argument("--test-alert", action="store_true",
+                    help="watchdog only: post one TEST message to the alert channel")
     ap.add_argument("--env-file", help="read KEY=VALUE lines from this file")
     a = ap.parse_args(argv)
     if a.env_file:
         load_env_file(a.env_file)
     cfg = config()
-    hook = cfg["rf_webhook"] if a.mode == "rf" else cfg["webhook"]
+    hook = {"rf": cfg["rf_webhook"], "watchdog": "x"}.get(a.mode, cfg["webhook"])
+    if a.test_alert and not cfg["alert_webhook"] and not a.dry_run:
+        print("ALERT_WEBHOOK_URL is not set", file=sys.stderr)
+        return 2
     if not a.dry_run and not hook:
         print("DISCORD_WEBHOOK_URL is not set (use --dry-run to test without it)",
               file=sys.stderr)
         return 2
     log = lambda s: print(s, file=sys.stderr, flush=True)
+    if a.mode == "watchdog":
+        return run_watchdog(cfg, a.dry_run, log, a.test_alert)
     run = {"forecast": run_forecast, "listen": run_listen, "rf": run_rf}[a.mode]
     return run(cfg, a.dry_run, log)
 

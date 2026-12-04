@@ -130,6 +130,70 @@ class Rf(unittest.TestCase):
                                    "DISCORD_WEBHOOK_RF": "b"})["rf_webhook"], "b")
 
 
+class Watchdog(unittest.TestCase):
+    NOW = 1_000_000.0
+
+    def cfg(self):
+        return r.config({"NODE_LABEL": "cnjmesh3"})
+
+    def sysd(self, forecast_state="inactive", stamp_age_h=5, active="active"):
+        def run(*a):
+            if a[0] == "is-enabled":
+                return "enabled"
+            if a[0] == "is-active":
+                return active
+            if a[0] == "show":
+                return (f"ActiveState={forecast_state}\nResult=success\n"
+                        f"ExecMainStartTimestamp=@{int(self.NOW - stamp_age_h * 3600)}")
+        return run
+
+    def web(self, ts_age_h=0.1, up=True):
+        def get(url):
+            if not up:
+                raise OSError("down")
+            return [{"ts": self.NOW - ts_age_h * 3600}] if "packets" in url else {}
+        return get
+
+    def test_all_good(self):
+        res = r.check_all(self.cfg(), self.sysd(), self.web(), self.NOW)
+        self.assertTrue(all(ok for _, ok, _ in res), res)
+
+    def test_each_failure_is_caught(self):
+        bad = lambda *a, **k: {k_: ok for k_, ok, _ in r.check_all(self.cfg(), *a, now=self.NOW, **k)}
+        self.assertFalse(bad(run=self.sysd(forecast_state="failed"), get=self.web())["forecast-run"])
+        self.assertFalse(bad(run=self.sysd(stamp_age_h=40), get=self.web())["forecast-stale"])
+        self.assertFalse(bad(run=self.sysd(active="failed"), get=self.web())["unit:aprs-discord-rf.service"])
+        self.assertFalse(bad(run=self.sysd(), get=self.web(up=False))["dashboard"])
+        self.assertFalse(bad(run=self.sysd(), get=self.web(ts_age_h=5))["igate-silent"])
+
+    def test_not_installed_units_are_skipped(self):
+        res = r.check_all(self.cfg(), lambda *a: "disabled", self.web(), self.NOW)
+        self.assertEqual({k for k, _, _ in res}, {"dashboard", "igate-silent"})
+
+    def test_alert_once_then_recover(self):
+        posts, ok = [], [True]
+        post = lambda t: (posts.append(t), ok[0])[1]
+        cfg = self.cfg()
+        down = [("dashboard", False, "the dashboard is not answering")]
+        up = [("dashboard", True, "")]
+        st = r.watchdog_step(cfg, down, {}, post)
+        st = r.watchdog_step(cfg, down, st, post)       # still down: no repeat
+        self.assertEqual(len(posts), 1)
+        self.assertIn("🚨 cnjmesh3:", posts[0])
+        st = r.watchdog_step(cfg, up, st, post)
+        self.assertEqual(len(posts), 2)
+        self.assertIn("✅", posts[1])
+        self.assertEqual(st, {})
+
+    def test_failed_post_is_retried(self):
+        posts = []
+        cfg, down = self.cfg(), [("dashboard", False, "down")]
+        st = r.watchdog_step(cfg, down, {}, lambda t: False)
+        self.assertEqual(st, {})                        # not marked as told
+        st = r.watchdog_step(cfg, down, st, lambda t: posts.append(t) or True)
+        self.assertEqual(len(posts), 1)
+
+
 class FakeAprsIs(threading.Thread):
     """Answers the login, then replies to each WXBOT query with two lines."""
 

@@ -329,3 +329,8 @@ When we discuss new LoRa APRS ideas, also look at them as Discord relays. Curren
 - `forecast --dry-run` as K2GIA-12 got answers from WXBOT for all three regions within seconds (APRS-IS login verified, server T2PANAMA). Resolves the July "unsuccessful" vs "worked" conflict: it works, at least tonight.
 - A plain zip query returns only the current period, one line each (e.g. "Kendall Park NJ. Tonight,Mostly Cloudy Low 39"). The reply names the nearest NWS point (north zip came back as "3 Miles SE Swartswood NJ"; south as Atlantic City).
 - Next: try `FORECAST_WHEN=tomorrow` for a fuller reply, then one real post, then the 07:00 timer. rf mode and second webhook still to do.
+
+## Dec 3: relay watchdog (watchdog mode)
+
+- `aprs_discord_relay.py watchdog` plus `relay/aprs-discord-watchdog.service/.timer` (every 10 min). Pattern copied from the existing watchdogs: alert once per problem to a private channel (`ALERT_WEBHOOK_URL` in relay.env, never in the repo), recovery message, flag set only after Discord accepts the post, no auto-restart. Checks: relay timer/service active, last forecast run not failed, forecast not stale (30 h), dashboard answering, K2GIA-10 silent for 3 h. `--test-alert` rehearses the route. 65 tests pass.
+- Also seen in passing (outside this folder): `watchdogs/disk-temp-watchdog/watchdog.py` still has the token half of an old webhook URL as a default (the ID part is scrubbed and the webhook was deleted after Aug 30, so it is unusable); worth removing in the repo chat.

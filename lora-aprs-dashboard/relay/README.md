@@ -86,6 +86,33 @@ sudo python3 -I /opt/aprs-discord-relay/aprs_discord_relay.py listen --dry-run -
 
 That one runs until you press Ctrl+C.
 
+## Watchdog (alerts a private channel)
+
+`watchdog` mode runs every 10 minutes from a timer and posts to a **private**
+channel (the same kind of channel the other watchdogs use), once per problem,
+with a recovery message when it clears. It never restarts anything. It checks:
+
+- the forecast timer and the RF service are active (each is skipped if not installed)
+- the last daily forecast run did not fail (WXBOT silent, or Discord refused)
+- a forecast has run within 30 hours (timer not firing, or the Pi was off at 7 AM)
+- the dashboard answers
+- K2GIA-10 has produced something on the dashboard within `IGATE_SILENT_HOURS` (3)
+
+Set up on **cnjmesh3**: put the private channel's webhook after
+`ALERT_WEBHOOK_URL=` in `relay.env`, then:
+
+```
+sudo cp lora-aprs-dashboard/relay/aprs-discord-watchdog.service lora-aprs-dashboard/relay/aprs-discord-watchdog.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now aprs-discord-watchdog.timer
+```
+
+Rehearse the alert route (posts one TEST message, finishes on its own):
+
+```
+sudo python3 -I /opt/aprs-discord-relay/aprs_discord_relay.py watchdog --test-alert --env-file /opt/aprs-discord-relay/relay.env
+```
+
 ## Safety
 
 - Webhook URL lives only in `relay.env` (mode 600, git-ignored). It is never printed in logs.

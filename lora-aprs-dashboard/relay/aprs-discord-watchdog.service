@@ -1,0 +1,13 @@
+[Unit]
+Description=Watchdog for the APRS to Discord relay (alerts a private channel)
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/aprs-discord-relay/relay.env
+ExecStart=/usr/bin/python3 -I /opt/aprs-discord-relay/aprs_discord_relay.py watchdog
+DynamicUser=yes
+StateDirectory=aprs-discord-watchdog
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
