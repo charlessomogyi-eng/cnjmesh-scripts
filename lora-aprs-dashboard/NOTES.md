@@ -459,3 +459,9 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - So the older repo line (session-log.md / CLAUDE_CONTEXT backup, July) saying "APRSdroid cannot speak TCP/IP KISS at all" is wrong. APRSdroid could use K2GIA-10's KISS server directly: `10.0.0.74:8001` (TNC server must be on). Not tried.
 - TD-H9 (BLE only) cannot pair with APRSdroid directly; Kelvin Hill's "BLE KISS TCP Bridge" app re-presents it as `127.0.0.1:8001` (docs/td-h9-app-field-reference.md). Not tried.
 - CA2RXU iGate firmware has no Bluetooth (source checked): phones connect by USB serial or the KISS TCP server on port 8001 only. Shared with a friend (PE1OWG) setting up a CA2RXU iGate; his "callsign invalid, TX disabled" was a zero typed for the letter O (firmware `callsignIsValid`, unchanged across V4.0.0 to 4.0.5).
+
+## Dec 5, 17:47: AC2F outreach
+
+- QRZ shows no email; web search found no other contact. Plain messages to a CA2RXU iGate are acked but never shown (only `?` queries/HELP are handled), so messaging AC2F-10 can't reach him.
+- aprs.fi (Charlie's screenshot): AC2F-10 is near East Freehold (Monmouth), CA2RXU iGate on APRS-IS (`TCPIP*`), beacons every 30 min, last heard a station directly 2026-06-27 (161 days: hears nothing on RF). Other SSIDs: AC2F-9 and AC2F-7, which may be devices he reads. Next: check their last-heard and device, then message the active one from K2GIA-9.
+- Nearby active stations from the same page worth checking for LoRa: K4DXB (-9, -4), K2GE-15, W2GSA, KE2FKY-9.
