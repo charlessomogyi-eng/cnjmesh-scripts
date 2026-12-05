@@ -5,7 +5,7 @@ Paste or attach this to start a new LoRa APRS chat. The repo is the source of tr
 ## 0. Where things stand (Fri Dec 4, evening). Read this first.
 
 **Live on cnjmesh3** (`/opt/aprs-discord-relay/`, config in `relay.env`, never in the repo):
-- Daily forecast timer (07:00 EST) posting to #nj-lora-aprs-weather-via-wxbot in the APRS New Jersey Discord. The Dec 3 manual run worked. **Never confirmed:** that the first scheduled 7 AM post on Dec 4 appeared. Ask Charlie.
+- Daily forecast timer (07:00 EST) posting to #nj-lora-aprs-weather-via-wxbot in the APRS New Jersey Discord. The Dec 3 manual run worked, and Charlie confirmed the first scheduled 7 AM post on Dec 4 appeared.
 - `aprs-discord-rf.service`: posts K2GIA-10's text messages to #lora-aprs-rf-relay (heard on RF) and #lora-aprs-internet-relay (transmitted by K2GIA-10, i.e. internet gated to LoRa). Webhooks are in `relay.env` as `DISCORD_WEBHOOK_RF` and `DISCORD_WEBHOOK_IS`. It also watches its own two webhooks: 3 failed posts in a row, or Discord answering 404/401 on an hourly GET, raise one alert to the private channel (recovery message when fixed).
 - `aprs-discord-watchdog.timer` (every 10 min) alerting #cnj-infrastructure-alerts (private, CNJ Mesh server): units active, forecast ran, dashboard answers, K2GIA-10 not silent for 3 h.
 - 70 tests pass (`tests/test_relay.py`).
@@ -36,7 +36,7 @@ Paste or attach this to start a new LoRa APRS chat. The repo is the source of tr
 - Charlie said this chat had become long and messy. Fresh chat is expected.
 
 **Next, in order**
-1. Ask whether the Dec 4 7 AM forecast post appeared in #nj-lora-aprs-weather-via-wxbot.
+1. Done: the Dec 4 7 AM forecast post appeared (Charlie confirmed).
 2. Offer again the message-id dedupe fix (above); build it only if Charlie says yes.
 3. Watch #lora-aprs-rf-relay and #lora-aprs-internet-relay. If a copy of a K2GIA-10 digipeated packet shows in the Internet channel, the relay mislabels digipeated copies (kind tx) and needs a filter.
 4. Keep inviting: AC2F, then more callsigns Charlie reads off the map (screenshots). Skip -10 iGates; look for trackers or an operator's other SSID, or an email on QRZ.

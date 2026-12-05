@@ -388,3 +388,7 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Not yet seen: a post in #lora-aprs-internet-relay (needs an internet message that K2GIA-10 transmits over LoRa).
 - Outreach: invite sent by APRS message and email to KD2ETU (KD2ETU-10 is a LoRa iGate and digipeater, tocall APLG01, seen on the lora.ham-radio-op.net map). AC2F-10 (APLRG1, CA2RXU iGate) is next. Neither is heard by K2GIA-10 on RF so far; W2MMD-10 (Gloucester County club, Pitman) is the only other station in the dashboard within 200 km.
 - Lesson: APRSdroid is K2GIA-5 in Internet mode and K2GIA-9 in Bluetooth mode, one at a time. Internet-mode sends need Start Tracking.
+
+## Dec 4, 21:08: first scheduled forecast confirmed
+
+- Charlie confirmed the 07:00 Dec 4 forecast post appeared in #nj-lora-aprs-weather-via-wxbot. The daily timer works.
