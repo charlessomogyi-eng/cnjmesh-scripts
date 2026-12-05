@@ -415,3 +415,8 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - KD2ETU-10 hardware: LilyGO T-Beam v1.1 (old firmware, moving to CA2RXU).
 - He sent a message through his iGate in KISS "IP TNC" mode from a phone app (he named it "APRS Connect"). Same idea is possible here: K2GIA-10's KISS TCP server on port 8001 transmits whatever is sent to it, so a phone app on the home network could send over K2GIA-10 directly. Not tried.
 - He also runs an AREDN node with no local tunnel partners (arednmesh.org). Outside this folder; Charlie plans to look this weekend.
+
+## Dec 4, 22:27: KD2ETU-7 replied to K2GIA-9 over APRS-IS
+
+- "Replying back to your test!" from KD2ETU-7 to K2GIA-9 (03:27 UTC Dec 5) was posted as an Internet Message by the 2 m relay (cnjmesh1/graywolf-discord, channel #aprs-internet-nj, also in the Meshtastic NJ and MeshCore NJ Discords). That bridge reads Graywolf's APRS-IS feed, not K2GIA-10. Why Graywolf's feed carries K2GIA-9 messages is not checked (2 m chat's area; it also carried the Dec 1 K2GIA-9 to K2GIA-1 test).
+- The real test for this folder: did K2GIA-10 transmit the reply over LoRa (dashboard tx row, post in #lora-aprs-internet-relay, message in APRSdroid)? Ask Charlie; confirm in the Dec 5 journal check.
