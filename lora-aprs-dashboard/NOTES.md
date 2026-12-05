@@ -420,3 +420,10 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 
 - "Replying back to your test!" from KD2ETU-7 to K2GIA-9 (03:27 UTC Dec 5) was posted as an Internet Message by the 2 m relay (cnjmesh1/graywolf-discord, channel #aprs-internet-nj, also in the Meshtastic NJ and MeshCore NJ Discords). That bridge reads Graywolf's APRS-IS feed, not K2GIA-10. Why Graywolf's feed carries K2GIA-9 messages is not checked (2 m chat's area; it also carried the Dec 1 K2GIA-9 to K2GIA-1 test).
 - The real test for this folder: did K2GIA-10 transmit the reply over LoRa (dashboard tx row, post in #lora-aprs-internet-relay, message in APRSdroid)? Ask Charlie; confirm in the Dec 5 journal check.
+
+## Dec 5, 11:25: why #lora-aprs-internet-relay is empty (relay bug found)
+
+- cnjmesh3 checks: the installed relay is the 18:30 version (`class Health` present); the rf journal shows a clean run since the 18:12 restart, no errors.
+- The dashboard HAS Rick's reply: info `KD2ETU-7 ---> K2GIA-9:Replying back to your test!{00}`. That shape only comes from the parser's `TX / MESSAGE / ` branch (app/aprs.py), so K2GIA-10 DID transmit it over LoRa.
+- Bug: `rf_event` matches info with `RF_INFO_RE` (`:ADDRESSEE(9 chars):text`), the RX shape. TX message rows are `SENDER ---> DEST:text`, so every TX message is silently dropped and the Internet channel can never post. Tests used the 3.2.4 TX sample, where the firmware cut 3 characters off the sender; V4.0.4 shows the full sender. TX rows also have no `sender` field (parser leaves it unset).
+- Fix proposed, not built: parse `SENDER ---> DEST:text` for kind tx (take sender from it), add a test with the real V4 line.
