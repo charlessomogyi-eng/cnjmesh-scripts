@@ -397,3 +397,9 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 
 - Charlie confirmed #lora-aprs-internet-relay has had no posts (so no digipeated-copy mislabels yet either).
 - Deferred to Dec 5 at a terminal, on cnjmesh3: `grep -rl "class Health" /opt/aprs-discord-relay/` (confirms the 18:30 health-alert version is installed) and `sudo journalctl -u aprs-discord-rf --since today --no-pager | tail -40`.
+
+## Dec 4, 21:24: KD2ETU joined the APRS New Jersey Discord
+
+- First outreach success: KD2ETU joined the Discord (#general), saw the invite attempt in #lora-aprs-rf-relay, and said he is moving his iGate (KD2ETU-10) off its old firmware to CA2RXU's.
+- Checked: the OE5BPA project (lora-aprs/LoRa_APRS_iGate, tocall APLG01) was archived Sep 14, 2025; its final note points to CA2RXU. For an iGate the matching CA2RXU repo is richonguzman/LoRa_APRS_iGate (the archive note links the Tracker repo). Flasher: https://flasher.lora-aprs.pl/en/article/lora-aprs-ca2rxu
+- Watch: whether K2GIA-10 hears KD2ETU-10 on RF after his update (dashboard rx rows); if so, messages between us land in #lora-aprs-rf-relay.
