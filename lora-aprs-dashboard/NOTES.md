@@ -409,3 +409,9 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - KD2ETU asked to message KD2ETU-10. Charlie sent "test from K2GIA-9" from APRSdroid (Bluetooth, LoRa RF) at 22:07:49; APRSdroid showed it acked. KD2ETU saw it on aprs.fi, so K2GIA-10 gated it to APRS-IS.
 - APRSdroid colors, checked in its source (MessageListAdapter.scala / StorageDatabase.scala): outgoing pending = pale green with "CALL n/7" retry count; acked = bright green (0xff30b030) with the callsign only; rejected = red; aborted = pinkish. Incoming = blue-grey.
 - Unverified path of the ack: most likely KD2ETU-10 acked over APRS-IS and K2GIA-10 sent the ack over LoRa. The relay drops acks by design, so this alone posts nothing to #lora-aprs-internet-relay. Check on Dec 5: dashboard tx rows around 22:07 and the rf journal.
+
+## Dec 4, 22:34: KD2ETU details (from Discord #general)
+
+- KD2ETU-10 hardware: LilyGO T-Beam v1.1 (old firmware, moving to CA2RXU).
+- He sent a message through his iGate in KISS "IP TNC" mode from a phone app (he named it "APRS Connect"). Same idea is possible here: K2GIA-10's KISS TCP server on port 8001 transmits whatever is sent to it, so a phone app on the home network could send over K2GIA-10 directly. Not tried.
+- He also runs an AREDN node with no local tunnel partners (arednmesh.org). Outside this folder; Charlie plans to look this weekend.
