@@ -443,3 +443,4 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Discord: `REG` posted once in #lora-aprs-rf-relay (no retry copies); QRX's reply posted in #lora-aprs-internet-relay as "Internet Message (sent by K2GIA-10)". First real post there: the TX-parsing fix works live.
 - APRSdroid's list also shows KD2ETU-7's Dec 4 "Replying back to your test!", so that reply did reach K2GIA-9 over LoRa.
 - Next: `HELP` to QRX.
+- 11:36:44 `HELP` to QRX, posted once in #lora-aprs-rf-relay; reply 11:37:02: "I R N D CLR W A RLY IGNORE SPLIT WHICH SET S REG UNREG. HELP <cmd>". QRX setup done.
