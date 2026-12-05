@@ -9,11 +9,11 @@ Paste or attach this to start a new LoRa APRS chat. The repo is the source of tr
 - `aprs-discord-rf.service`: posts K2GIA-10's text messages to #lora-aprs-rf-relay (heard on RF) and #lora-aprs-internet-relay (transmitted by K2GIA-10, i.e. internet gated to LoRa). Webhooks are in `relay.env` as `DISCORD_WEBHOOK_RF` and `DISCORD_WEBHOOK_IS`. It also watches its own two webhooks: 3 failed posts in a row, or Discord answering 404/401 on an hourly GET, raise one alert to the private channel (recovery message when fixed).
 - `aprs-discord-watchdog.timer` (every 10 min) alerting #cnj-infrastructure-alerts (private, CNJ Mesh server): units active, forecast ran, dashboard answers, K2GIA-10 not silent for 3 h.
 - Installed version: the Dec 4 18:13 install (commit bc168c6, with webhook-health alerts); Charlie pasted the refresh and the service came back active. To verify: `grep -rl "class Health" /opt/aprs-discord-relay/` on cnjmesh3.
-- Tests: 70 collected; 66 pass and 4 skip when mosquitto or the firmware harness is missing (the skips are not failures).
+- Tests: 72 collected; 68 pass and 4 skip when mosquitto or the firmware harness is missing (the skips are not failures).
 
 **Proven tonight (6:58 PM):** Charlie sent a message from K2GIA-9 (APRSdroid over Bluetooth, out over LoRa) to KD2ETU. K2GIA-10 heard it and the relay posted it to #lora-aprs-rf-relay within a minute. **Not yet seen:** any post in #lora-aprs-internet-relay (Charlie confirmed empty at 21:14 Dec 4). **Dec 5, before QRX, on cnjmesh3:** `grep -rl "class Health" /opt/aprs-discord-relay/` and `sudo journalctl -u aprs-discord-rf --since today --no-pager | tail -40`. **Unchecked:** whether the dashboard has logged any `tx` message rows (digipeated copies or replies) and whether any of them leaked into that channel; Charlie has not confirmed the channel is empty. Check with `sudo journalctl -u aprs-discord-rf --since today --no-pager | tail -40` on cnjmesh3.
 
-**Known flaw, fix proposed, NOT built (Charlie has not said yes):** APRSdroid retries an unacked message up to 7 times, 3 to 4 minutes apart. The relay only dedupes for 120 s, so every retry posted (three copies by 7:05). Proposed fix: for messages that have a message id, dedupe on the id for about 30 minutes; keep 120 s for messages without one. Small change in `rf_poll_once`/`run_rf` plus a test, then one re-install on cnjmesh3.
+**Built Dec 5 (Charlie said yes), re-install on cnjmesh3 pending:** (1) the relay never posted anything K2GIA-10 transmitted, because TX message rows are stored as `SENDER ---> DEST:text` and the relay only read the RX shape; now parsed (real V4 line in the tests). That is why #lora-aprs-internet-relay was always empty; Rick's Dec 4 reply WAS transmitted by K2GIA-10. (2) Messages with an id are deduped on it for 30 minutes (APRSdroid retries); 120 s for messages without one.
 
 **Changed tonight:**
 - K2GIA-10's APRS-IS filter `m/150` to `m/175` (kilometers, about 109 miles; `m` = "My Range", centered on the iGate's own last beacon position; 175 km covers all of NJ from South Brunswick, farthest corner Cape May Point at about 169 km). Charlie saved it on the iGate page; the board rebooted and is transmitting. Repo docs updated. Expect little effect on Discord: an internet message is only sent over LoRa if its addressee was heard on RF.
@@ -85,7 +85,7 @@ Charlie (K2GIA), Kendall Park NJ, General class. Goal: make New Jersey busy with
 | `discord/daily-tidbits.md` | Queue of 8 tidbits, ideas, and a pace note. Posted log: Dec 3 he shared the SQ2CPA flasher page himself. |
 | `NOTES.md` | Running log of every decision and research result. |
 | `LORA-APRS-START-GUIDE.md`, `K2GIA-10-CONSOLE-REFERENCE.md`, `INSTALL.md`, `README.md` | Guides and reference. |
-| `tests/` | 70 tests, all passing (includes `test_relay.py`). |
+| `tests/` | 72 tests: 68 pass, 4 skip without mosquitto or the firmware harness (includes `test_relay.py`). |
 
 ## 5. The Discord relay (live since Dec 3; see section 0 for current state)
 

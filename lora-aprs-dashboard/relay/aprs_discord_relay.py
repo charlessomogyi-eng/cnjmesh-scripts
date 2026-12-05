@@ -475,6 +475,12 @@ def run_listen(cfg, dry_run=False, log=print):
 # ----------------------------------------------------------------------- rf
 
 RF_INFO_RE = re.compile(r"^:?:?(.{9}):(.*)$", re.S)
+# How the dashboard stores a message K2GIA-10 transmitted (syslog "TX / MESSAGE /"
+# line, firmware V4): "SENDER ---> DEST:text{id". No sender field on the row.
+TX_INFO_RE = re.compile(r"^(\S+) ---> ([^:\s]{1,9}):(.*)$", re.S)
+# Dedupe windows: a message with an id is deduped on it for 30 minutes, because
+# APRSdroid retries an unacked message up to 7 times, 3 to 4 minutes apart.
+DUPE_SECS, DUPE_SECS_MSGID = 120, 1800
 
 
 def rf_event(row, igate="K2GIA-10", blocklist=()):
@@ -488,11 +494,17 @@ def rf_event(row, igate="K2GIA-10", blocklist=()):
     """
     if row.get("type") != "message" or row.get("kind") not in ("rx", "tx"):
         return None
-    m = RF_INFO_RE.match(row.get("info") or "")
-    if not m:
-        return None
-    dest = m.group(1).strip().upper()
-    text, msgid = m.group(2).strip(), ""
+    info = row.get("info") or ""
+    sender = (row.get("sender") or "?").upper()
+    t = TX_INFO_RE.match(info) if row["kind"] == "tx" else None
+    if t:
+        sender, dest, body = t.group(1).upper(), t.group(2).upper(), t.group(3)
+    else:
+        m = RF_INFO_RE.match(info)
+        if not m:
+            return None
+        dest, body = m.group(1).strip().upper(), m.group(2)
+    text, msgid = body.strip(), ""
     if "{" in text:
         text, msgid = text.rsplit("{", 1)
         text, msgid = text.strip(), msgid.strip()
@@ -500,7 +512,6 @@ def rf_event(row, igate="K2GIA-10", blocklist=()):
         return None
     if sum(1 for c in text if c.isprintable()) < 0.9 * len(text):
         return None
-    sender = (row.get("sender") or "?").upper()
     if sender in blocklist or dest in blocklist:
         return None
     if row["kind"] == "rx":
@@ -524,7 +535,8 @@ def rf_poll_once(cfg, state, post, fetch=fetch_packets):
     rows = fetch(cfg["dashboard"])
     rows.sort(key=lambda r: r.get("id", 0))
     now = time.time()
-    state["dupes"] = {k: t for k, t in state["dupes"].items() if now - t < 120}
+    state["dupes"] = {k: t for k, t in state["dupes"].items()
+                      if now - t < (DUPE_SECS_MSGID if k[4] else DUPE_SECS)}
     fresh = [r for r in rows if r.get("id", 0) > state["last_id"]]
     if rows:
         state["last_id"] = max(state["last_id"], rows[-1].get("id", 0))

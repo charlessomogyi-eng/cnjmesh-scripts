@@ -3,6 +3,7 @@ import socket
 import sys
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -133,6 +134,40 @@ class Rf(unittest.TestCase):
         self.assertEqual(r.rf_poll_once(cfg, state, post, fetch), 0)
         self.assertEqual([c for c, _ in posts], ["rf", "is"])
         self.assertIn("third", posts[0][1])
+
+    def test_real_v4_tx_message_posts_to_internet_channel(self):
+        # Seen Dec 4 22:27: the dashboard row for a message K2GIA-10 transmitted.
+        row = self.row(1, kind="tx", sender=None,
+                       info="KD2ETU-7 ---> K2GIA-9:Replying back to your test!{00}")
+        key, ch, text = r.rf_event(row)
+        self.assertEqual(ch, "is")
+        self.assertEqual(key[1:4], ("KD2ETU-7", "K2GIA-9", "Replying back to your test!"))
+        self.assertIn("**From:** KD2ETU-7\n**To:** K2GIA-9\n", text)
+        self.assertIsNone(r.rf_event(self.row(2, kind="tx", sender=None,
+                                              info="QRX ---> K2GIA-9:ack5")))
+        self.assertIsNone(r.rf_event(self.row(3, kind="tx", sender=None,
+                                              info="ANSRVR ---> K2GIA-9:hello there"),
+                                     blocklist=self.BL))
+
+    def test_retries_with_message_id_deduped_for_30_minutes(self):
+        cfg = r.config({})
+        state = {"dupes": {}, "last_id": 0, "first": False}
+        posts = []
+        post = lambda text, channel="rf": posts.append(channel)
+        rows = []
+        fetch = lambda base: [dict(x) for x in rows]
+        clock = [1000.0]
+        with mock.patch.object(r.time, "time", lambda: clock[0]):
+            rows.append(self.row(1, info="KD2ETU   :Hi from K2GIA{7"))
+            rows.append(self.row(2, info="KD2ETU   :no id here"))
+            self.assertEqual(r.rf_poll_once(cfg, state, post, fetch), 2)
+            clock[0] += 210                      # APRSdroid retry 3.5 min later
+            rows.append(self.row(3, info="KD2ETU   :Hi from K2GIA{7"))
+            rows.append(self.row(4, info="KD2ETU   :no id here"))
+            self.assertEqual(r.rf_poll_once(cfg, state, post, fetch), 1)  # id one held
+            clock[0] += 1800                     # past 30 minutes: new post
+            rows.append(self.row(5, info="KD2ETU   :Hi from K2GIA{7"))
+            self.assertEqual(r.rf_poll_once(cfg, state, post, fetch), 1)
 
     def test_default_blocklist_and_webhook_fallbacks(self):
         self.assertIn("ANSRVR", r.config({})["blocklist"])

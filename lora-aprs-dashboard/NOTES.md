@@ -427,3 +427,10 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - The dashboard HAS Rick's reply: info `KD2ETU-7 ---> K2GIA-9:Replying back to your test!{00}`. That shape only comes from the parser's `TX / MESSAGE / ` branch (app/aprs.py), so K2GIA-10 DID transmit it over LoRa.
 - Bug: `rf_event` matches info with `RF_INFO_RE` (`:ADDRESSEE(9 chars):text`), the RX shape. TX message rows are `SENDER ---> DEST:text`, so every TX message is silently dropped and the Internet channel can never post. Tests used the 3.2.4 TX sample, where the firmware cut 3 characters off the sender; V4.0.4 shows the full sender. TX rows also have no `sender` field (parser leaves it unset).
 - Fix proposed, not built: parse `SENDER ---> DEST:text` for kind tx (take sender from it), add a test with the real V4 line.
+
+## Dec 5, 11:30: relay fixes built (TX messages, message-id dedupe)
+
+- `rf_event` now reads TX message rows (`SENDER ---> DEST:text{id`, `TX_INFO_RE`), taking sender and addressee from the line; RX rows unchanged.
+- Dedupe: a message with an id is held for 30 minutes (`DUPE_SECS_MSGID`), others 120 s (`DUPE_SECS`). Stops APRSdroid retries posting again.
+- Tests: 2 new (real V4 TX line from Dec 4; retry dedupe with a fake clock). 72 collected, 68 pass, 4 skip.
+- Install on cnjmesh3: `git fetch` then `git show origin/main:lora-aprs-dashboard/relay/aprs_discord_relay.py | sudo tee /opt/aprs-discord-relay/aprs_discord_relay.py`, restart `aprs-discord-rf`. History is not reposted on start-up, so Rick's Dec 4 reply will not appear.
