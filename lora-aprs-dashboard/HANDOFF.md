@@ -1,6 +1,49 @@
-# LoRa APRS chat handoff (written Thu Dec 3, 2026)
+# LoRa APRS chat handoff (updated Fri Dec 4, 2026, evening)
 
 Paste or attach this to start a new LoRa APRS chat. The repo is the source of truth: `charlessomogyi-eng/cnjmesh-scripts`, folder `lora-aprs-dashboard/`. Read `NOTES.md` there first for the full running log.
+
+## 0. Where things stand (Fri Dec 4, evening). Read this first.
+
+**Live on cnjmesh3** (`/opt/aprs-discord-relay/`, config in `relay.env`, never in the repo):
+- Daily forecast timer (07:00 EST) posting to #nj-lora-aprs-weather-via-wxbot in the APRS New Jersey Discord. The Dec 3 manual run worked. **Never confirmed:** that the first scheduled 7 AM post on Dec 4 appeared. Ask Charlie.
+- `aprs-discord-rf.service`: posts K2GIA-10's text messages to #lora-aprs-rf-relay (heard on RF) and #lora-aprs-internet-relay (transmitted by K2GIA-10, i.e. internet gated to LoRa). Webhooks are in `relay.env` as `DISCORD_WEBHOOK_RF` and `DISCORD_WEBHOOK_IS`. It also watches its own two webhooks: 3 failed posts in a row, or Discord answering 404/401 on an hourly GET, raise one alert to the private channel (recovery message when fixed).
+- `aprs-discord-watchdog.timer` (every 10 min) alerting #cnj-infrastructure-alerts (private, CNJ Mesh server): units active, forecast ran, dashboard answers, K2GIA-10 not silent for 3 h.
+- 70 tests pass (`tests/test_relay.py`).
+
+**Proven tonight (6:58 PM):** Charlie sent a message from K2GIA-9 (APRSdroid over Bluetooth, out over LoRa) to KD2ETU. K2GIA-10 heard it and the relay posted it to #lora-aprs-rf-relay within a minute. **Not yet seen:** any post in #lora-aprs-internet-relay.
+
+**Known flaw, fix proposed, NOT built (Charlie has not said yes):** APRSdroid retries an unacked message up to 7 times, 3 to 4 minutes apart. The relay only dedupes for 120 s, so every retry posted (three copies by 7:05). Proposed fix: for messages that have a message id, dedupe on the id for about 30 minutes; keep 120 s for messages without one. Small change in `rf_poll_once`/`run_rf` plus a test, then one re-install on cnjmesh3.
+
+**Changed tonight:**
+- K2GIA-10's APRS-IS filter `m/150` to `m/175` (kilometers, about 109 miles; `m` = "My Range", centered on the iGate's own last beacon position; 175 km covers all of NJ from South Brunswick, farthest corner Cape May Point at about 169 km). Charlie saved it on the iGate page; the board rebooted and is transmitting. Repo docs updated. Expect little effect on Discord: an internet message is only sent over LoRa if its addressee was heard on RF.
+- Beacon via APRS-IS is ON (15 min, about 110 m position ambiguity, also via RF). Confirmed on the V4 page. The older NOTES line saying "RF only" is marked out of date.
+
+**What K2GIA-10 hears:** within 200 km the dashboard has only W2MMD-10 (Gloucester County Amateur Radio Club, Pitman, about 94 km, heard about 12 h earlier) and Charlie's own K2GIA-9. RF in his area is thin, which is the point of the project. The dashboard only lists what K2GIA-10's antenna heard over LoRa (`kind = 'rx'`).
+
+**The map is the better source for finding NJ stations:** https://lora.ham-radio-op.net/?center=40.2607,-74.8334&zoom=8 (EA2RCF, Track Direct, fed from APRS-IS, so it shows any LoRa station any iGate uploaded). It is JavaScript-only, so ask Charlie for screenshots; its "Latest heard" page is worldwide (mostly Europe), no coordinates. Seen on it: clusters around NYC and Long Island, a few in eastern PA, KD2ETU-10 (LoRa iGate and digipeater, tocall APLG01 = OE5BPA software, active) and AC2F-10 (iGate, tocall APLRG1 = CA2RXU firmware, active). Both -10 stations are unattended iGates; an APRS message to them is not read by a person.
+
+**Invite outreach (Charlie's plan: a few each night):** Discord invite https://discord.gg/zeyHrRfFW5 (never expires). APRS message text, 58 characters: `Hi from K2GIA! NJ LoRa APRS Discord: discord.gg/zeyHrRfFW5`. For KD2ETU tonight: APRS message from K2GIA-9 over RF (no ack, as expected; retries ran), an email to the address on his QRZ page (bounced: address dead), and a Messenger note Charlie sent. AC2F is next, if Charlie gets contact details. Keep personal details from QRZ and Facebook out of the repo.
+
+**APRSdroid facts that matter (all in `docs/k2gia-5-aprsdroid-reference.md` and `docs/lora-aprs-reference.md`):**
+- One config at a time. Internet mode sends as K2GIA-5 over APRS-IS. Bluetooth mode (TNC KISS, Bluetooth SPP, Client Mode, pick `LoRaAPRSTracker` inside APRSdroid, skip Android pairing) sends as K2GIA-9 over LoRa RF. Switching overwrites the other; switching back is a manual reconfiguration.
+- Messages are queued until **Start Tracking** is on (found in Internet mode; unconfirmed whether Bluetooth mode needs it).
+- The Bluetooth link does not reconnect by itself. If the phone leaves range, retries stop and acks are missed, but K2GIA-10 still posts replies it hears to #lora-aprs-rf-relay.
+- Charlie wants to send by radio, not by phone app, when he can.
+
+**Other things from tonight:**
+- Bots research (WXBOT, WHO-IS/FIND, 9M2PJU-4, ANSRVR, ioreth, QRX, SMSGTE/EMAIL-2, services.aprslive.com registry), Discord lens: best idea is an ioreth net bot whose check-in list posts daily; WHO-IS lookups could feed a "new station heard" post. Old LoRa APRS bot queries (WHO-IS, CQ, ISS, WXBOT) from July are still on the retry list; WXBOT is confirmed working.
+- A new member of the global Discord (a Heltec V3.2 on 432 MHz) asked how to connect APRSdroid. Charlie shared the APRSdroid-side steps only and did not want to guess at the other person's radio settings.
+- Charlie said this chat had become long and messy. Fresh chat is expected.
+
+**Next, in order**
+1. Ask whether the Dec 4 7 AM forecast post appeared in #nj-lora-aprs-weather-via-wxbot.
+2. Offer again the message-id dedupe fix (above); build it only if Charlie says yes.
+3. Watch #lora-aprs-rf-relay and #lora-aprs-internet-relay. If a copy of a K2GIA-10 digipeated packet shows in the Internet channel, the relay mislabels digipeated copies (kind tx) and needs a filter.
+4. Keep inviting: AC2F, then more callsigns Charlie reads off the map (screenshots). Skip -10 iGates; look for trackers or an operator's other SSID, or an email on QRZ.
+5. Gap: nothing watches cnjmesh3 itself from outside (the watchdog runs there). Idea: a check from cnjmesh1. First read what the existing peer-check service covers.
+6. NJLORA ANSRVR group; ioreth net idea; retry the old bot queries.
+7. T-Deck Plus arrival steps (section 7 below), PropView watchdog timer, K2GIA-10 beacon/path checks.
+8. For the repo chat (not this folder): cnjmesh3's disk-temp-watchdog and peer-check alerts post to the public #cnjmesh channel in the MeshCore Discord; `watchdogs/disk-temp-watchdog/watchdog.py` still holds the token half of an old, deleted webhook URL; cnjmesh3's clone has unpushed August commits (do not merge there; install files with `git fetch` then `git show origin/main:<path> | sudo tee <dest>`).
 
 ## 1. Who and the goal
 
@@ -40,25 +83,20 @@ Charlie (K2GIA), Kendall Park NJ, General class. Goal: make New Jersey busy with
 | `discord/daily-tidbits.md` | Queue of 8 tidbits, ideas, and a pace note. Posted log: Dec 3 he shared the SQ2CPA flasher page himself. |
 | `NOTES.md` | Running log of every decision and research result. |
 | `LORA-APRS-START-GUIDE.md`, `K2GIA-10-CONSOLE-REFERENCE.md`, `INSTALL.md`, `README.md` | Guides and reference. |
-| `tests/` | 56 tests, all passing (includes `test_relay.py`). |
+| `tests/` | 70 tests, all passing (includes `test_relay.py`). |
 
-## 5. The Discord relay (built today, NOT yet run for real)
+## 5. The Discord relay (live since Dec 3; see section 0 for current state)
 
 `relay/aprs_discord_relay.py`, standard library only, logs into APRS-IS as K2GIA-12, never transmits on RF, nothing goes Discord to APRS.
 
 - `forecast` mode: sends WXBOT (KI6WJP) a zip code per region, joins the reply lines, posts one Discord message, exits. Regions: North NJ (07860, Sussex County; Newark is too close to count as north), Central NJ (Charlie's own zip, kept only in the Pi's `relay.env`, never in the repo), South NJ (08401). Daily systemd timer at 07:00.
-- `rf` mode (added after the first handoff version): reads the dashboard and posts K2GIA-10's text messages to Discord like the 2 m relay does: RF messages (heard) to `DISCORD_WEBHOOK_RF`, Internet messages (transmitted, i.e. APRS-IS gated to LoRa) to `DISCORD_WEBHOOK_IS`, same filters/blocklist; steps in `relay/README.md`. Needs two webhooks/channels in APRS New Jersey (not made yet).
+- `rf` mode (added after the first handoff version): reads the dashboard and posts K2GIA-10's text messages to Discord like the 2 m relay does: RF messages (heard) to `DISCORD_WEBHOOK_RF`, Internet messages (transmitted, i.e. APRS-IS gated to LoRa) to `DISCORD_WEBHOOK_IS`, same filters/blocklist; steps in `relay/README.md`. The two channels and webhooks now exist and the service is live (section 0).
 - `watchdog` mode (every 10 min, alerts a private channel; set-up in `relay/README.md`).
 - `listen` mode: posts messages addressed to K2GIA-12 (for the NJLORA group via ANSRVR) and decoded weather packets from `WX_WATCH` stations. Not needed yet. The format of ANSRVR group deliveries has never been seen, so first run is `--dry-run`.
 - `--dry-run` prints instead of posting. Webhook only in `relay.env` (mode 600, git-ignored), never logged. Mentions disabled. Rate limited.
 - Full set-up steps (6 steps, about 10 minutes) are in `relay/README.md`.
 
 **Status at 21:47 Dec 3:** installed and running on cnjmesh3 (/opt/aprs-discord-relay/): daily forecast timer (first scheduled run Fri Dec 4 07:00 EST) and the 10-minute watchdog (alerts #cnj-infrastructure-alerts). The real forecast post worked (three posts, WXBOT answers). WXBOT replies are one line per region (current period only). Still to do: rf mode (needs its own channel and webhook in APRS New Jersey), NJLORA, listen mode. See the webhook map in NOTES.md. Charlie dislikes extra webhook fuss: webhook URLs in chat are fine, just keep them out of the public repo, and never test-post through a webhook until its channel is known. cnjmesh3's repo clone has unpushed August commits, so `git pull` fails there: copy files with `git fetch -q` then `git show origin/main:<path>`.
-
-**(Older checklist, steps 1 to 3 are now done)** Charlie still needed to:
-1. Create a new Discord webhook in the APRS New Jersey server (Edit Channel, Integrations, Webhooks, New Webhook). Don't paste the URL in chat or repo.
-2. Follow `relay/README.md` steps 2 to 5 on cnjmesh3 (copy files, fill in `relay.env`, dry run, one real post), then step 6 for the daily timer.
-3. If the dry run says "WXBOT never answered", WXBOT is down or doesn't serve that query. Repo notes conflict on whether it ever worked (a July test was logged as unsuccessful; an earlier chat said it worked). Check by running `wxbot-relay/wxbot_test.py` and, if dead, look for another forecast source (NWS API directly would be the fallback, posted to Discord without APRS).
 
 ## 6. The two LoRa APRS websites (checked today)
 
@@ -95,4 +133,4 @@ Charlie (K2GIA), Kendall Park NJ, General class. Goal: make New Jersey busy with
 
 ## 9. Mistakes already made, don't repeat
 
-Relying on one Discord source's unverified claims; assuming two-way Discord/APRS relays (he wants one-way only); saying changes need his OK; proposing a daily tidbit cadence (he wants baby steps); leaving placeholders in instructions; confusing replies about K2GIA-1 vs a second program needing its own SSID.
+Relying on one Discord source's unverified claims; assuming two-way Discord/APRS relays (he wants one-way only); saying changes need his OK; proposing a daily tidbit cadence (he wants baby steps); leaving placeholders in instructions; confusing replies about K2GIA-1 vs a second program needing its own SSID.. Dec 4 additions: stating something as current fact from one repo line without checking the other mentions (the beacon-via-APRS-IS conflict); telling him retries would be deduped when they were not; leaving "Start Tracking" out of APRSdroid steps the repo already documents; assuming APRSdroid is always K2GIA-5 (it is -9 in Bluetooth mode); suggesting a message to an unattended iGate and then admitting nobody reads it; going down roads he did not ask for (GPS and other radios' settings when he only asked for the APRSdroid side). Keep answers short, verify before asserting, and say so plainly when something is unconfirmed.
