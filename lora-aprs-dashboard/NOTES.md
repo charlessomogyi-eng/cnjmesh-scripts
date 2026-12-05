@@ -434,3 +434,5 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Dedupe: a message with an id is held for 30 minutes (`DUPE_SECS_MSGID`), others 120 s (`DUPE_SECS`). Stops APRSdroid retries posting again.
 - Tests: 2 new (real V4 TX line from Dec 4; retry dedupe with a fake clock). 72 collected, 68 pass, 4 skip.
 - Install on cnjmesh3: `git fetch` then `git show origin/main:lora-aprs-dashboard/relay/aprs_discord_relay.py | sudo tee /opt/aprs-discord-relay/aprs_discord_relay.py`, restart `aprs-discord-rf`. History is not reposted on start-up, so Rick's Dec 4 reply will not appear.
+
+- Dec 5 11:31: installed on cnjmesh3 (`TX_INFO_RE` present at line 480), `aprs-discord-rf` restarted and active. Next proof: QRX test.
