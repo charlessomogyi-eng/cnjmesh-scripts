@@ -25,7 +25,7 @@ Working style: one step at a time, Charlie reports what the screen shows after e
 
 ## Step B. Prepare the microSD card (laptop, Windows)
 
-Launcher wants **SDHC, FAT32, MBR partition table (not GPT)** [V, Launcher README]. exFAT and larger cards are said to work since 2.8.0, but small FAT32 is recommended [V].
+Launcher wants **SDHC (not SDXC), 32 GB maximum, FAT32, MBR partition table (not GPT)**; its README suggests Rufus for formatting [V, Launcher README, re-read Dec 4 2026]. Check that the card is marked SDHC (the 32 GB cards normally are). exFAT and larger cards are said to work since 2.8.0, but small FAT32 is recommended [V].
 
 1. Put the card in the laptop. Identify it carefully (a wrong disk would be wiped). In PowerShell (finishes on its own, changes nothing):
 
@@ -65,3 +65,9 @@ py -3.13 -m esptool -p COM16 write-flash 0x0 "$env:USERPROFILE\Downloads\Launche
 ## Later idea, not today
 
 Make OrcSDR's LoRa Monitor read the private channels (CentralNJ, SJMesh, KPCOMMS, KPTESTING) by adding their keys. See the Nov 5 note in the tracker. The keys are not in the repo.
+
+
+## Re-check Dec 4 2026
+- Launcher README (stored copy): Tab5 added in 2.6.0; 2.6.7 put the Tab5 SD card back on SPI for Wi-Fi compatibility and added a mass-storage mode and an app-offset parameter so Launcher can be updated on the Tab5. SD menu has "Install binaries"; no required folder is named; how to return to Launcher from a running app is **not documented** [V].
+- Launcher web flasher page (bmorcelli.github.io/Launcher) does not say whether the Tab5 is in its device list [V]; the releases page showed 2.9.1 (Sep 4) as newest and hid most assets, so the Tab5 file name is still [?]. Charlie reads the Assets list on the day.
+- OrcSDR: newest version found is v0.5.0-beta.1 (rtl-sdr.com post Oct 29 2026). The releases page itself was not reachable from the session; Charlie checks for anything newer.
