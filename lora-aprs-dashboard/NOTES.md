@@ -436,3 +436,10 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Install on cnjmesh3: `git fetch` then `git show origin/main:lora-aprs-dashboard/relay/aprs_discord_relay.py | sudo tee /opt/aprs-discord-relay/aprs_discord_relay.py`, restart `aprs-discord-rf`. History is not reposted on start-up, so Rick's Dec 4 reply will not appear.
 
 - Dec 5 11:31: installed on cnjmesh3 (`TX_INFO_RE` present at line 480), `aprs-discord-rf` restarted and active. Next proof: QRX test.
+
+## Dec 5, 11:34: QRX registered; first post in #lora-aprs-internet-relay
+
+- From K2GIA-9 (APRSdroid, Bluetooth, LoRa) sent `REG` to QRX at 11:34:01; acked; reply 11:34:18: "Registered K2GIA. Msgs will be held." QRX works for an RF-only LoRa station (path: K2GIA-10 gates up to APRS-IS, QRX answers, K2GIA-10 sends the reply over LoRa).
+- Discord: `REG` posted once in #lora-aprs-rf-relay (no retry copies); QRX's reply posted in #lora-aprs-internet-relay as "Internet Message (sent by K2GIA-10)". First real post there: the TX-parsing fix works live.
+- APRSdroid's list also shows KD2ETU-7's Dec 4 "Replying back to your test!", so that reply did reach K2GIA-9 over LoRa.
+- Next: `HELP` to QRX.
