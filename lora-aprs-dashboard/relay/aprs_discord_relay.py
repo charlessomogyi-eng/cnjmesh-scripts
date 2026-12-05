@@ -264,7 +264,7 @@ def config(env=None):
                       or g("DISCORD_WEBHOOK_URL"),
         # same noise sources the 2 m relay blocks; matched on sender or addressee
         "blocklist": {c.upper() for c in g(
-            "RF_BLOCKLIST", "ANSRVR 9W2KEY-12 CT7AQH-5 OTA").split()},
+            "RF_BLOCKLIST", "ANSRVR 9W2KEY-12 CT7AQH-5 OTA QRX").split()},
         "rf_poll": float(g("RF_POLL_SECONDS", "10")),
         "rf_rate": int(g("RF_RATE_PER_MIN", "10")),
         "rf_call": g("IGATE_CALL", "K2GIA-10").upper(),

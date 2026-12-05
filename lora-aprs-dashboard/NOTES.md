@@ -444,3 +444,8 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - APRSdroid's list also shows KD2ETU-7's Dec 4 "Replying back to your test!", so that reply did reach K2GIA-9 over LoRa.
 - Next: `HELP` to QRX.
 - 11:36:44 `HELP` to QRX, posted once in #lora-aprs-rf-relay; reply 11:37:02: "I R N D CLR W A RLY IGNORE SPLIT WHICH SET S REG UNREG. HELP <cmd>". QRX setup done.
+
+## Dec 5, 12:01: QRX added to the relay blocklist
+
+- Charlie: nobody needs to see his mailbox commands (`I`, `R`, ...) to QRX in Discord. `QRX` added to `RF_BLOCKLIST` (code default and relay.env.example). The blocklist matches sender or addressee, so both his commands (RF channel) and QRX's replies and "New msg" notices (Internet channel) are dropped. Messages QRX re-sends with `RLY` carry the original sender, so they still post.
+- On cnjmesh3 the setting lives in relay.env (copied from the example), so it is edited there.
