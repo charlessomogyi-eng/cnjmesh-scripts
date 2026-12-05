@@ -403,3 +403,9 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - First outreach success: KD2ETU joined the Discord (#general), saw the invite attempt in #lora-aprs-rf-relay, and said he is moving his iGate (KD2ETU-10) off its old firmware to CA2RXU's.
 - Checked: the OE5BPA project (lora-aprs/LoRa_APRS_iGate, tocall APLG01) was archived Sep 14, 2025; its final note points to CA2RXU. For an iGate the matching CA2RXU repo is richonguzman/LoRa_APRS_iGate (the archive note links the Tracker repo). Flasher: https://flasher.lora-aprs.pl/en/article/lora-aprs-ca2rxu
 - Watch: whether K2GIA-10 hears KD2ETU-10 on RF after his update (dashboard rx rows); if so, messages between us land in #lora-aprs-rf-relay.
+
+## Dec 4, 22:07: first acked LoRa message (K2GIA-9 to KD2ETU-10)
+
+- KD2ETU asked to message KD2ETU-10. Charlie sent "test from K2GIA-9" from APRSdroid (Bluetooth, LoRa RF) at 22:07:49; APRSdroid showed it acked. KD2ETU saw it on aprs.fi, so K2GIA-10 gated it to APRS-IS.
+- APRSdroid colors, checked in its source (MessageListAdapter.scala / StorageDatabase.scala): outgoing pending = pale green with "CALL n/7" retry count; acked = bright green (0xff30b030) with the callsign only; rejected = red; aborted = pinkish. Incoming = blue-grey.
+- Unverified path of the ack: most likely KD2ETU-10 acked over APRS-IS and K2GIA-10 sent the ack over LoRa. The relay drops acks by design, so this alone posts nothing to #lora-aprs-internet-relay. Check on Dec 5: dashboard tx rows around 22:07 and the rf journal.
