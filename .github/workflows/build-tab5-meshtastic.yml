@@ -8,8 +8,8 @@ name: Build Tab5-Meshtastic (pinned commit, manual)
 # SNTP pool.ntp.org and one ip-api.com location lookup the user triggers). If you
 # change TAB5ME_SHA, re-read the diff first.
 #
-# Licence note: the upstream chain (hardparking -> tpklge) is unclear about
-# redistribution, so the artifact is kept for 3 days and is for personal use only.
+# Licence note: upstream added GNU GPL v3 on 2026-10-07 (commit 411b168), after the
+# pinned commit. The artifact is still kept for only 3 days and used personally.
 
 on:
   workflow_dispatch:
