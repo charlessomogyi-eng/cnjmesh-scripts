@@ -7,6 +7,9 @@ DISCORD_WEBHOOK_RF       = os.environ.get("DISCORD_WEBHOOK_RF", "")
 DISCORD_WEBHOOK_INTERNET = os.environ.get("DISCORD_WEBHOOK_INTERNET", "")
 DISCORD_WEBHOOK_RF_MESHCORE       = os.environ.get("DISCORD_WEBHOOK_RF_MESHCORE", "")
 DISCORD_WEBHOOK_INTERNET_MESHCORE = os.environ.get("DISCORD_WEBHOOK_INTERNET_MESHCORE", "")
+# Optional third Discord (APRS New Jersey): a copy of every RF and Internet post. Unset = nothing extra is posted.
+DISCORD_WEBHOOK_RF_NJAPRS       = os.environ.get("DISCORD_WEBHOOK_RF_NJAPRS", "")
+DISCORD_WEBHOOK_INTERNET_NJAPRS = os.environ.get("DISCORD_WEBHOOK_INTERNET_NJAPRS", "")
 GRAYWOLF_DB          = "/var/lib/graywolf/graywolf.db"
 MAX_POSTS_PER_MINUTE = 20
 DEDUP_WINDOW         = 120
@@ -179,7 +182,9 @@ async def poll_db(db_queue):
 async def run_bridge():
     if not DISCORD_WEBHOOK_RF or not DISCORD_WEBHOOK_INTERNET: log.error("Webhooks not set"); sys.exit(1)
     poster_rf=WebhookPoster(DISCORD_WEBHOOK_RF,"aprs-rf-nj"); poster_is=WebhookPoster(DISCORD_WEBHOOK_INTERNET,"aprs-internet-nj")
-    poster_rf_mc=WebhookPoster(DISCORD_WEBHOOK_RF_MESHCORE,"aprs-rf-nj-mc"); poster_is_mc=WebhookPoster(DISCORD_WEBHOOK_INTERNET_MESHCORE,"aprs-internet-nj-mc")
+    # Extra copies of each post, one WebhookPoster per webhook that is set (each has its own rate limit).
+    mirrors_rf=[WebhookPoster(u,n) for u,n in ((DISCORD_WEBHOOK_RF_MESHCORE,"aprs-rf-nj-mc"),(DISCORD_WEBHOOK_RF_NJAPRS,"aprs-rf-njaprs")) if u]
+    mirrors_is=[WebhookPoster(u,n) for u,n in ((DISCORD_WEBHOOK_INTERNET_MESHCORE,"aprs-internet-nj-mc"),(DISCORD_WEBHOOK_INTERNET_NJAPRS,"aprs-internet-njaprs")) if u]
     dedupe=DedupeCache(); queue=asyncio.Queue(); db_queue=asyncio.Queue()
     log.info("CNJ Mesh APRS -> Discord bridge starting")
     asyncio.create_task(tail_journal(queue)); asyncio.create_task(poll_db(db_queue))
@@ -209,10 +214,10 @@ async def run_bridge():
                 if payload is None: continue
                 if channel_type=="rf":
                     if await poster_rf.post(http_session,payload): log.info("RF -> Discord: %s",fields["source"])
-                    if DISCORD_WEBHOOK_RF_MESHCORE: await poster_rf_mc.post(http_session,payload)
+                    for mirror in mirrors_rf: await mirror.post(http_session,payload)
                 else:
                     if await poster_is.post(http_session,payload): log.info("IS -> Discord: %s",fields["source"])
-                    if DISCORD_WEBHOOK_INTERNET_MESHCORE: await poster_is_mc.post(http_session,payload)
+                    for mirror in mirrors_is: await mirror.post(http_session,payload)
 
         async def process_db():
             while True:
@@ -225,10 +230,10 @@ async def run_bridge():
                 if payload is None: continue
                 if channel_type=="rf":
                     if await poster_rf.post(http_session,payload): log.info("DB-RF -> Discord: %s",from_call)
-                    if DISCORD_WEBHOOK_RF_MESHCORE: await poster_rf_mc.post(http_session,payload)
+                    for mirror in mirrors_rf: await mirror.post(http_session,payload)
                 else:
                     if await poster_is.post(http_session,payload): log.info("DB-IS -> Discord: %s",from_call)
-                    if DISCORD_WEBHOOK_INTERNET_MESHCORE: await poster_is_mc.post(http_session,payload)
+                    for mirror in mirrors_is: await mirror.post(http_session,payload)
 
         asyncio.create_task(process_journal())
         asyncio.create_task(process_db())

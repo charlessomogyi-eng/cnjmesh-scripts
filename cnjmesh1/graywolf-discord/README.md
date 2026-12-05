@@ -1,0 +1,24 @@
+# graywolf-discord bridge
+
+Posts K2GIA-1's APRS messages (from Graywolf's journal and message database) to Discord. Runs on **cnjmesh1** as `graywolf-discord.service` from `/opt/graywolf-discord/`. It needs Graywolf (`Requires=`), so restarting the bridge alone does not restart Graywolf.
+
+## What it posts
+- Messages only (acks and rejects dropped), text of 3 or more characters, no junk bytes.
+- Skips stations in `BLOCKLIST` (ANSRVR, 9W2KEY-12, CT7AQH-5, OTA).
+- Heard over RF goes to the RF channel; arrived from the internet goes to the Internet channel.
+- Duplicates within 120 s are dropped; each webhook is capped at 20 posts a minute.
+
+## Settings (environment, from `/opt/graywolf-discord/.env`; never commit the values)
+| Name | Where it posts | Required |
+|---|---|---|
+| `DISCORD_WEBHOOK_RF` | `#aprs-rf-nj` | yes |
+| `DISCORD_WEBHOOK_INTERNET` | `#aprs-internet-nj` | yes |
+| `DISCORD_WEBHOOK_RF_MESHCORE` | RF copy in the MeshCore Discord | no |
+| `DISCORD_WEBHOOK_INTERNET_MESHCORE` | Internet copy in the MeshCore Discord | no |
+| `DISCORD_WEBHOOK_RF_NJAPRS` | RF copy in the APRS New Jersey Discord | no |
+| `DISCORD_WEBHOOK_INTERNET_NJAPRS` | Internet copy in the APRS New Jersey Discord | no |
+
+An optional name left unset posts nothing extra. A copy to a mirror never blocks or delays the main channels beyond the post itself; if a mirror webhook is dead, the main channels still work (the failure is logged as `[aprs-rf-njaprs] HTTP 404` or similar).
+
+## Tests
+`python3 test_bridge_poll.py` (offline, no Pi needed, finishes on its own). Covers the database poll and which webhooks each post goes to.

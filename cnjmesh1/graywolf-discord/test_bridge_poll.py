@@ -70,5 +70,59 @@ class Poll(unittest.TestCase):
         self.assertIn("Test to K2GIA-7", payload["content"])
 
 
+class Mirrors(unittest.TestCase):
+    """run_bridge sends each post to its own channel and to every extra webhook that is set, and to nothing else."""
+
+    RF_LINE = 'msg="aprs packet" type=message source=W1AW-1 dest=K2GIA-1 path="[KB2XYZ-1*]" comment="hello from rf" text="hello from rf" to=K2GIA-1'
+    IS_LINE = 'msg="aprs packet" type=message source=W1AW-2 dest=K2GIA-1 path="[TCPIP*,qAC,T2TEST]" comment="hello from net" text="hello from net" to=K2GIA-1'
+
+    def run_with(self, **hooks):
+        import asyncio
+        posts = []
+        class FakePoster:
+            def __init__(self, url, name): self.url, self.name = url, name
+            async def post(self, session, payload): posts.append((self.name, payload["content"])); return True
+        class FakeSession:
+            async def __aenter__(self): return self
+            async def __aexit__(self, *a): return False
+        class FakeAiohttp:
+            ClientSession = FakeSession
+        saved = {k: getattr(b, k) for k in ("WebhookPoster", "tail_journal", "poll_db", "aiohttp",
+                 "DISCORD_WEBHOOK_RF", "DISCORD_WEBHOOK_INTERNET", "DISCORD_WEBHOOK_RF_MESHCORE",
+                 "DISCORD_WEBHOOK_INTERNET_MESHCORE", "DISCORD_WEBHOOK_RF_NJAPRS", "DISCORD_WEBHOOK_INTERNET_NJAPRS")}
+        async def fake_tail(q):
+            await q.put(self.RF_LINE); await q.put(self.IS_LINE)
+        async def fake_poll(q): pass
+        try:
+            b.WebhookPoster, b.tail_journal, b.poll_db, b.aiohttp = FakePoster, fake_tail, fake_poll, FakeAiohttp
+            for k in ("DISCORD_WEBHOOK_RF_MESHCORE", "DISCORD_WEBHOOK_INTERNET_MESHCORE", "DISCORD_WEBHOOK_RF_NJAPRS", "DISCORD_WEBHOOK_INTERNET_NJAPRS"):
+                setattr(b, k, hooks.get(k, ""))
+            b.DISCORD_WEBHOOK_RF, b.DISCORD_WEBHOOK_INTERNET = "rf-url", "is-url"
+            async def go():
+                task = asyncio.ensure_future(b.run_bridge())
+                await asyncio.sleep(0.2)
+                others = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
+                for t in others: t.cancel()
+                await asyncio.gather(*others, return_exceptions=True)
+            loop = asyncio.new_event_loop()
+            try: loop.run_until_complete(go())
+            finally: loop.close()
+        finally:
+            for k, v in saved.items(): setattr(b, k, v)
+        return sorted((n, "rf" if "hello from rf" in c else "net") for n, c in posts)
+
+    def test_no_extra_webhooks_posts_only_to_the_two_main_channels(self):
+        self.assertEqual(self.run_with(), [("aprs-internet-nj", "net"), ("aprs-rf-nj", "rf")])
+
+    def test_njaprs_pair_gets_a_copy_of_each_kind_in_its_own_channel(self):
+        got = self.run_with(DISCORD_WEBHOOK_RF_NJAPRS="x", DISCORD_WEBHOOK_INTERNET_NJAPRS="y")
+        self.assertEqual(got, [("aprs-internet-nj", "net"), ("aprs-internet-njaprs", "net"), ("aprs-rf-nj", "rf"), ("aprs-rf-njaprs", "rf")])
+
+    def test_meshcore_and_njaprs_together_and_one_sided(self):
+        got = self.run_with(DISCORD_WEBHOOK_RF_MESHCORE="a", DISCORD_WEBHOOK_INTERNET_MESHCORE="b", DISCORD_WEBHOOK_RF_NJAPRS="c")
+        self.assertEqual(got, [("aprs-internet-nj", "net"), ("aprs-internet-nj-mc", "net"), ("aprs-rf-nj", "rf"),
+                               ("aprs-rf-nj-mc", "rf"), ("aprs-rf-njaprs", "rf")])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
