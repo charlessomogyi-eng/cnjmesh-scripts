@@ -392,3 +392,8 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 ## Dec 4, 21:08: first scheduled forecast confirmed
 
 - Charlie confirmed the 07:00 Dec 4 forecast post appeared in #nj-lora-aprs-weather-via-wxbot. The daily timer works.
+
+## Dec 4, 21:14: internet channel still empty; checks moved to Dec 5
+
+- Charlie confirmed #lora-aprs-internet-relay has had no posts (so no digipeated-copy mislabels yet either).
+- Deferred to Dec 5 at a terminal, on cnjmesh3: `grep -rl "class Health" /opt/aprs-discord-relay/` (confirms the 18:30 health-alert version is installed) and `sudo journalctl -u aprs-discord-rf --since today --no-pager | tail -40`.
