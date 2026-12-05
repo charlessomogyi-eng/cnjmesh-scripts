@@ -451,3 +451,11 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - On cnjmesh3 the setting lives in relay.env (copied from the example), so it is edited there.
 - Dec 5 12:09: cnjmesh3's relay.env had no RF_BLOCKLIST line (built-in default applied); appended `RF_BLOCKLIST=ANSRVR 9W2KEY-12 CT7AQH-5 OTA QRX` (line 46), restarted aprs-discord-rf. The service loads relay.env via EnvironmentFile.
 - Dec 5 12:10: verified. `I` to QRX answered "No msgs waiting."; nothing posted in either Discord channel.
+
+## Dec 5, 13:45: APRSdroid connection types (checked in its source, ge0rg/aprsdroid master)
+
+- TNC (KISS) links: Bluetooth SPP (Classic), USB Serial, TCP/IP. No BLE code at all.
+- TCP/IP server field takes `host:port`; without a port it defaults to 14580 (APRS-IS), so a KISS TNC needs `:8001` typed in.
+- So the older repo line (session-log.md / CLAUDE_CONTEXT backup, July) saying "APRSdroid cannot speak TCP/IP KISS at all" is wrong. APRSdroid could use K2GIA-10's KISS server directly: `10.0.0.74:8001` (TNC server must be on). Not tried.
+- TD-H9 (BLE only) cannot pair with APRSdroid directly; Kelvin Hill's "BLE KISS TCP Bridge" app re-presents it as `127.0.0.1:8001` (docs/td-h9-app-field-reference.md). Not tried.
+- CA2RXU iGate firmware has no Bluetooth (source checked): phones connect by USB serial or the KISS TCP server on port 8001 only. Shared with a friend (PE1OWG) setting up a CA2RXU iGate; his "callsign invalid, TX disabled" was a zero typed for the letter O (firmware `callsignIsValid`, unchanged across V4.0.0 to 4.0.5).
