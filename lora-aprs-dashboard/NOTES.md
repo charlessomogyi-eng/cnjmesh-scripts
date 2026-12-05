@@ -449,3 +449,4 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 
 - Charlie: nobody needs to see his mailbox commands (`I`, `R`, ...) to QRX in Discord. `QRX` added to `RF_BLOCKLIST` (code default and relay.env.example). The blocklist matches sender or addressee, so both his commands (RF channel) and QRX's replies and "New msg" notices (Internet channel) are dropped. Messages QRX re-sends with `RLY` carry the original sender, so they still post.
 - On cnjmesh3 the setting lives in relay.env (copied from the example), so it is edited there.
+- Dec 5 12:09: cnjmesh3's relay.env had no RF_BLOCKLIST line (built-in default applied); appended `RF_BLOCKLIST=ANSRVR 9W2KEY-12 CT7AQH-5 OTA QRX` (line 46), restarted aprs-discord-rf. The service loads relay.env via EnvironmentFile.
