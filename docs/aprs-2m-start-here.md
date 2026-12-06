@@ -87,7 +87,7 @@ Full notes: `docs/h9-toolbox.md`.
 - Graywolf upgrade 0.13.13 to 0.14.14: read notes, decide, back up the database first. Newer releases not checked since Nov 25.
 - Compare the live Discord bridge with the repo copy (`md5sum`) [?]. The repo copy has a Nov 8 fix (outgoing messages post only once actually sent), recorded then as not deployed.
 
-- **2 m relay in the APRS New Jersey Discord (asked Dec 4).** Code is in the repo (`cnjmesh1/graywolf-discord/`, new optional `DISCORD_WEBHOOK_RF_NJAPRS` and `DISCORD_WEBHOOK_INTERNET_NJAPRS`, 9 offline tests pass). **Not deployed.** Steps, in order:
+- **2 m relay in the APRS New Jersey Discord (asked Dec 4). DEPLOYED Dec 6 16:41** (#2m-aprs-rf-relay, #2m-aprs-internet-relay). Code is in the repo (`cnjmesh1/graywolf-discord/`, new optional `DISCORD_WEBHOOK_RF_NJAPRS` and `DISCORD_WEBHOOK_INTERNET_NJAPRS`, 9 offline tests pass). **Not deployed.** Steps, in order:
   1. Discord, APRS New Jersey server: make two channels (suggested `#2m-aprs-rf-relay` and `#2m-aprs-internet-relay`) and a webhook in each (channel settings, Integrations, Webhooks, New Webhook, Copy URL). Note which URL is which.
   2. cnjmesh1: check how the service gets its settings (`systemctl show graywolf-discord.service -p EnvironmentFiles`) and which names `/opt/graywolf-discord/.env` already holds (names only).
   3. cnjmesh1: `git pull`, run the tests, diff the live script against the repo copy (this also covers the open md5 comparison), back up the live copy, copy the new one in.
