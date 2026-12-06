@@ -34,3 +34,20 @@ class Forwarding(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OnAirTab(unittest.TestCase):
+    def test_reads_relay_file_or_reports_missing(self):
+        import json, os, tempfile
+        from dashboard import read_onair
+        self.assertTrue(read_onair("/nonexistent/today.json")["missing"])
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "today.json")
+            with open(p, "w") as fh:
+                json.dump({"date": "2026-12-06", "updated": 1, "stations": [{"call": "N2DH-9"}]}, fh)
+            got = read_onair(p)
+            self.assertEqual(got["stations"][0]["call"], "N2DH-9")
+            self.assertNotIn("missing", got)
+            with open(p, "w") as fh:
+                fh.write("{broken")
+            self.assertTrue(read_onair(p)["missing"])

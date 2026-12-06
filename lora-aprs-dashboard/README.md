@@ -37,6 +37,7 @@ packets shown.
   passed it on. Set `OWN_LAT` / `OWN_LON` in the `.env` on the Pi for the
   receiver's own marker. Map tiles come from OpenStreetMap over the internet;
   the map library (Leaflet 1.9.4, BSD licence) is served from `app/static/leaflet/`.
+- **NJ on the air:** a map of every station the relay's on-air mode posted to #whos-on-the-air-nj today (2 m in NJ, LoRa within 175 km, any iGate), read from `/run/aprs-discord-onair/today.json` (`ONAIR_MAP_FILE`). Blue 2 m, orange LoRa, black ring = sent messages, faded = not heard for 2 h. Refreshes every 30 s.
 - **Channel load incl. CRC est.:** each CRC error counted as a typical good
   packet. An estimate only.
 

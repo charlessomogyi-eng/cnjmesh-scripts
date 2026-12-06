@@ -472,6 +472,44 @@ class OnAirMode(unittest.TestCase):
             r.onair_step(ln, cfg, st, out, noon, nj)
         self.assertEqual(len(out), 2)
 
+    def test_map_file_for_dashboard(self):
+        import json as _j, os, tempfile
+        cfg = dict(self.CFG, onair_2m_states={"NJ"}, onair_local_igates={"K2GIA-1"})
+        with tempfile.TemporaryDirectory() as d:
+            sp, mp = os.path.join(d, "s.json"), os.path.join(d, "today.json")
+            st = r.OnAir(sp, (), today="2026-12-06")
+            out, nj = [], lambda a, b: "Edison, NJ"
+            t0 = time.mktime((2026, 12, 6, 12, 0, 0, 0, 0, -1))
+            r.onair_step("N2DH-9>APRS,KB2EAR-1*,WIDE2,qAR,N2MH-15:!4024.00N/07433.00W>", cfg, st, out, t0, nj)
+            r.onair_step("N2DH-9>APRS,qAR,N2MH-15:!4025.00N/07433.00W>", cfg, st, out, t0 + 600, nj)
+            r.onair_step("KE2CNN-7>APRS,qAR,K2GIA-1::KE2CNN   :Call me back", cfg, st, out, t0, nj)
+            st.write_map(mp)
+            m = _j.load(open(mp))
+            self.assertEqual(oct(os.stat(mp).st_mode & 0o777), "0o644")
+            by = {e["call"]: e for e in m["stations"]}
+            self.assertEqual(by["N2DH-9"]["lat"], round(40 + 25 / 60, 4))       # moved: pin follows
+            self.assertEqual(by["N2DH-9"]["last"], int(t0 + 600))
+            self.assertEqual((by["N2DH-9"]["band"], by["N2DH-9"]["place"], by["N2DH-9"]["via"]),
+                             ("2 m", "Edison, NJ", "KB2EAR-1"))
+            self.assertIsNone(by["KE2CNN-7"]["lat"]); self.assertEqual(by["KE2CNN-7"]["heard_by"], "K2GIA-1")
+            st.save()
+            self.assertIn("N2DH-9", r.OnAir(sp, (), today="2026-12-06").map)   # survives restart
+            again = r.OnAir(sp, (), today="2026-12-07"); again.write_map(mp)
+            self.assertEqual(_j.load(open(mp))["stations"], [])                 # new day: empty
+
+    def test_map_fills_from_old_state_without_reposting(self):
+        import json as _j, os, tempfile
+        cfg = dict(self.CFG, onair_2m_states={"NJ"})
+        with tempfile.TemporaryDirectory() as d:
+            sp = os.path.join(d, "s.json")
+            _j.dump({"date": "2026-12-06", "seen": ["N2DH-9", "K1OBX-7"], "lora": []}, open(sp, "w"))
+            st = r.OnAir(sp, (), today="2026-12-06")
+            out, t0 = [], time.mktime((2026, 12, 6, 16, 0, 0, 0, 0, -1))
+            r.onair_step("N2DH-9>APRS,qAR,N2MH-15:!4024.00N/07433.00W>", cfg, st, out, t0, lambda a, b: "Edison, NJ")
+            r.onair_step("K1OBX-7>APRS,qAR,N2MH-15:!4012.00N/07447.00W>", cfg, st, out, t0, lambda a, b: "Morrisville, PA")
+            self.assertEqual(out, [])                          # no repeat posts
+            self.assertEqual(set(st.map), {"N2DH-9"})          # NJ pin added, PA 2 m left off
+
     def test_decode_uncompressed_compressed_mice(self):
         la, lo, t, c = r.decode_position("APRS", "!4024.00N/07433.00W>comment")
         self.assertAlmostEqual(la, 40.4, 3); self.assertAlmostEqual(lo, -74.55, 3)

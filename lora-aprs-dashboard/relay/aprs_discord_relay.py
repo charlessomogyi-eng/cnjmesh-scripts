@@ -296,6 +296,8 @@ def config(env=None):
         "onair_local_igates": {c.upper() for c in g("ONAIR_LOCAL_IGATES", "K2GIA-1 K2GIA-10").split()},
         # 🆕 tag for stations never posted before, once the all-time list is this many days old
         "onair_new_after_days": int(g("ONAIR_NEW_AFTER_DAYS", "7")),
+        # today's stations as JSON for the dashboard's on-air map tab
+        "onair_map_file": g("ONAIR_MAP_FILE", "/run/aprs-discord-onair/today.json"),
         "onair_state": g("ONAIR_STATE", "/var/lib/aprs-discord-onair/state.json"),
     }
 
@@ -852,12 +854,17 @@ class OnAir:
         # all-time list of stations ever posted: call -> first date; "since" = when it started
         self.known, self.since = {}, self.today
         self.pos = {}   # last position per station (memory only), to place message senders
+        self.map = {}   # today's posted stations for the dashboard's on-air map
+        self.posted_before_map = set()   # seen today, from a state file older than the map
         if path and os.path.exists(path):
             try:
                 with open(path) as fh:
                     d = json.load(fh)
                 if d.get("date") == self.today:
                     self.seen = set(d.get("seen", []))
+                    self.map = dict(d.get("map", {}))
+                    if "map" not in d:
+                        self.posted_before_map = set(self.seen)
                 self.lora |= set(d.get("lora", []))
                 self.known = dict(d.get("known", {}))
                 self.since = d.get("since", self.since)
@@ -868,7 +875,8 @@ class OnAir:
 
     def roll(self, today):
         if today != self.today:
-            self.today, self.seen, self.counts = today, set(), {}
+            self.today, self.seen, self.counts, self.map = today, set(), {}, {}
+            self.posted_before_map = set()
 
     def count(self, key):
         self.counts[key] = self.counts.get(key, 0) + 1
@@ -891,6 +899,20 @@ class OnAir:
             age = 0
         return new and age >= warmup_days
 
+    def write_map(self, path):
+        """Today's stations as JSON for the dashboard (world-readable, atomic)."""
+        if not path:
+            return
+        try:
+            tmp = path + ".tmp"
+            with open(tmp, "w") as fh:
+                json.dump({"date": self.today, "updated": int(time.time()),
+                           "stations": sorted(self.map.values(), key=lambda e: e["first"])}, fh)
+            os.chmod(tmp, 0o644)
+            os.replace(tmp, path)
+        except OSError:
+            pass
+
     def save(self):
         if not self.path:
             return
@@ -898,7 +920,7 @@ class OnAir:
             tmp = self.path + ".tmp"
             with open(tmp, "w") as fh:
                 json.dump({"date": self.today, "seen": sorted(self.seen),
-                           "lora": sorted(self.lora), "since": self.since,
+                           "lora": sorted(self.lora), "since": self.since, "map": self.map,
                            "known": dict(sorted(self.known.items()))}, fh)
             os.replace(tmp, self.path)
         except OSError:
@@ -928,20 +950,43 @@ def onair_step(line, cfg, st, out, now=None, place=None):
     if not local and km_between(cfg["onair_lat"], cfg["onair_lon"], ev["lat"], ev["lon"]) > cfg["onair_km"]:
         st.count("skip_far")
         return
+    def map_entry(where, new):
+        return {"call": ev["src"], "band": ev["band"], "place": where, "via": ev.get("via", ""),
+                "msg": bool(ev.get("msg")), "heard_by": ev.get("igate", "") if local else "",
+                "lat": None if local else round(ev["lat"], 4),
+                "lon": None if local else round(ev["lon"], 4),
+                "first": int(now), "last": int(now), "new": new}
+
+    def in_states(where):
+        states = cfg.get("onair_2m_states")
+        # 2 m is busy: only stations in these states (from the town lookup; unknown = skip)
+        return local or ev["band"] != "2 m" or not states or \
+            where.rsplit(", ", 1)[-1].upper() in states
+
     if not st.first(ev["src"]):
+        m = st.map.get(ev["src"])          # already posted today: keep the map pin current
+        if m is not None:
+            m["last"] = int(now)
+            if not local:
+                m["lat"], m["lon"] = round(ev["lat"], 4), round(ev["lon"], 4)
+            if ev.get("msg"):
+                m["msg"] = True
+        elif ev["src"] in st.posted_before_map:
+            # posted earlier today by a version without the map: add the pin, no new post
+            where = "" if local else (place or (lambda la, lo: ""))(ev["lat"], ev["lon"])
+            if in_states(where):
+                st.map[ev["src"]] = map_entry(where, False)
         return
     where = "" if local else (place or (lambda la, lo: ""))(ev["lat"], ev["lon"])
-    states = cfg.get("onair_2m_states")
-    if ev["band"] == "2 m" and states and not local:
-        # 2 m is busy: only stations in these states (from the town lookup; unknown = skip)
-        if where.rsplit(", ", 1)[-1].upper() not in states:
-            st.count("skip_2m_state")
-            return
+    if not in_states(where):
+        st.count("skip_2m_state")
+        return
     st.count(ev["band"])
     new = st.is_new(ev["src"], cfg.get("onair_new_after_days", 7))
     if new:
         st.count("new")
     out.append(onair_text(ev, now, where, new))
+    st.map[ev["src"]] = map_entry(where, new)
 
 
 def run_onair(cfg, dry_run=False, log=print):
@@ -952,7 +997,8 @@ def run_onair(cfg, dry_run=False, log=print):
     st = OnAir(cfg["onair_state"], cfg["onair_lora"])
     limiter, queue, cache = Limiter(cfg["onair_rate"]), [], {}
     place = lambda la, lo: nws_place(la, lo, cache)
-    last_save = last_summary = time.time()
+    last_save = last_summary = last_map = time.time()
+    st.write_map(cfg["onair_map_file"])
     delay = 5
     while True:
         conn = AprsIs(cfg["host"], cfg["port"], cfg["onair_call"], flt, log)
@@ -970,6 +1016,9 @@ def run_onair(cfg, dry_run=False, log=print):
                     log(f"on-air: queue full, dropped {len(queue) - 300} posts")
                     del queue[:-300]
                 t = time.time()
+                if t - last_map > 15:
+                    st.write_map(cfg["onair_map_file"])
+                    last_map = t
                 if t - last_save > 60:
                     st.save()
                     last_save = t

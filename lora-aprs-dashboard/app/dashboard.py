@@ -68,6 +68,8 @@ def settings(env=os.environ):
         "bw": int(get("LORA_BW", "125000")),
         "cr": int(get("LORA_CR", "5")),
         "preamble": int(get("LORA_PREAMBLE", "8")),
+        # written by the relay's on-air mode (aprs-discord-onair on the same Pi)
+        "onair_file": get("ONAIR_MAP_FILE", "/run/aprs-discord-onair/today.json"),
     }
 
 
@@ -174,7 +176,18 @@ def start_mqtt(store, cfg):
     return client
 
 
-def make_handler(store, clock=None):
+def read_onair(path):
+    """Today's on-air stations from the relay, or an empty list if it isn't there."""
+    try:
+        with open(path) as fh:
+            d = json.load(fh)
+        return {"date": d.get("date"), "updated": d.get("updated"),
+                "stations": list(d.get("stations", []))}
+    except (OSError, ValueError, AttributeError):
+        return {"date": None, "updated": None, "stations": [], "missing": True}
+
+
+def make_handler(store, clock=None, onair_file=""):
     class Handler(BaseHTTPRequestHandler):
         server_version = "lora-aprs-dashboard"
 
@@ -189,6 +202,8 @@ def make_handler(store, clock=None):
                     self.reply((STATIC / name).read_bytes(), kind, cache=True)
                 elif url.path == "/api/summary":
                     self.json(store.summary(clock() if clock else None))
+                elif url.path == "/api/onair":
+                    self.json(read_onair(onair_file))
                 elif url.path == "/api/packets":
                     limit = parse_qs(url.query).get("limit", ["100"])[0]
                     self.json(store.recent(int(limit) if limit.isdigit() else 100))
@@ -223,7 +238,7 @@ def main():
     # Open both ports before starting anything, so a busy port fails loudly.
     sock = open_syslog_socket(cfg)
     web = ThreadingHTTPServer((cfg["http_bind"], cfg["http_port"]),
-                              make_handler(store))
+                              make_handler(store, onair_file=cfg["onair_file"]))
     stop = threading.Event()
     threading.Thread(target=syslog_loop, args=(sock, store, cfg, stop),
                      daemon=True).start()

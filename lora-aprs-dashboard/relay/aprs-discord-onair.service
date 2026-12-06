@@ -11,6 +11,9 @@ Restart=always
 RestartSec=10
 DynamicUser=yes
 StateDirectory=aprs-discord-onair
+# today.json for the LoRa dashboard's on-air map tab (readable by its own service user)
+RuntimeDirectory=aprs-discord-onair
+RuntimeDirectoryMode=0755
 ProtectSystem=strict
 ProtectHome=yes
 NoNewPrivileges=yes
