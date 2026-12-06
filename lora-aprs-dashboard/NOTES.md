@@ -480,3 +480,8 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - John: mobile = LilyGO T-Beam 1W on CA2RXU tracker; fixed digipeater sites = QRP Labs LightGateway Plus 1.0 on F4MLV/CA2RXU firmware. His local network runs a faster ~5 kbps setting (not SF12). Hopes F4MLV releases his own firmware spin.
 - Jason K4APR: all his units are 1 W (photos: "DigiGate" box, "ESP32-LoRa-Pi" box, a Pi HAT). About $100 each per Charlie.
 - Checked in CA2RXU source (variants folders, Dec 6): 1 W boards supported (HAS_1W_LORA): tracker `ttgo-t-beam-1W`, `QRPLabs_LightTracker_Plus_1_0`, `RPC_Electronics_1W_LoRa_GPS`; iGate `ttgo-t-beam-1W`, `QRPLabs_LightGateway_Plus_1_0` (SX1268), `RPC_LORA_DIGIGATE_1W` (SX1268). T-Beam Supreme (`ttgo_t_beam_s3_SUPREME_v3`) is supported but NOT 1 W (plain SX1262, ~22 dBm).
+
+## Dec 6, 11:15: H9 OPS (TD-H9) vs H9 Toolbox, suggested on Facebook (2 m topic, noted here only for the bulletin/group to-do)
+
+- github.com/Deadly447/H9-OPS (GPLv3, last commit Nov 26): an Android app plus "P2" firmware (stock TD-H9 V1.0.38 with targeted patches: BLE KISS TNC, radio PIN, radio info, TX timing, Bluetooth watchdog). Offline-only by design (no internet permission, no APRS-IS/aprs.fi/iGating), aimed at emergency use: station list, raw log, radio-to-radio messages with acks, offline map, weather graphs, position sent as a message on tap or timer, alerts, objects. **Sends and lists bulletins** ("once or repeated for 1 or 4 hours") — a proper bulletin sender, unlike APRSdroid.
+- Same BLE KISS UUIDs as H9 Toolbox (Mobilinkd 00000001-ba2a-46c9-ae49-01b0961f68bb), so the H9 OPS app might connect to a Toolbox radio for KISS; its PIN and radio-info parts are P2-specific. Untested.
