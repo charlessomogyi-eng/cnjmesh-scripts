@@ -38,6 +38,8 @@ Paste or attach this to start a new LoRa APRS chat. The repo is the source of tr
 
 **Next, in order**
 0. **On-air channel LIVE Dec 6 14:15 (#whos-on-the-air-nj, aprs-discord-onair.service on cnjmesh3):** relay mode `onair` (see relay/README.md). Steps: Charlie makes a public channel + webhook; add ONAIR_ lines to relay.env (town-centre lat/lon); dry-run count for a day on cnjmesh3; then enable aprs-discord-onair. Also reinstall the relay script (new rf noise filters). NWS alerts feed is a separate open question (NJ-wide? which channel?).
+   - Dec 6 15:10 installed: 💬 message senders heard over RF now post too; 🆕 tag for never-before-seen stations starts Dec 13 (7-day warm-up, list in the on-air state file). Malformed-ack filter ("AA:ack") was built then reverted — on hold.
+   - Ideas Charlie liked, not built: Sunday weekly NJ APRS report; digi watch (alert when KB2EAR-1/-13 etc. go silent). Recruit targets: KE2CNN/KE2CNN-7 (messaging near Matawan), stations in #whos-on-the-air-nj. Invite text: `https://discord.gg/NQh9t2FYxr NJ 2m & LoRa APRS Discord, pls join`.
 1. Done: the Dec 4 7 AM forecast post appeared (Charlie confirmed).
 2. Done Dec 5: message-id dedupe built and installed.
 9. **To-do (Charlie, Dec 6): "public channel" via APRS message group codes.** Many APRS radios can watch group names (WB4APR: add `*` to the radio's MESSAGE GROUP list to see all messages on air). If NJ hams set a group like NJLORA on their radios, messages addressed to it show for everyone over RF, no server, no 12-hour expiry. Check which devices support group codes: CA2RXU tracker/iGate, APRSdroid, TD-H9 (stock and H9 Toolbox), Kelvin's apps, Platy, lora-aprs-pager. Discord lens: the rf relay already posts messages addressed to any name. Also confirmed Dec 6: ANSRVR membership lasts 12 h (CQSRVR docs, APRS queries PDF, #APRSThursday page), so ANSRVR groups suit net nights, not standing lists. Bulletin BLN1 with the Discord invite to be sent from K2GIA-1.
@@ -138,3 +140,11 @@ Charlie (K2GIA), Kendall Park NJ, General class. Goal: make New Jersey busy with
 ## 9. Mistakes already made, don't repeat
 
 Relying on one Discord source's unverified claims; assuming two-way Discord/APRS relays (he wants one-way only); saying changes need his OK; proposing a daily tidbit cadence (he wants baby steps); leaving placeholders in instructions; confusing replies about K2GIA-1 vs a second program needing its own SSID.. Dec 4 additions: stating something as current fact from one repo line without checking the other mentions (the beacon-via-APRS-IS conflict); telling him retries would be deduped when they were not; leaving "Start Tracking" out of APRSdroid steps the repo already documents; assuming APRSdroid is always K2GIA-5 (it is -9 in Bluetooth mode); suggesting a message to an unattended iGate and then admitting nobody reads it; going down roads he did not ask for (GPS and other radios' settings when he only asked for the APRSdroid side). Keep answers short, verify before asserting, and say so plainly when something is unconfirmed.
+
+## Lessons learned (Dec 6)
+- Charlie wants proactive, concrete ideas that improve the setup (the on-air channel is the model). Offer one or two with a pick, then build.
+- RF is broadcast: every station in range hears every packet. Radios/APRSdroid just hide messages not addressed to you; Graywolf logs all of it.
+- Be plain about data sources: on-air comes from the APRS-IS stream collected by cnjmesh3, not aprs.fi.
+- Bulletins (BLN) reach almost no one in practice; don't sell them as outreach.
+- Check facts before stating them (e.g. a restart does NOT reset on-air's daily list — it reloads state.json).
+- Quote his own invite text exactly (link first).
