@@ -490,3 +490,11 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 
 - Fabrice F4MLV (France, GitHub moricef). Runs a mountain-top CA2RXU digipeater F4MLV-10; sends fixes upstream to the CA2RXU iGate (PR #463 digi path substitution, issue #467 RF-to-IS dedupe); his iGate identifies as "CA2RXU_LoRa_iGate v4.0.2RXT" (a CA2RXU build with his changes; "RXT" not explained).
 - Also writes "ESP32 LoRa Tracker LVGL-UI" (GPL-3, github.com/moricef/LoRa_APRS_Tracker, web installer moricef.github.io/LoRa_APRS_Tracker): touchscreen tracker firmware for the T-Deck Plus and Elecrow CrowPanel, OLED build for T-Beam V1.2. Fourth T-Deck Plus candidate, not yet read in detail.
+
+## Dec 6, 11:50: T-Deck Plus firmware comparison (four candidates, read from each repo)
+
+- **F4MLV "LVGL UI Edition"** (moricef/LoRa_APRS_Tracker, v2.12.1, updated Nov 16, GPL like CA2RXU): a fork of the CA2RXU tracker with a full touchscreen UI (LVGL), raster OSM tiles and vector NAV maps from SD, threaded conversations, contacts, quick reply from map/station list, per-station stats, APRS-IS upload over Wi-Fi, BLE TNC (KISS from CA2RXU, TNC2 over NUS), pocket screen lock (Q then Space), idle power saving, web config, `/screenshot` and `/log` over Wi-Fi. Own tocall APLVGL. Builds: T-Deck Plus 433 (variant `ttgo_t_deck_plus_433`), CrowPanel 3.5, T-Beam V1.2 OLED. Thanks N7UV for logs, so Jon uses it. Option "native LoRa APRS frames": leave Tx on text (other firmware ignores native).
+- **Platy** (oumike/platy-aprs, v0.1.x, GPL): written from scratch; maps, APRS-IS client, iGate and digi modes, BLE KISS, web UI, OTA; Launcher dual boot per Martin.
+- **lora-aprs-pager** (radiohound, MIT): from scratch; heading-up map, read-aloud, phone setup; T-Deck build one day old; no BLE/APRS-IS mentioned.
+- **CA2RXU tracker** (plain): mature, text screens, no map, no APRS-IS.
+- Recommendation: F4MLV first (CA2RXU core everyone runs plus the map/touch UI, actively maintained, used by N7UV); Platy second; pager to watch; plain CA2RXU as fallback.
