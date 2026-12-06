@@ -70,6 +70,9 @@ def settings(env=os.environ):
         "preamble": int(get("LORA_PREAMBLE", "8")),
         # written by the relay's on-air mode (aprs-discord-onair on the same Pi)
         "onair_file": get("ONAIR_MAP_FILE", "/run/aprs-discord-onair/today.json"),
+        # second port serving ONLY the NJ on-the-air map (for the public tunnel); 0 = off
+        "public_bind": get("PUBLIC_BIND", "0.0.0.0"),
+        "public_port": int(get("PUBLIC_PORT", "8091")),
     }
 
 
@@ -187,16 +190,29 @@ def read_onair(path):
         return {"date": None, "updated": None, "stations": [], "missing": True}
 
 
-def make_handler(store, clock=None, onair_file=""):
+def make_handler(store, clock=None, onair_file="", public=False):
+    """public=True: only the NJ map page, its data and the map library."""
     class Handler(BaseHTTPRequestHandler):
         server_version = "lora-aprs-dashboard"
 
         def do_GET(self):
             url = urlsplit(self.path)
             try:
-                if url.path in ("/", "/index.html"):
+                if public:
+                    if url.path in ("/", "/nj", "/nj.html"):
+                        self.reply((STATIC / "nj.html").read_bytes(), "text/html; charset=utf-8")
+                    elif url.path in FILES:
+                        name, kind = FILES[url.path]
+                        self.reply((STATIC / name).read_bytes(), kind, cache=True)
+                    elif url.path == "/api/onair":
+                        self.json(read_onair(onair_file))
+                    else:
+                        self.send_error(404)
+                elif url.path in ("/", "/index.html"):
                     self.reply((STATIC / "index.html").read_bytes(),
                                "text/html; charset=utf-8")
+                elif url.path in ("/nj", "/nj.html"):
+                    self.reply((STATIC / "nj.html").read_bytes(), "text/html; charset=utf-8")
                 elif url.path in FILES:
                     name, kind = FILES[url.path]
                     self.reply((STATIC / name).read_bytes(), kind, cache=True)
@@ -243,6 +259,12 @@ def main():
     threading.Thread(target=syslog_loop, args=(sock, store, cfg, stop),
                      daemon=True).start()
     threading.Thread(target=web.serve_forever, daemon=True).start()
+    pub = None
+    if cfg["public_port"]:
+        pub = ThreadingHTTPServer((cfg["public_bind"], cfg["public_port"]),
+                                  make_handler(store, onair_file=cfg["onair_file"], public=True))
+        threading.Thread(target=pub.serve_forever, daemon=True).start()
+        log.info("public NJ map on http://%s:%d", cfg["public_bind"], cfg["public_port"])
     client = start_mqtt(store, cfg) if cfg["mqtt_host"] else None
     log.info("syslog on udp %s:%d, web page on http://%s:%d",
              cfg["syslog_bind"], cfg["syslog_port"], cfg["http_bind"],
@@ -258,6 +280,8 @@ def main():
         client.disconnect()
         client.loop_stop()
     web.shutdown()
+    if pub:
+        pub.shutdown()
     sock.close()
     store.close()
     return 0

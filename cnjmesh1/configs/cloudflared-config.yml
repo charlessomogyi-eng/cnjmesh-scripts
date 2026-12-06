@@ -13,4 +13,7 @@ ingress:
     service: http://localhost:3001
   - hostname: meshcorehub.cnjmesh.me
     service: http://localhost:8083
+  # NJ APRS on-the-air map: cnjmesh3's public-only port (Dec 6)
+  - hostname: aprs.cnjmesh.me
+    service: http://10.0.0.186:8091
   - service: http_status:404

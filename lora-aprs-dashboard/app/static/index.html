@@ -23,10 +23,11 @@ button[aria-pressed="true"]{border-color:var(--link);color:var(--link)}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:16px 0 0;border-bottom:1px solid var(--line)}
 .tabs button{border-radius:8px 8px 0 0;border-bottom:0;color:var(--mute);padding:7px 14px}
 .tabs button[aria-selected="true"]{color:var(--fg);font-weight:600;border-color:var(--link)}
+.tablink{margin-left:auto;align-self:center;color:var(--link);padding:7px 6px}
 input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;min-width:0;flex:1 1 180px;max-width:320px}
 [hidden]{display:none !important}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:12px 0}
-#map,#onairMap{height:min(70vh,620px);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+#map{height:min(70vh,620px);border:1px solid var(--line);border-radius:8px;margin:8px 0}
 .leaflet-container{font:inherit}
 .leaflet-tooltip.lbl{background:transparent;border:0;box-shadow:none;padding:0 0 0 6px;font-size:11px;font-weight:600;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .leaflet-tooltip.lbl:before{display:none}
@@ -63,9 +64,9 @@ footer{margin-top:24px;color:var(--mute);font-size:12px;max-width:80ch}
 <div class="tabs" role="tablist">
   <button role="tab" data-tab="stations">Stations</button>
   <button role="tab" data-tab="map">Map</button>
-  <button role="tab" data-tab="onair">NJ on the air</button>
   <button role="tab" data-tab="packets">Recent packets</button>
   <button role="tab" data-tab="setup">Local setup</button>
+  <a class="tablink" href="nj">NJ on the air ↗</a>
 </div>
 
 <div class="bar" id="common">
@@ -98,17 +99,6 @@ footer{margin-top:24px;color:var(--mute);font-size:12px;max-width:80ch}
 <div class="legend" id="legend"></div>
 <p class="mute">Stations heard in the last 24 hours, at the last position they reported. A solid line is a signal this receiver heard, coloured by average SNR. A dashed line shows which digipeater passed a station on; the signal of that hop is not known here. Positions come from position packets only, so a station that sends none is listed below the map instead. Map tiles © OpenStreetMap contributors, loaded from the internet.</p>
 <div class="mute" id="unplaced"></div>
-</section>
-
-<section id="tab-onair">
-<div class="bar">
-  <button id="onairFit">Fit all</button>
-  <span class="mute" id="onairNote"></span>
-</div>
-<div id="onairMap"></div>
-<div class="legend" id="onairLegend"></div>
-<p class="mute">Every station posted to #whos-on-the-air-nj today: 2 m stations in NJ and LoRa stations within 175 km, heard over RF by any iGate (from the APRS-IS stream, collected by the relay's on-air mode on this Pi). Pins sit at the last position reported today; faded pins have not been heard for 2 hours. A ring marks a station seen sending APRS messages. Clears at midnight. Map tiles © OpenStreetMap contributors.</p>
-<div class="mute" id="onairUnplaced"></div>
 </section>
 
 <section id="tab-packets">
@@ -472,10 +462,6 @@ function showTab(name) {
     $("tab-" + b.dataset.tab).hidden = b.dataset.tab !== name;
   }
   $("common").hidden = name === "setup";
-  if (name === "onair") {
-    renderOnair();
-    if (omap) { omap.invalidateSize(); if (!ofitted && obounds) { omap.fitBounds(obounds.pad(0.1), {maxZoom: 11}); ofitted = true; } }
-  }
   if (name === "map" && map) {
     map.invalidateSize();
     if (!fitted && bounds) { fitAll(); fitted = true; }
@@ -518,66 +504,6 @@ function render() {
   ].map(x => el("p", x)));
 }
 
-let onair = null, omap = null, olayer = null, obounds = null, ofitted = false;
-const BAND = {"2 m": "#1565c0", "LoRa": "#e65100"};
-function renderOnair() {
-  if (!onair || typeof L === "undefined") return;
-  if (!omap) {
-    omap = L.map("onairMap", {worldCopyJump: true});
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 18, attribution: "© OpenStreetMap contributors"
-    }).addTo(omap);
-    olayer = L.layerGroup().addTo(omap);
-    omap.setView([40.2, -74.5], 8);
-  }
-  olayer.clearLayers();
-  const now = Date.now() / 1000, pts = [], unplaced = [];
-  const st = onair.stations.filter(e => matches(e.call));
-  for (const e of st) {
-    if (e.lat === null || e.lat === undefined) { unplaced.push(e); continue; }
-    const old = now - e.last > 7200;
-    const m = L.circleMarker([e.lat, e.lon], {
-      radius: 7, color: e.msg ? "#111" : "#fff", weight: e.msg ? 3 : 2,
-      fillColor: BAND[e.band] || COLORS.none, fillOpacity: old ? 0.35 : 1, opacity: old ? 0.5 : 1
-    }).addTo(olayer);
-    m.bindTooltip((e.new ? "🆕 " : "") + e.call, {permanent: true, direction: "right", className: "lbl"});
-    m.bindPopup(popup(e.call, [
-      e.band + (e.msg ? " · sent messages" : ""),
-      e.place ? "near " + e.place : "",
-      e.via ? "via " + e.via : "",
-      "first heard " + new Date(e.first * 1000).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}),
-      "last heard " + ago(e.last)
-    ]));
-    const a = el("a", "aprs.fi"); a.href = "https://aprs.fi/info/a/" + encodeURIComponent(e.call);
-    a.target = "_blank"; a.rel = "noopener"; m.getPopup().getContent().append(el("div"), a);
-    pts.push([e.lat, e.lon]);
-  }
-  obounds = pts.length ? L.latLngBounds(pts) : null;
-  const n2 = st.filter(e => e.band === "2 m").length;
-  $("onairNote").textContent = onair.missing
-    ? "No on-air data: is aprs-discord-onair running on this Pi?"
-    : st.length + " stations today (" + n2 + " on 2 m, " + (st.length - n2) + " LoRa)" +
-      (onair.updated ? " · updated " + ago(onair.updated) : "");
-  $("onairUnplaced").textContent = unplaced.length
-    ? "No position yet (sent messages only): " + unplaced.map(e => e.call + " (heard by " + e.heard_by + ")").join(", ")
-    : "";
-  $("onairLegend").replaceChildren(...[["#1565c0", "2 m"], ["#e65100", "LoRa"]].map(([c, t]) => {
-    const s = el("span"), mark = el("i", null, "dot"); mark.style.background = c; s.append(mark, t); return s;
-  }));
-  if (!ofitted && obounds && !$("tab-onair").hidden) { omap.fitBounds(obounds.pad(0.1), {maxZoom: 11}); ofitted = true; }
-}
-
-async function refreshOnair() {
-  try {
-    const r = await fetch("api/onair");
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    onair = await r.json();
-  } catch (e) {
-    onair = {stations: [], missing: true};
-  }
-  if (!$("tab-onair").hidden || omap) renderOnair();
-}
-
 async function refresh() {
   try {
     const [a, b] = await Promise.all([fetch("api/summary"), fetch("api/packets?limit=100")]);
@@ -599,15 +525,12 @@ $("collapse").onclick = () => {
   if (data) ["overview", "local", "unknown", ...data.relayed.map(d => "digi:" + d.digi)].forEach(id => closed.add(id));
   render();
 };
-$("filter").oninput = e => { needle = e.target.value.trim().toUpperCase(); render(); if (omap) renderOnair(); };
+$("filter").oninput = e => { needle = e.target.value.trim().toUpperCase(); render(); };
 for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => { showTab(b.dataset.tab); if (b.dataset.tab === "map" && data) renderMap(); };
 $("fit").onclick = fitAll;
-$("onairFit").onclick = () => { if (omap && obounds) omap.fitBounds(obounds.pad(0.1), {maxZoom: 11}); };
 showTab(tab);
 refresh();
 setInterval(refresh, 15000);
-refreshOnair();
-setInterval(refreshOnair, 30000);
 </script>
 </body>
 </html>

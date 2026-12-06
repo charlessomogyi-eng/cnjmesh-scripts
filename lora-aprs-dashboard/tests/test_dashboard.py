@@ -51,3 +51,26 @@ class OnAirTab(unittest.TestCase):
             with open(p, "w") as fh:
                 fh.write("{broken")
             self.assertTrue(read_onair(p)["missing"])
+
+
+class PublicPort(unittest.TestCase):
+    def test_public_server_serves_only_the_map(self):
+        import json, os, tempfile, threading, urllib.request, urllib.error
+        from http.server import ThreadingHTTPServer
+        from dashboard import make_handler
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "today.json")
+            json.dump({"date": "x", "updated": 1, "stations": [{"call": "N2DH-9"}]}, open(p, "w"))
+            srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(None, onair_file=p, public=True))
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            base = "http://127.0.0.1:%d" % srv.server_address[1]
+            try:
+                self.assertIn(b"who's on the air", urllib.request.urlopen(base + "/").read())
+                self.assertIn(b"N2DH-9", urllib.request.urlopen(base + "/api/onair").read())
+                self.assertEqual(urllib.request.urlopen(base + "/leaflet/leaflet.js").status, 200)
+                for path in ("/index.html", "/api/summary", "/api/packets", "/nope"):
+                    with self.assertRaises(urllib.error.HTTPError) as cm:
+                        urllib.request.urlopen(base + path)
+                    self.assertEqual(cm.exception.code, 404)
+            finally:
+                srv.shutdown()

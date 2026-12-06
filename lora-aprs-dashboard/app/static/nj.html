@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NJ APRS · who's on the air</title>
+<meta name="description" content="Live map of New Jersey APRS stations heard on 2 m and LoRa today.">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<script src="leaflet/leaflet.js"></script>
+<style>
+:root{--bg:#fbfbfa;--fg:#1c1f23;--mute:#6a7178;--line:#d9dcdf;--card:#fff;--link:#14599c}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--fg:#e6e8ea;--mute:#959ca3;--line:#2d3338;--card:#1b1f23;--link:#8cc2ff}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+header{padding:10px 12px 6px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+h1{font-size:18px;margin:0}
+.mute{color:var(--mute)}
+a{color:var(--link)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:0 12px 8px}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+button{cursor:pointer}
+input{flex:0 1 200px;min-width:0}
+#map{flex:1 1 auto;min-height:60vh;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.leaflet-container{font:inherit}
+.leaflet-tooltip.lbl{background:transparent;border:0;box-shadow:none;padding:0 0 0 6px;font-size:11px;font-weight:600;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.leaflet-tooltip.lbl:before{display:none}
+.legend{display:inline-flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #fff;outline:1px solid #555}
+.ring{outline:3px solid #111}
+.pop b{display:block;margin-bottom:2px}.pop div{white-space:nowrap}
+footer{padding:8px 12px 14px;font-size:13px}
+footer p{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>NJ APRS · who's on the air</h1>
+  <span class="mute" id="note">Loading…</span>
+</header>
+<div class="bar">
+  <input id="filter" placeholder="Find a callsign" aria-label="Find a callsign">
+  <button id="fit">Fit all</button>
+  <span class="legend">
+    <span><i class="dot" style="background:#1565c0"></i>2 m</span>
+    <span><i class="dot" style="background:#e65100"></i>LoRa</span>
+    <span><i class="dot ring" style="background:#999"></i>sent messages</span>
+  </span>
+</div>
+<div id="map"></div>
+<footer>
+  <p class="mute" id="unplaced"></p>
+  <p class="mute">Every APRS station heard over the air today: 2 m stations in New Jersey and LoRa stations within about 110 miles of central NJ, picked up by any iGate and collected from the APRS-IS network by CNJ Mesh. Pins sit at the last position reported today; faded pins have not been heard for 2 hours. Weather stations, digipeaters and iGates are left off. Clears at midnight. Map tiles © OpenStreetMap contributors.</p>
+  <p>Join the <a href="https://discord.gg/NQh9t2FYxr" target="_blank" rel="noopener">APRS New Jersey Discord</a> · <a href="https://cnjmesh.me" target="_blank" rel="noopener">cnjmesh.me</a></p>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const BAND = {"2 m": "#1565c0", "LoRa": "#e65100"};
+let onair = null, map = null, layer = null, bounds = null, fitted = false, needle = "";
+
+function el(tag, text) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }
+function ago(ts) {
+  const s = Math.max(0, Date.now() / 1000 - ts);
+  if (s < 90) return Math.round(s) + " s ago";
+  if (s < 5400) return Math.round(s / 60) + " min ago";
+  return Math.round(s / 3600) + " h ago";
+}
+function hhmm(ts) { return new Date(ts * 1000).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); }
+function fit() { if (map && bounds) map.fitBounds(bounds.pad(0.1), {maxZoom: 11}); }
+
+function render() {
+  if (!onair || typeof L === "undefined") return;
+  if (!map) {
+    map = L.map("map", {worldCopyJump: true});
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, attribution: "© OpenStreetMap contributors"
+    }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+    map.setView([40.2, -74.6], 8);
+  }
+  layer.clearLayers();
+  const now = Date.now() / 1000, pts = [], unplaced = [];
+  const all = onair.stations || [];
+  const st = all.filter(e => !needle || e.call.toUpperCase().includes(needle));
+  for (const e of st) {
+    if (e.lat === null || e.lat === undefined) { unplaced.push(e); continue; }
+    const old = now - e.last > 7200;
+    const m = L.circleMarker([e.lat, e.lon], {
+      radius: 7, color: e.msg ? "#111" : "#fff", weight: e.msg ? 3 : 2,
+      fillColor: BAND[e.band] || "#8a9096", fillOpacity: old ? 0.35 : 1, opacity: old ? 0.5 : 1
+    }).addTo(layer);
+    m.bindTooltip((e.new ? "🆕 " : "") + e.call, {permanent: true, direction: "right", className: "lbl"});
+    const box = el("div"); box.className = "pop";
+    box.append(el("b", e.call));
+    for (const t of [e.band + (e.msg ? " · sent messages" : ""), e.place ? "near " + e.place : "",
+                     e.via ? "via " + e.via : "", "first heard " + hhmm(e.first), "last heard " + ago(e.last)])
+      if (t) box.append(el("div", t));
+    const a = el("a", "aprs.fi"); a.href = "https://aprs.fi/info/a/" + encodeURIComponent(e.call);
+    a.target = "_blank"; a.rel = "noopener"; box.append(a);
+    m.bindPopup(box);
+    pts.push([e.lat, e.lon]);
+  }
+  bounds = pts.length ? L.latLngBounds(pts) : null;
+  const n2 = all.filter(e => e.band === "2 m").length;
+  $("note").textContent = onair.missing
+    ? "No data right now. Try again in a few minutes."
+    : all.length + " stations today · " + n2 + " on 2 m, " + (all.length - n2) + " LoRa" +
+      (onair.updated ? " · updated " + ago(onair.updated) : "");
+  $("unplaced").textContent = unplaced.length
+    ? "Sending messages, no position yet: " + unplaced.map(e => e.call).join(", ") : "";
+  if (!fitted && bounds) { fit(); fitted = true; }
+}
+
+async function refresh() {
+  try {
+    const r = await fetch("api/onair", {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    onair = await r.json();
+  } catch (e) {
+    onair = {stations: onair ? onair.stations : [], missing: true};
+  }
+  render();
+}
+$("filter").oninput = e => { needle = e.target.value.trim().toUpperCase(); render(); };
+$("fit").onclick = fit;
+refresh();
+setInterval(refresh, 30000);
+</script>
+</body>
+</html>
