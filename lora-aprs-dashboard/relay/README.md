@@ -99,6 +99,7 @@ is posted once a day:
   learned from their beacons); otherwise 2 m.
 - Skipped: internet-only stations (`TCPIP`, `qAC`), weather (symbol `_` or weather
   data), digipeaters and iGates (symbols `#`, `&`, `/r`), objects, items, third-party.
+- 2 m posts only for stations in `ONAIR_2M_STATES` (default NJ; unknown town = skipped); LoRa posts for the whole circle (Charlie, Dec 6).
 - Town from the NWS points API (cached); the circle's centre goes in relay.env,
   not the repo. Use a town centre, not your house.
 - Hourly journal line with the day's counts (`on-air counts ...`), which is the

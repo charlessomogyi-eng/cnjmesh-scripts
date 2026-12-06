@@ -414,6 +414,21 @@ if __name__ == "__main__":
 class OnAirMode(unittest.TestCase):
     CFG = {"onair_lat": 40.40, "onair_lon": -74.50, "onair_km": 175.0}
 
+    def test_2m_only_listed_states_lora_everywhere(self):
+        cfg = dict(self.CFG, onair_2m_states={"NJ"})
+        st = r.OnAir("", {"K2GIA-10"}, today="2026-12-06")
+        out, pa = [], lambda a, b: "Morrisville, PA"
+        noon = time.mktime((2026, 12, 6, 12, 0, 0, 0, 0, -1))
+        r.onair_step("K1OBX-7>APRS,WIDE1-1,qAR,N2MH-15:!4012.00N/07447.00W>", cfg, st, out, noon, pa)
+        r.onair_step("K3YLE-9>APLRT1,WIDE1-1,qAR,N2MH-15:!4012.00N/07447.00W>", cfg, st, out, noon, pa)
+        r.onair_step("N2DH-9>APRS,WIDE1-1,qAR,N2MH-15:!4024.00N/07433.00W>", cfg, st, out, noon,
+                     lambda a, b: "Edison, NJ")
+        r.onair_step("N2XX-9>APRS,WIDE1-1,qAR,N2MH-15:!4024.00N/07433.00W>", cfg, st, out, noon,
+                     lambda a, b: "")
+        self.assertEqual(len(out), 2)
+        self.assertIn("K3YLE-9", out[0]); self.assertIn("N2DH-9", out[1])
+        self.assertEqual(st.counts["skip_2m_state"], 2)
+
     def test_decode_uncompressed_compressed_mice(self):
         la, lo, t, c = r.decode_position("APRS", "!4024.00N/07433.00W>comment")
         self.assertAlmostEqual(la, 40.4, 3); self.assertAlmostEqual(lo, -74.55, 3)

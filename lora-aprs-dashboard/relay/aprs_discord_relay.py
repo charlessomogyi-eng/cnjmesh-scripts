@@ -290,6 +290,8 @@ def config(env=None):
         "onair_km": float(g("ONAIR_RADIUS_KM", "175")),
         "onair_lora": {c.upper() for c in g("ONAIR_LORA_IGATES", "K2GIA-10").split()},
         "onair_rate": int(g("ONAIR_RATE_PER_MIN", "10")),
+        # 2 m posts only for stations in these states (LoRa uses the whole circle)
+        "onair_2m_states": {x.upper() for x in g("ONAIR_2M_STATES", "NJ").split()},
         "onair_state": g("ONAIR_STATE", "/var/lib/aprs-discord-onair/state.json"),
     }
 
@@ -874,8 +876,14 @@ def onair_step(line, cfg, st, out, now=None, place=None):
         return
     if not st.first(ev["src"]):
         return
-    st.count(ev["band"])
     where = (place or (lambda la, lo: ""))(ev["lat"], ev["lon"])
+    states = cfg.get("onair_2m_states")
+    if ev["band"] == "2 m" and states:
+        # 2 m is busy: only stations in these states (from the town lookup; unknown = skip)
+        if where.rsplit(", ", 1)[-1].upper() not in states:
+            st.count("skip_2m_state")
+            return
+    st.count(ev["band"])
     out.append(onair_text(ev, now, where))
 
 
