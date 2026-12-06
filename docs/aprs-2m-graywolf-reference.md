@@ -41,6 +41,8 @@
 `messages` table columns: id, direction, our_call, peer_call, from_call, to_call, text, msg_id, ack_state, is_ack, is_rej, attempts, failure_reason, path, via, created_at, sent_at, received_at, acked_at
 
 ## KNOWN UNRESOLVED ISSUE — cpal/ALSA POLLERR (audio capture)
+**Update 2026-12-06: considered fixed by the radio swap.** Since the spare UV-5RM replaced the first unit on K2GIA-1 (Nov 11, 2026), POLLERR has stayed at zero: 0 lines on Nov 12 (about 19 h after the swap) and 0 lines in a 10-minute check on Dec 6 at 13:52 (Charlie's terminal), with the radio now on the roof antenna. Charlie's conclusion: the old UV-5RM was the cause. The history below is kept for reference.
+
 **Status as of 2026-08-17: unresolved, confirmed NOT blocking core APRS function**
 
 **Symptom:** Graywolf's Rust/cpal audio backend repeatedly throws `cpal input stream error: A backend-specific error has occurred: alsa::poll() returned POLLERR`, sometimes thousands of times per minute, followed by "cpal input stream failed, rebuilding." While actively erroring, the audio device is locked (`arecord` fails with "Device or resource busy") even with PipeWire/wireplumber/pipewire-pulse confirmed masked and dead — this is NOT the old PipeWire contention issue.
