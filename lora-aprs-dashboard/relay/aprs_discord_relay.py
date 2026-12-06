@@ -535,6 +535,9 @@ def rf_event(row, igate="K2GIA-10", blocklist=()):
     # telemetry set-up messages a station sends to itself (PARM./UNIT./EQNS./BITS.)
     if text.upper().startswith(("PARM.", "UNIT.", "EQNS.", "BITS.")):
         return None
+    # raw NWS statements (NWS_STMNT, NWS_WARN...): zone codes nobody reads (Charlie, Dec 6)
+    if dest.startswith("NWS"):
+        return None
     if sum(1 for c in text if c.isprintable()) < 0.9 * len(text):
         return None
     if sender in blocklist or dest in blocklist:

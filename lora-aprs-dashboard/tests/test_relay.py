@@ -516,14 +516,6 @@ class RfNoise(unittest.TestCase):
         self.assertIsNone(r.rf_event(self.row(1, ":W2KGY-2  :UNIT.V,V,V,C,Load")))
         self.assertIsNone(r.rf_event(self.row(2, ":W2KGY-2  :PARM.Vin,Vbat")))
 
-    def test_nws_statement_reposted_with_reordered_zones_is_one_post(self):
-        cfg = r.config({})
-        state = {"dupes": {}, "last_id": 0, "first": False}
-        posts, rows = [], []
-        fetch = lambda base: [dict(x) for x in rows]
-        rows.append(self.row(1, ":NWS_STMNT:071400z,Coastal Flood,NYZ074-NJZ006-104-106-108-NYZ072",
-                             sender="KB2EAR-13"))
-        self.assertEqual(r.rf_poll_once(cfg, state, lambda t, channel="rf": posts.append(t), fetch), 1)
-        rows.append(self.row(2, ":NWS_STMNT:071400z,Coastal Flood,NJZ006-104-106-108-NYZ072-074",
-                             sender="KB2EAR-13"))
-        self.assertEqual(r.rf_poll_once(cfg, state, lambda t, channel="rf": posts.append(t), fetch), 0)
+    def test_nws_statements_dropped(self):
+        self.assertIsNone(r.rf_event(self.row(
+            1, ":NWS_STMNT:071400z,Coastal Flood,NJZ006-104-106-108-NYZ072-074", sender="KB2EAR-13")))
