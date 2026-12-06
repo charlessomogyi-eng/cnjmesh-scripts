@@ -16,4 +16,7 @@ ingress:
   # NJ APRS on-the-air map: cnjmesh3's public-only port (Dec 6)
   - hostname: aprs.cnjmesh.me
     service: http://10.0.0.186:8091
+  # cnjmesh.me "Currently unavailable" feed: cnjmesh3 status checker (Dec 6)
+  - hostname: status.cnjmesh.me
+    service: http://10.0.0.186:8092
   - service: http_status:404

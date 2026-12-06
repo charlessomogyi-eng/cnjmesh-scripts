@@ -1,0 +1,20 @@
+[Unit]
+Description=CNJ Mesh status checker (status.json for the cnjmesh.me "Currently unavailable" notice)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Optional settings, e.g. ALERT_WEBHOOK_URL for #cnj-infrastructure-alerts (never commit it)
+EnvironmentFile=-/opt/status-checker/status.env
+ExecStart=/usr/bin/python3 -I /opt/status-checker/status_checker.py
+Restart=always
+RestartSec=10
+DynamicUser=yes
+StateDirectory=status-checker
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
