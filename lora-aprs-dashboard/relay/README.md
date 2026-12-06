@@ -101,6 +101,7 @@ is posted once a day:
   data), digipeaters and iGates (symbols `#`, `&`, `/r`), objects, items, third-party.
 - 2 m posts only for stations in `ONAIR_2M_STATES` (default NJ; unknown town = skipped); LoRa posts for the whole circle (Charlie, Dec 6).
 - 🆕 marks a station never posted before. The all-time list lives in the state file (`known`, `since`) on cnjmesh3; tags start once the list is `ONAIR_NEW_AFTER_DAYS` old (default 7) so day one isn't all 🆕 (Charlie, Dec 6).
+- 💬 posts stations heard sending APRS messages over RF (acks, bots, NWS, telemetry skipped). Town comes from the station's last beacon seen this run; with none, it posts only if `ONAIR_LOCAL_IGATES` (K2GIA-1, K2GIA-10) heard it, as "heard by K2GIA-1" (Charlie, Dec 6).
 - Town from the NWS points API (cached); the circle's centre goes in relay.env,
   not the repo. Use a town centre, not your house.
 - Hourly journal line with the day's counts (`on-air counts ...`), which is the

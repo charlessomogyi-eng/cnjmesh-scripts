@@ -449,6 +449,29 @@ class OnAirMode(unittest.TestCase):
             self.assertIn("🆕 **KD2NEW-7**", out[-1])
             self.assertEqual(st.counts["new"], 1)
 
+    def test_message_senders(self):
+        cfg = dict(self.CFG, onair_2m_states={"NJ"}, onair_local_igates={"K2GIA-1"})
+        st = r.OnAir("", (), today="2026-12-06")
+        out, nj = [], lambda a, b: "Matawan, NJ"
+        noon = time.mktime((2026, 12, 6, 12, 0, 0, 0, 0, -1))
+        # no known position, heard by K2GIA-1 -> posts "heard by"
+        r.onair_step("KE2CNN-7>APRS,KB2EAR-1*,WIDE2,qAR,K2GIA-1::KE2CNN   :On the way",
+                     cfg, st, out, noon, nj)
+        self.assertIn("💬 **2 m**", out[-1]); self.assertIn("heard by K2GIA-1", out[-1])
+        # no known position, other iGate -> skipped
+        r.onair_step("N2AAA-7>APRS,WIDE2,qAR,N2MH-15::N2BBB    :hello there", cfg, st, out, noon, nj)
+        self.assertEqual(len(out), 1); self.assertEqual(st.counts["skip_msg_nopos"], 1)
+        # known position (beacon out of state filter would skip; here NJ) -> placed
+        r.onair_step("N2CCC>APRS,qAR,N2MH-15:!4024.00N/07433.00W#", cfg, st, out, noon, nj)  # digi: not posted, but cached
+        r.onair_step("N2CCC>APRS,WIDE2,qAR,N2MH-15::N2DDD    :testing", cfg, st, out, noon, nj)
+        self.assertIn("near Matawan, NJ", out[-1]); self.assertIn("💬", out[-1])
+        # acks, bots and internet-only messages are ignored
+        for ln in ("N2EEE>APRS,qAR,K2GIA-1::N2FFF    :ack12",
+                   "N2EEE>APRS,qAR,K2GIA-1::MPAD     :wx",
+                   "N2EEE>APRS,TCPIP*,qAC,T2X::N2FFF    :hi there"):
+            r.onair_step(ln, cfg, st, out, noon, nj)
+        self.assertEqual(len(out), 2)
+
     def test_decode_uncompressed_compressed_mice(self):
         la, lo, t, c = r.decode_position("APRS", "!4024.00N/07433.00W>comment")
         self.assertAlmostEqual(la, 40.4, 3); self.assertAlmostEqual(lo, -74.55, 3)

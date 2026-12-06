@@ -292,6 +292,8 @@ def config(env=None):
         "onair_rate": int(g("ONAIR_RATE_PER_MIN", "10")),
         # 2 m posts only for stations in these states (LoRa uses the whole circle)
         "onair_2m_states": {x.upper() for x in g("ONAIR_2M_STATES", "NJ").split()},
+        # message senders with no known position post only if one of these iGates heard them
+        "onair_local_igates": {c.upper() for c in g("ONAIR_LOCAL_IGATES", "K2GIA-1 K2GIA-10").split()},
         # 🆕 tag for stations never posted before, once the all-time list is this many days old
         "onair_new_after_days": int(g("ONAIR_NEW_AFTER_DAYS", "7")),
         "onair_state": g("ONAIR_STATE", "/var/lib/aprs-discord-onair/state.json"),
@@ -759,6 +761,29 @@ def onair_classify(line, lora_infra=None):
     if info[:1] in ";)}":                     # objects, items, third-party
         ev["skip"] = "object"
         return ev
+    qi = next((i for i, p in enumerate(path) if p.startswith("q")), None)
+    q = path[qi] if qi is not None else ""
+    igate = path[qi + 1].upper() if qi is not None and qi + 1 < len(path) else ""
+    before = path[:qi] if qi is not None else path
+    rf = q in RF_QCONSTRUCTS and not any(p.upper().startswith("TCP") for p in before)
+    digis = [p.rstrip("*").upper() for p in before if p.endswith("*")]
+    mm = re.match(r"^:([^:]{9}):(.*)$", info, re.S)
+    if mm:                                     # APRS message: no position of its own
+        to, text = mm.group(1).strip().upper(), mm.group(2).strip()
+        tl = text.lower()
+        noise = (len(text) < 2 or tl.startswith(("ack", "rej")) or to == src
+                 or to.startswith(("NWS", "BLN")) or text.upper().startswith(
+                     ("PARM.", "UNIT.", "UNITS.", "EQNS.", "BITS."))
+                 or any(c and not any(ch.isdigit() for ch in c.split("-")[0]) for c in (src, to)))
+        if noise:
+            ev["skip"] = "msg_noise"
+        elif not rf:
+            ev["skip"] = "internet"
+        else:
+            lora = lora_fw or igate in lora_infra or any(d in lora_infra for d in digis)
+            ev.update(msg=True, igate=igate, band="LoRa" if lora else "2 m",
+                      via=next((d for d in digis if not d.startswith("WIDE")), ""))
+        return ev
     pos = decode_position(dest, info)
     if not pos:
         ev["skip"] = "nopos"
@@ -773,14 +798,9 @@ def onair_classify(line, lora_infra=None):
     if code == "_" or decode_wx(info):
         ev["skip"] = "wx"
         return ev
-    qi = next((i for i, p in enumerate(path) if p.startswith("q")), None)
-    q = path[qi] if qi is not None else ""
-    igate = path[qi + 1].upper() if qi is not None and qi + 1 < len(path) else ""
-    before = path[:qi] if qi is not None else path
-    if q not in RF_QCONSTRUCTS or any(p.upper().startswith("TCP") for p in before):
+    if not rf:
         ev["skip"] = "internet"
         return ev
-    digis = [p.rstrip("*").upper() for p in before if p.endswith("*")]
     ev["igate"] = igate
     ev["via"] = next((d for d in digis if not d.startswith("WIDE")), "")
     lora = lora_fw or igate in lora_infra or any(d in lora_infra for d in digis)
@@ -808,10 +828,12 @@ def nws_place(lat, lon, cache, opener=urllib.request.urlopen):
 
 
 def onair_text(ev, when, place="", new=False):
-    icon = "📡" if ev["band"] == "LoRa" else "📻"
+    icon = "💬" if ev.get("msg") else ("📡" if ev["band"] == "LoRa" else "📻")
     parts = [f"{icon} **{ev['band']}**", ("🆕 " if new else "") + f"**{ev['src']}**"]
     if place:
         parts.append(f"near {place}")
+    elif ev.get("msg"):
+        parts.append(f"heard by {ev['igate']}")
     if ev.get("via"):
         parts.append(f"via {ev['via']}")
     parts.append(time.strftime("%-I:%M %p", time.localtime(when)))
@@ -829,6 +851,7 @@ class OnAir:
         self.counts = {}
         # all-time list of stations ever posted: call -> first date; "since" = when it started
         self.known, self.since = {}, self.today
+        self.pos = {}   # last position per station (memory only), to place message senders
         if path and os.path.exists(path):
             try:
                 with open(path) as fh:
@@ -889,17 +912,27 @@ def onair_step(line, cfg, st, out, now=None, place=None):
     ev = onair_classify(line, st.lora)
     if not ev:
         return
+    if "lat" in ev:
+        st.pos[ev["src"]] = (ev["lat"], ev["lon"])
+    local = False
+    if ev.get("msg"):
+        if ev["src"] in st.pos:
+            ev["lat"], ev["lon"] = st.pos[ev["src"]]
+        elif ev["igate"] in cfg.get("onair_local_igates", ()):
+            local = True          # heard over RF by Charlie's own iGate: local by definition
+        else:
+            ev["skip"] = "msg_nopos"
     if ev["skip"]:
         st.count("skip_" + ev["skip"])
         return
-    if km_between(cfg["onair_lat"], cfg["onair_lon"], ev["lat"], ev["lon"]) > cfg["onair_km"]:
+    if not local and km_between(cfg["onair_lat"], cfg["onair_lon"], ev["lat"], ev["lon"]) > cfg["onair_km"]:
         st.count("skip_far")
         return
     if not st.first(ev["src"]):
         return
-    where = (place or (lambda la, lo: ""))(ev["lat"], ev["lon"])
+    where = "" if local else (place or (lambda la, lo: ""))(ev["lat"], ev["lon"])
     states = cfg.get("onair_2m_states")
-    if ev["band"] == "2 m" and states:
+    if ev["band"] == "2 m" and states and not local:
         # 2 m is busy: only stations in these states (from the town lookup; unknown = skip)
         if where.rsplit(", ", 1)[-1].upper() not in states:
             st.count("skip_2m_state")

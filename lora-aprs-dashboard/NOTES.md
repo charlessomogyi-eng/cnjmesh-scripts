@@ -521,3 +521,4 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Dec 6 14:42: new Discord invite https://discord.gg/NQh9t2FYxr (Charlie). Use it from now on; the old zeyHrRfFW5 link appears in earlier messages, the BLN1 bulletin and drafts.
 - Dec 6 14:55: malformed-ack filter reverted at Charlie's request (one auto-ack isn't worth filtering yet). Re-apply from git history if they keep showing up.
 - Dec 6 15:05: on-air 🆕 tag built — all-time 'known' list + 'since' in /var/lib/aprs-discord-onair/state.json on cnjmesh3; tags start after ONAIR_NEW_AFTER_DAYS (7) so the list fills first.
+- Dec 6 15:10: on-air now also posts 💬 message senders heard over RF (town from last beacon seen; else only if K2GIA-1/-10 heard it, shown as "heard by"). Invite text Charlie uses: link first, then "NJ 2m & LoRa APRS Discord, pls join".
