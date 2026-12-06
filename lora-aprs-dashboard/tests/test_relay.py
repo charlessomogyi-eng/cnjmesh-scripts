@@ -429,6 +429,26 @@ class OnAirMode(unittest.TestCase):
         self.assertIn("K3YLE-9", out[0]); self.assertIn("N2DH-9", out[1])
         self.assertEqual(st.counts["skip_2m_state"], 2)
 
+    def test_new_tag_after_warmup_and_saved(self):
+        import os, tempfile
+        nj = lambda a, b: "Edison, NJ"
+        line = "N2DH-9>APRS,WIDE1-1,qAR,N2MH-15:!4024.00N/07433.00W>"
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "s.json")
+            st = r.OnAir(p, (), today="2026-12-06")
+            out = []
+            day = lambda n: time.mktime((2026, 12, n, 12, 0, 0, 0, 0, -1))
+            r.onair_step(line, self.CFG, st, out, day(6), nj)       # warm-up: no tag
+            self.assertNotIn("🆕", out[-1])
+            st.save()
+            st = r.OnAir(p, (), today="2026-12-13")                 # 7 days later
+            self.assertEqual(st.since, "2026-12-06")
+            r.onair_step(line, self.CFG, st, out, day(13), nj)      # known: no tag
+            self.assertNotIn("🆕", out[-1])
+            r.onair_step(line.replace("N2DH-9", "KD2NEW-7"), self.CFG, st, out, day(13), nj)
+            self.assertIn("🆕 **KD2NEW-7**", out[-1])
+            self.assertEqual(st.counts["new"], 1)
+
     def test_decode_uncompressed_compressed_mice(self):
         la, lo, t, c = r.decode_position("APRS", "!4024.00N/07433.00W>comment")
         self.assertAlmostEqual(la, 40.4, 3); self.assertAlmostEqual(lo, -74.55, 3)

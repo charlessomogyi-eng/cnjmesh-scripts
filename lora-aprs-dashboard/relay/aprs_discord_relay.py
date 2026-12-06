@@ -292,6 +292,8 @@ def config(env=None):
         "onair_rate": int(g("ONAIR_RATE_PER_MIN", "10")),
         # 2 m posts only for stations in these states (LoRa uses the whole circle)
         "onair_2m_states": {x.upper() for x in g("ONAIR_2M_STATES", "NJ").split()},
+        # 🆕 tag for stations never posted before, once the all-time list is this many days old
+        "onair_new_after_days": int(g("ONAIR_NEW_AFTER_DAYS", "7")),
         "onair_state": g("ONAIR_STATE", "/var/lib/aprs-discord-onair/state.json"),
     }
 
@@ -805,9 +807,9 @@ def nws_place(lat, lon, cache, opener=urllib.request.urlopen):
     return place
 
 
-def onair_text(ev, when, place=""):
+def onair_text(ev, when, place="", new=False):
     icon = "📡" if ev["band"] == "LoRa" else "📻"
-    parts = [f"{icon} **{ev['band']}**", f"**{ev['src']}**"]
+    parts = [f"{icon} **{ev['band']}**", ("🆕 " if new else "") + f"**{ev['src']}**"]
     if place:
         parts.append(f"near {place}")
     if ev.get("via"):
@@ -825,6 +827,8 @@ class OnAir:
         self.today = today or time.strftime("%Y-%m-%d")
         self.seen, self.lora = set(), set(seed_lora)
         self.counts = {}
+        # all-time list of stations ever posted: call -> first date; "since" = when it started
+        self.known, self.since = {}, self.today
         if path and os.path.exists(path):
             try:
                 with open(path) as fh:
@@ -832,6 +836,10 @@ class OnAir:
                 if d.get("date") == self.today:
                     self.seen = set(d.get("seen", []))
                 self.lora |= set(d.get("lora", []))
+                self.known = dict(d.get("known", {}))
+                self.since = d.get("since", self.since)
+                for c in self.seen:
+                    self.known.setdefault(c, self.today)
             except (OSError, ValueError):
                 pass
 
@@ -848,6 +856,18 @@ class OnAir:
         self.seen.add(call)
         return True
 
+    def is_new(self, call, warmup_days):
+        """True if never posted before, once the list is warmup_days old; records it."""
+        new = call not in self.known
+        if new:
+            self.known[call] = self.today
+        try:
+            age = (time.mktime(time.strptime(self.today, "%Y-%m-%d"))
+                   - time.mktime(time.strptime(self.since, "%Y-%m-%d"))) / 86400
+        except ValueError:
+            age = 0
+        return new and age >= warmup_days
+
     def save(self):
         if not self.path:
             return
@@ -855,7 +875,8 @@ class OnAir:
             tmp = self.path + ".tmp"
             with open(tmp, "w") as fh:
                 json.dump({"date": self.today, "seen": sorted(self.seen),
-                           "lora": sorted(self.lora)}, fh)
+                           "lora": sorted(self.lora), "since": self.since,
+                           "known": dict(sorted(self.known.items()))}, fh)
             os.replace(tmp, self.path)
         except OSError:
             pass
@@ -884,7 +905,10 @@ def onair_step(line, cfg, st, out, now=None, place=None):
             st.count("skip_2m_state")
             return
     st.count(ev["band"])
-    out.append(onair_text(ev, now, where))
+    new = st.is_new(ev["src"], cfg.get("onair_new_after_days", 7))
+    if new:
+        st.count("new")
+    out.append(onair_text(ev, now, where, new))
 
 
 def run_onair(cfg, dry_run=False, log=print):

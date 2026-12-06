@@ -520,3 +520,4 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Dec 6 14:29: antenna setup for now (Charlie): K2GIA-1 (2 m Graywolf) stays on the roof antenna; K2GIA-10 (LoRa iGate) is on a whip. Expect K2GIA-10 to hear less LoRa (it is often the only LoRa iGate nearby), so nearby LoRa stations may be missing from #whos-on-the-air-nj and #lora-aprs-rf-relay until it is back on a better antenna.
 - Dec 6 14:42: new Discord invite https://discord.gg/NQh9t2FYxr (Charlie). Use it from now on; the old zeyHrRfFW5 link appears in earlier messages, the BLN1 bulletin and drafts.
 - Dec 6 14:55: malformed-ack filter reverted at Charlie's request (one auto-ack isn't worth filtering yet). Re-apply from git history if they keep showing up.
+- Dec 6 15:05: on-air 🆕 tag built — all-time 'known' list + 'since' in /var/lib/aprs-discord-onair/state.json on cnjmesh3; tags start after ONAIR_NEW_AFTER_DAYS (7) so the list fills first.
