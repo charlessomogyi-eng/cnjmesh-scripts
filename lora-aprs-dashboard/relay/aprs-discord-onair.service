@@ -1,0 +1,19 @@
+[Unit]
+Description=NJ APRS "on the air": first-heard-today 2 m and LoRa stations to Discord (from APRS-IS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/opt/aprs-discord-relay/relay.env
+ExecStart=/usr/bin/python3 -I /opt/aprs-discord-relay/aprs_discord_relay.py onair
+Restart=always
+RestartSec=10
+DynamicUser=yes
+StateDirectory=aprs-discord-onair
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

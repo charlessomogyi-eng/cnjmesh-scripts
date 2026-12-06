@@ -83,6 +83,33 @@ show what actually appears. The dashboard must be running on the same Pi
    journalctl -u aprs-discord-rf.service -f
    ```
 
+## On the air mode (who's on the air, 2 m and LoRa)
+
+A public channel, like the "new node" channels on the Meshtastic and MeshCore
+Discords. Each station heard **over the radio** by any iGate inside the circle
+is posted once a day:
+
+    📻 **2 m** · **KE2BSB-9** · near Edison, NJ · via KB2EAR-1 · 1:45 PM · <https://aprs.fi/info/a/KE2BSB-9>
+    📡 **LoRa** · **AC2F-7** · near Freehold, NJ · 6:02 PM · <https://aprs.fi/info/a/AC2F-7>
+
+- Source: one APRS-IS connection (`r/LAT/LON/KM` filter), so both bands come from
+  every iGate in the area; nothing needs changing on Graywolf or K2GIA-10.
+- Band: LoRa if the station's firmware ID is a LoRa one (APLRG/APLRT/APLVG/APLG0/APLT0/APZPGR)
+  or it was gated/digipeated by a known LoRa iGate (`ONAIR_LORA_IGATES`, plus any
+  learned from their beacons); otherwise 2 m.
+- Skipped: internet-only stations (`TCPIP`, `qAC`), weather (symbol `_` or weather
+  data), digipeaters and iGates (symbols `#`, `&`, `/r`), objects, items, third-party.
+- Town from the NWS points API (cached); the circle's centre goes in relay.env,
+  not the repo. Use a town centre, not your house.
+- Hourly journal line with the day's counts (`on-air counts ...`), which is the
+  counting test in `--dry-run`.
+
+Install on cnjmesh3 (after adding the ONAIR_ lines to relay.env):
+
+    sudo cp lora-aprs-dashboard/relay/aprs-discord-onair.service /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now aprs-discord-onair
+
 ## Listen mode (later)
 
 Only after NJLORA exists on ANSRVR (see `../NOTES.md`). The format of ANSRVR's

@@ -28,6 +28,11 @@ posted instead of posting it.
              filters as the 2 m relay: no beacons, positions, acks, junk,
              very short text, or blocklisted stations (ANSRVR etc.).
 
+  onair      Stay running and post each station heard over the radio (any
+             iGate) within ONAIR_RADIUS_KM, once a day, labelled 2 m or LoRa.
+             Skips internet-only stations, weather, digis/iGates, objects.
+             Transmits nothing.
+
 The relay only transmits APRS-IS messages: the WXBOT queries, acks for
 replies it receives, and (optional) one "J <group>" join to ANSRVR.
 """
@@ -277,6 +282,15 @@ def config(env=None):
         "silent_hours": float(g("IGATE_SILENT_HOURS", "3")),
         "forecast_max_age_h": float(g("FORECAST_MAX_AGE_HOURS", "30")),
         "node": g("NODE_LABEL") or socket.gethostname(),
+        # onair mode: first-heard-today stations, 2 m and LoRa, from APRS-IS
+        "onair_webhook": g("DISCORD_WEBHOOK_ONAIR"),
+        "onair_call": g("ONAIR_CALL", "K2GIA-13").upper(),
+        "onair_lat": float(g("ONAIR_LAT")) if g("ONAIR_LAT") else None,
+        "onair_lon": float(g("ONAIR_LON")) if g("ONAIR_LON") else None,
+        "onair_km": float(g("ONAIR_RADIUS_KM", "175")),
+        "onair_lora": {c.upper() for c in g("ONAIR_LORA_IGATES", "K2GIA-10").split()},
+        "onair_rate": int(g("ONAIR_RATE_PER_MIN", "10")),
+        "onair_state": g("ONAIR_STATE", "/var/lib/aprs-discord-onair/state.json"),
     }
 
 
@@ -481,6 +495,14 @@ TX_INFO_RE = re.compile(r"^(\S+) ---> ([^:\s]{1,9}):(.*)$", re.S)
 # Dedupe windows: a message with an id is deduped on it for 30 minutes, because
 # APRSdroid retries an unacked message up to 7 times, 3 to 4 minutes apart.
 DUPE_SECS, DUPE_SECS_MSGID = 120, 1800
+# Bulletins and NWS statements are re-sent for hours with the same text: once per 12 h.
+DUPE_SECS_BULLETIN = 12 * 3600
+
+
+def dupe_window(key):
+    if key[2].startswith(("BLN", "NWS")):
+        return DUPE_SECS_BULLETIN
+    return DUPE_SECS_MSGID if key[4] else DUPE_SECS
 
 
 def rf_event(row, igate="K2GIA-10", blocklist=()):
@@ -510,6 +532,9 @@ def rf_event(row, igate="K2GIA-10", blocklist=()):
         text, msgid = text.strip(), msgid.strip()
     if len(text) < 3 or (text.lower().startswith(("ack", "rej")) and len(text) < 12):
         return None
+    # telemetry set-up messages a station sends to itself (PARM./UNIT./EQNS./BITS.)
+    if text.upper().startswith(("PARM.", "UNIT.", "EQNS.", "BITS.")):
+        return None
     if sum(1 for c in text if c.isprintable()) < 0.9 * len(text):
         return None
     if sender in blocklist or dest in blocklist:
@@ -518,7 +543,10 @@ def rf_event(row, igate="K2GIA-10", blocklist=()):
         channel, icon, label = "rf", "📡", "RF Message"
     else:
         channel, icon, label = "is", "🌐", f"Internet Message (sent by {igate})"
-    return ((row["kind"], sender, dest, text, msgid), channel,
+    # NWS statements repeat with the zone list in a different order: key on
+    # "time,event" only, e.g. "071400z,Coastal Flood"
+    keytext = ",".join(text.split(",")[:2]) if dest.startswith("NWS") else text
+    return ((row["kind"], sender, dest, keytext, msgid), channel,
             f"{icon} **{label}**\n**From:** {sender}\n**To:** {dest}\n"
             f"**Message:** {text[:200]}")
 
@@ -536,7 +564,7 @@ def rf_poll_once(cfg, state, post, fetch=fetch_packets):
     rows.sort(key=lambda r: r.get("id", 0))
     now = time.time()
     state["dupes"] = {k: t for k, t in state["dupes"].items()
-                      if now - t < (DUPE_SECS_MSGID if k[4] else DUPE_SECS)}
+                      if now - t < dupe_window(k)}
     fresh = [r for r in rows if r.get("id", 0) > state["last_id"]]
     if rows:
         state["last_id"] = max(state["last_id"], rows[-1].get("id", 0))
@@ -610,6 +638,283 @@ def run_rf(cfg, dry_run=False, log=print, status=webhook_status):
             except Exception as e:
                 log(f"webhook check failed ({type(e).__name__})")
         time.sleep(cfg["rf_poll"])
+
+
+# ------------------------------------------------------------------- on air
+
+# "Who's on the air": post each station heard over the radio within ONAIR_RADIUS_KM
+# of ONAIR_LAT/ONAIR_LON, once per day, labelled 2 m or LoRa. Read from APRS-IS
+# (any iGate in the area), so one connection covers both bands. Skipped: stations
+# only on the internet, weather stations, digipeaters/iGates, objects and items.
+
+# Destination ("tocall") prefixes of LoRa APRS firmware: CA2RXU iGate/tracker,
+# F4MLV LVGL tracker, OE5BPA iGate/tracker, lora-aprs-pager (experimental).
+LORA_TOCALLS = ("APLRG", "APLRT", "APLVG", "APLG0", "APLT0", "APZPGR")
+RF_QCONSTRUCTS = {"qAR", "qAr", "qAo", "qAO"}
+HEADER_RE = re.compile(r"^([A-Za-z0-9\-]+)>([A-Za-z0-9\-]+)((?:,[^,:]+)*):(.*)$", re.S)
+
+
+def b91(s):
+    n = 0
+    for ch in s:
+        n = n * 91 + ord(ch) - 33
+    return n
+
+
+def _ddmm(txt, deg_len):
+    txt = txt.replace(" ", "0")
+    return int(txt[:deg_len]) + float(txt[deg_len:]) / 60
+
+
+def decode_position(dest, info):
+    """-> (lat, lon, table, code) for position and Mic-E packets, else None."""
+    if not info:
+        return None
+    dti = info[0]
+    try:
+        if dti in "`'\x1c\x1d" and len(info) >= 9:          # Mic-E
+            d = dest.split("-")[0].upper()
+            if len(d) != 6:
+                return None
+            digits = []
+            for c in d:
+                if c.isdigit():
+                    digits.append(int(c))
+                elif "A" <= c <= "J":
+                    digits.append(ord(c) - 65)
+                elif "P" <= c <= "Y":
+                    digits.append(ord(c) - 80)
+                elif c in "KLZ":
+                    digits.append(0)
+                else:
+                    return None
+            lat = digits[0] * 10 + digits[1] + (digits[2] * 10 + digits[3]
+                                                 + (digits[4] * 10 + digits[5]) / 100) / 60
+            if not ("P" <= d[3] <= "Z"):
+                lat = -lat
+            lon_d = ord(info[1]) - 28 + (100 if "P" <= d[4] <= "Z" else 0)
+            if 180 <= lon_d <= 189:
+                lon_d -= 80
+            elif 190 <= lon_d <= 199:
+                lon_d -= 190
+            lon_m = ord(info[2]) - 28
+            if lon_m >= 60:
+                lon_m -= 60
+            lon = lon_d + (lon_m + (ord(info[3]) - 28) / 100) / 60
+            if "P" <= d[5] <= "Z":
+                lon = -lon
+            return lat, lon, info[8], info[7]
+        if dti in "!=":
+            body = info[1:]
+        elif dti in "/@":
+            body = info[8:]
+        else:
+            return None
+        if body[:1].isdigit():                                 # uncompressed
+            if len(body) < 19:
+                return None
+            lat = _ddmm(body[0:7], 2) * (1 if body[7] in "Nn" else -1)
+            lon = _ddmm(body[9:17], 3) * (-1 if body[17] in "Ww" else 1)
+            return lat, lon, body[8], body[18]
+        if len(body) >= 10:                                    # compressed
+            lat = 90 - b91(body[1:5]) / 380926
+            lon = -180 + b91(body[5:9]) / 190463
+            return lat, lon, body[0], body[9]
+    except (ValueError, IndexError):
+        return None
+    return None
+
+
+def km_between(lat1, lon1, lat2, lon2):
+    import math
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    a = (math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2)
+         * math.sin(math.radians(lon2 - lon1) / 2) ** 2)
+    return 6371 * 2 * math.asin(math.sqrt(min(1, a)))
+
+
+def onair_classify(line, lora_infra=None):
+    """Look at one APRS-IS line. Returns a dict with 'skip' set to a reason,
+    or None for lines that are not packets. Learns LoRa iGates/digis into
+    lora_infra (a set) from their own beacons.
+    """
+    m = HEADER_RE.match(line.strip())
+    if not m:
+        return None
+    src, dest, path_s, info = m.group(1).upper(), m.group(2).upper(), m.group(3), m.group(4)
+    path = [p for p in path_s.split(",") if p]
+    lora_infra = set() if lora_infra is None else lora_infra
+    lora_fw = dest.startswith(LORA_TOCALLS)
+    ev = {"src": src, "dest": dest, "path": path, "skip": None}
+    if info[:1] in ";)}":                     # objects, items, third-party
+        ev["skip"] = "object"
+        return ev
+    pos = decode_position(dest, info)
+    if not pos:
+        ev["skip"] = "nopos"
+        return ev
+    lat, lon, table, code = pos
+    ev.update(lat=lat, lon=lon, table=table, code=code)
+    if code in "#&" or (table == "/" and code == "r"):
+        if lora_fw:
+            lora_infra.add(src)
+        ev["skip"] = "infra"
+        return ev
+    if code == "_" or decode_wx(info):
+        ev["skip"] = "wx"
+        return ev
+    qi = next((i for i, p in enumerate(path) if p.startswith("q")), None)
+    q = path[qi] if qi is not None else ""
+    igate = path[qi + 1].upper() if qi is not None and qi + 1 < len(path) else ""
+    before = path[:qi] if qi is not None else path
+    if q not in RF_QCONSTRUCTS or any(p.upper().startswith("TCP") for p in before):
+        ev["skip"] = "internet"
+        return ev
+    digis = [p.rstrip("*").upper() for p in before if p.endswith("*")]
+    ev["igate"] = igate
+    ev["via"] = next((d for d in digis if not d.startswith("WIDE")), "")
+    lora = lora_fw or igate in lora_infra or any(d in lora_infra for d in digis)
+    ev["band"] = "LoRa" if lora else "2 m"
+    return ev
+
+
+def nws_place(lat, lon, cache, opener=urllib.request.urlopen):
+    """Nearest town from the NWS points API ("Freehold, NJ"), cached by ~5 km."""
+    key = (round(lat * 20) / 20, round(lon * 20) / 20)
+    if key in cache:
+        return cache[key]
+    place = ""
+    try:
+        req = urllib.request.Request(
+            f"https://api.weather.gov/points/{key[0]:.4f},{key[1]:.4f}",
+            headers={"User-Agent": USER_AGENT, "Accept": "application/geo+json"})
+        with opener(req, timeout=10) as r:
+            rel = json.loads(r.read().decode())["properties"]["relativeLocation"]["properties"]
+        place = f"{rel['city']}, {rel['state']}"
+    except Exception:
+        place = ""
+    cache[key] = place
+    return place
+
+
+def onair_text(ev, when, place=""):
+    icon = "📡" if ev["band"] == "LoRa" else "📻"
+    parts = [f"{icon} **{ev['band']}**", f"**{ev['src']}**"]
+    if place:
+        parts.append(f"near {place}")
+    if ev.get("via"):
+        parts.append(f"via {ev['via']}")
+    parts.append(time.strftime("%-I:%M %p", time.localtime(when)))
+    parts.append(f"<https://aprs.fi/info/a/{ev['src']}>")
+    return " · ".join(parts)
+
+
+class OnAir:
+    """Daily 'first heard' bookkeeping, saved to a small JSON file."""
+
+    def __init__(self, path="", seed_lora=(), today=None):
+        self.path = path
+        self.today = today or time.strftime("%Y-%m-%d")
+        self.seen, self.lora = set(), set(seed_lora)
+        self.counts = {}
+        if path and os.path.exists(path):
+            try:
+                with open(path) as fh:
+                    d = json.load(fh)
+                if d.get("date") == self.today:
+                    self.seen = set(d.get("seen", []))
+                self.lora |= set(d.get("lora", []))
+            except (OSError, ValueError):
+                pass
+
+    def roll(self, today):
+        if today != self.today:
+            self.today, self.seen, self.counts = today, set(), {}
+
+    def count(self, key):
+        self.counts[key] = self.counts.get(key, 0) + 1
+
+    def first(self, call):
+        if call in self.seen:
+            return False
+        self.seen.add(call)
+        return True
+
+    def save(self):
+        if not self.path:
+            return
+        try:
+            tmp = self.path + ".tmp"
+            with open(tmp, "w") as fh:
+                json.dump({"date": self.today, "seen": sorted(self.seen),
+                           "lora": sorted(self.lora)}, fh)
+            os.replace(tmp, self.path)
+        except OSError:
+            pass
+
+
+def onair_step(line, cfg, st, out, now=None, place=None):
+    """Handle one APRS-IS line; append Discord text to out for a new station."""
+    now = time.time() if now is None else now
+    st.roll(time.strftime("%Y-%m-%d", time.localtime(now)))
+    ev = onair_classify(line, st.lora)
+    if not ev:
+        return
+    if ev["skip"]:
+        st.count("skip_" + ev["skip"])
+        return
+    if km_between(cfg["onair_lat"], cfg["onair_lon"], ev["lat"], ev["lon"]) > cfg["onair_km"]:
+        st.count("skip_far")
+        return
+    if not st.first(ev["src"]):
+        return
+    st.count(ev["band"])
+    where = (place or (lambda la, lo: ""))(ev["lat"], ev["lon"])
+    out.append(onair_text(ev, now, where))
+
+
+def run_onair(cfg, dry_run=False, log=print):
+    if cfg["onair_lat"] is None or cfg["onair_lon"] is None:
+        log("set ONAIR_LAT and ONAIR_LON (the circle's centre) in relay.env")
+        return 2
+    flt = f"r/{cfg['onair_lat']:.2f}/{cfg['onair_lon']:.2f}/{cfg['onair_km']:.0f}"
+    st = OnAir(cfg["onair_state"], cfg["onair_lora"])
+    limiter, queue, cache = Limiter(cfg["onair_rate"]), [], {}
+    place = lambda la, lo: nws_place(la, lo, cache)
+    last_save = last_summary = time.time()
+    delay = 5
+    while True:
+        conn = AprsIs(cfg["host"], cfg["port"], cfg["onair_call"], flt, log)
+        try:
+            conn.connect()
+            delay = 5
+            while True:
+                for line in conn.read():
+                    if not line.startswith("#"):
+                        onair_step(line, cfg, st, queue, place=place)
+                while queue and limiter.ok():
+                    post_discord(cfg["onair_webhook"], queue.pop(0), dry_run,
+                                 username="NJ APRS on the air", log=log)
+                if len(queue) > 300:
+                    log(f"on-air: queue full, dropped {len(queue) - 300} posts")
+                    del queue[:-300]
+                t = time.time()
+                if t - last_save > 60:
+                    st.save()
+                    last_save = t
+                if t - last_summary > 3600:
+                    log(f"on-air counts {st.today}: {json.dumps(st.counts, sort_keys=True)}"
+                        f", queued {len(queue)}")
+                    last_summary = t
+        except KeyboardInterrupt:
+            st.save()
+            conn.close()
+            return 0
+        except Exception as e:
+            log(f"connection lost ({type(e).__name__}: {e}); retry in {delay}s")
+            conn.close()
+            time.sleep(delay)
+            delay = min(delay * 2, 300)
 
 
 # ------------------------------------------------------------------ watchdog
@@ -728,7 +1033,7 @@ def run_watchdog(cfg, dry_run=False, log=print, test_alert=False):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("mode", choices=("forecast", "listen", "rf", "watchdog"))
+    ap.add_argument("mode", choices=("forecast", "listen", "rf", "watchdog", "onair"))
     ap.add_argument("--dry-run", action="store_true",
                     help="print what would be posted; post nothing")
     ap.add_argument("--test-alert", action="store_true",
@@ -738,7 +1043,8 @@ def main(argv=None):
     if a.env_file:
         load_env_file(a.env_file)
     cfg = config()
-    hook = {"rf": cfg["rf_webhook"], "watchdog": "x"}.get(a.mode, cfg["webhook"])
+    hook = {"rf": cfg["rf_webhook"], "watchdog": "x",
+            "onair": cfg["onair_webhook"]}.get(a.mode, cfg["webhook"])
     if a.test_alert and not cfg["alert_webhook"] and not a.dry_run:
         print("ALERT_WEBHOOK_URL is not set", file=sys.stderr)
         return 2
@@ -749,7 +1055,8 @@ def main(argv=None):
     log = lambda s: print(s, file=sys.stderr, flush=True)
     if a.mode == "watchdog":
         return run_watchdog(cfg, a.dry_run, log, a.test_alert)
-    run = {"forecast": run_forecast, "listen": run_listen, "rf": run_rf}[a.mode]
+    run = {"forecast": run_forecast, "listen": run_listen, "rf": run_rf,
+           "onair": run_onair}[a.mode]
     return run(cfg, a.dry_run, log)
 
 

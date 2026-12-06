@@ -1,4 +1,5 @@
 import json
+import time
 import socket
 import sys
 import threading
@@ -408,3 +409,121 @@ class Forecast(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OnAirMode(unittest.TestCase):
+    CFG = {"onair_lat": 40.40, "onair_lon": -74.50, "onair_km": 175.0}
+
+    def test_decode_uncompressed_compressed_mice(self):
+        la, lo, t, c = r.decode_position("APRS", "!4024.00N/07433.00W>comment")
+        self.assertAlmostEqual(la, 40.4, 3); self.assertAlmostEqual(lo, -74.55, 3)
+        self.assertEqual((t, c), ("/", ">"))
+        la, lo, t, c = r.decode_position("APRS", "@061200z4024.00N/07433.00W-x")
+        self.assertEqual(c, "-")
+        # compressed: lat 40.4, lon -74.55 built from the spec formulas
+        def enc(n):
+            out = ""
+            for _ in range(4):
+                out = chr(n % 91 + 33) + out
+                n //= 91
+            return out
+        y = enc(round(380926 * (90 - 40.4))); x = enc(round(190463 * (180 - 74.55)))
+        la, lo, t, c = r.decode_position("APRS", "!/" + y + x + ">  T")
+        self.assertAlmostEqual(la, 40.4, 3); self.assertAlmostEqual(lo, -74.55, 3)
+        # Mic-E: dest for 40 24.00 N, west, lon 74 33.00
+        info = "`" + chr(74 + 28) + chr(33 + 28) + chr(0 + 28) + "\x1c\x1c\x1c>/"
+        la, lo, t, c = r.decode_position("TPRT0P", info)
+        self.assertAlmostEqual(la, 40.4, 3); self.assertAlmostEqual(lo, -74.55, 3)
+        self.assertEqual((t, c), ("/", ">"))
+
+    def test_classify_skips_and_bands(self):
+        lora = {"K2GIA-10"}
+        car = "KE2BSB-9>APRS,KB2EAR-1*,WIDE1*,WIDE2-1,qAR,N2MH-15:!4024.00N/07433.00W>"
+        ev = r.onair_classify(car, lora)
+        self.assertEqual((ev["skip"], ev["band"], ev["via"]), (None, "2 m", "KB2EAR-1"))
+        # internet-only (APRSdroid over APRS-IS)
+        self.assertEqual(r.onair_classify(
+            "K2GIA-5>APDR16,TCPIP*,qAC,T2X:=4024.00N/07433.00W$", lora)["skip"], "internet")
+        # weather symbol and weather data
+        self.assertEqual(r.onair_classify(
+            "W2X>APRS,WIDE1-1,qAR,N2MH-15:!4024.00N/07433.00W_220/004g010t034", lora)["skip"], "wx")
+        # digipeater symbol; LoRa iGate beacon is learned even though it came via TCPIP
+        self.assertEqual(r.onair_classify(
+            "KB2EAR-1>APNU19,qAR,KB2EAR-1:!4024.00N/07433.00W#", lora)["skip"], "infra")
+        r.onair_classify("AC2F-10>APLRG1,TCPIP*,qAC,T2HUN:!4018.21NL07415.21W&LoRa", lora)
+        self.assertIn("AC2F-10", lora)
+        # tracker gated by a known LoRa iGate counts as LoRa; LoRa tocall too
+        ev = r.onair_classify("AC2F-7>TPRT0P,WIDE1-1,qAR,AC2F-10:`fA\x1c\x1c\x1c\x1c>/", lora)
+        self.assertEqual(ev["band"], "LoRa")
+        ev = r.onair_classify("K2GIA-9>APLRT1,WIDE1-1,qAR,N2MH-15:!4024.00N/07433.00W[", lora)
+        self.assertEqual(ev["band"], "LoRa")
+        # objects and third-party
+        self.assertEqual(r.onair_classify(
+            "N2X>APRS,qAR,N2MH-15:;147.000NJ*061200z4024.00N/07433.00Wr", lora)["skip"], "object")
+
+    def test_step_posts_once_per_day_and_respects_radius(self):
+        st = r.OnAir("", {"K2GIA-10"}, today="2026-12-06")
+        out = []
+        car = "KE2BSB-9>APRS,WIDE1-1,qAR,N2MH-15:!4024.00N/07433.00W>"
+        noon = time.mktime((2026, 12, 6, 12, 0, 0, 0, 0, -1))
+        r.onair_step(car, self.CFG, st, out, now=noon, place=lambda a, b: "Freehold, NJ")
+        r.onair_step(car, self.CFG, st, out, now=noon + 60)
+        self.assertEqual(len(out), 1)
+        self.assertIn("📻 **2 m** · **KE2BSB-9** · near Freehold, NJ", out[0])
+        self.assertIn("<https://aprs.fi/info/a/KE2BSB-9>", out[0])
+        far = "W6X-9>APRS,WIDE1-1,qAR,W6Y:!3400.00N/11800.00W>"
+        r.onair_step(far, self.CFG, st, out, now=noon)
+        self.assertEqual((len(out), st.counts.get("skip_far")), (1, 1))
+        r.onair_step(car, self.CFG, st, out, now=noon + 86400)   # next day
+        self.assertEqual(len(out), 2)
+
+    def test_state_file_roundtrip(self):
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "s.json")
+            st = r.OnAir(p, {"K2GIA-10"}, today="2026-12-06")
+            st.first("KE2BSB-9"); st.lora.add("AC2F-10"); st.save()
+            again = r.OnAir(p, (), today="2026-12-06")
+            self.assertFalse(again.first("KE2BSB-9"))
+            self.assertIn("AC2F-10", again.lora)
+            self.assertTrue(r.OnAir(p, (), today="2026-12-07").first("KE2BSB-9"))
+
+    def test_nws_place_parses_and_caches(self):
+        calls = []
+
+        class Resp:
+            def __init__(self, b): self.b = b
+            def read(self): return self.b
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        def opener(req, timeout=10):
+            calls.append(req.full_url)
+            return Resp(json.dumps({"properties": {"relativeLocation": {"properties": {
+                "city": "Freehold", "state": "NJ"}}}}).encode())
+        cache = {}
+        self.assertEqual(r.nws_place(40.3, -74.25, cache, opener), "Freehold, NJ")
+        self.assertEqual(r.nws_place(40.301, -74.251, cache, opener), "Freehold, NJ")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(r.nws_place(10, 10, {}, lambda *a, **k: (_ for _ in ()).throw(OSError)), "")
+
+
+class RfNoise(unittest.TestCase):
+    def row(self, i, info, kind="rx", sender="W2KGY-2"):
+        return {"id": i, "kind": kind, "type": "message", "sender": sender, "info": info}
+
+    def test_telemetry_setup_messages_dropped(self):
+        self.assertIsNone(r.rf_event(self.row(1, ":W2KGY-2  :UNIT.V,V,V,C,Load")))
+        self.assertIsNone(r.rf_event(self.row(2, ":W2KGY-2  :PARM.Vin,Vbat")))
+
+    def test_nws_statement_reposted_with_reordered_zones_is_one_post(self):
+        cfg = r.config({})
+        state = {"dupes": {}, "last_id": 0, "first": False}
+        posts, rows = [], []
+        fetch = lambda base: [dict(x) for x in rows]
+        rows.append(self.row(1, ":NWS_STMNT:071400z,Coastal Flood,NYZ074-NJZ006-104-106-108-NYZ072",
+                             sender="KB2EAR-13"))
+        self.assertEqual(r.rf_poll_once(cfg, state, lambda t, channel="rf": posts.append(t), fetch), 1)
+        rows.append(self.row(2, ":NWS_STMNT:071400z,Coastal Flood,NJZ006-104-106-108-NYZ072-074",
+                             sender="KB2EAR-13"))
+        self.assertEqual(r.rf_poll_once(cfg, state, lambda t, channel="rf": posts.append(t), fetch), 0)
