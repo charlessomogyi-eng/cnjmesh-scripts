@@ -16,7 +16,17 @@ DEDUP_WINDOW         = 120
 DB_POLL_INTERVAL     = 10
 BLOCKLIST = {
     "ANSRVR", "9W2KEY-12", "CT7AQH-5", "OTA",
+    "MPAD", "QRX",   # bots answering other people's queries (Dec 6)
 }
+TELEMETRY_SETUP = ("PARM.", "UNIT.", "UNITS.", "EQNS.", "BITS.")
+
+def is_noise(dest, text):
+    """Raw NWS statements (NWS_STMNT, NWS_WARN...) and telemetry set-up messages."""
+    dest = (dest or "").upper()
+    text = (text or "").strip().strip('"')
+    inner = INNER_RE.search(text)
+    body = (inner.group(1) if inner else text).strip().upper()
+    return dest.startswith("NWS") or body.startswith(TELEMETRY_SETUP)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%Y-%m-%dT%H:%M:%S")
 log = logging.getLogger("gw-discord")
@@ -203,6 +213,7 @@ async def run_bridge():
                 if fields["type"] not in ("message","third-party"): continue
                 if fields["source"] in BLOCKLIST: continue
                 if fields["dest"] in BLOCKLIST: continue
+                if is_noise(fields["dest"], fields.get("comment","")): continue
                 if fields["type"] == "third-party":
                     _inner_s, _inner_m = extract_inner(fields.get("comment",""))
                     dedup_key = f"{_inner_s or fields['source']}:{_inner_m or fields.get('comment','')}"
@@ -226,6 +237,7 @@ async def run_bridge():
                 dedup_key=f"DB:{from_call}:{message}"
                 if dedupe.is_duplicate(dedup_key): continue
                 if from_call in BLOCKLIST or to_call in BLOCKLIST: continue
+                if is_noise(to_call, message): continue
                 payload,channel_type=format_db_message(row)
                 if payload is None: continue
                 if channel_type=="rf":

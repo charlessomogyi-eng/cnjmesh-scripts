@@ -533,7 +533,7 @@ def rf_event(row, igate="K2GIA-10", blocklist=()):
     if len(text) < 3 or (text.lower().startswith(("ack", "rej")) and len(text) < 12):
         return None
     # telemetry set-up messages a station sends to itself (PARM./UNIT./EQNS./BITS.)
-    if text.upper().startswith(("PARM.", "UNIT.", "EQNS.", "BITS.")):
+    if text.upper().startswith(("PARM.", "UNIT.", "UNITS.", "EQNS.", "BITS.")) or sender == dest:
         return None
     # raw NWS statements (NWS_STMNT, NWS_WARN...): zone codes nobody reads (Charlie, Dec 6)
     if dest.startswith("NWS"):
