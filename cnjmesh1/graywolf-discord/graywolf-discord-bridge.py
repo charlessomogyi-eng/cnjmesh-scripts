@@ -16,7 +16,9 @@ DEDUP_WINDOW         = 120
 DB_POLL_INTERVAL     = 10
 BLOCKLIST = {
     "ANSRVR", "9W2KEY-12", "CT7AQH-5", "OTA",
-    "MPAD", "QRX",   # bots answering other people's queries (Dec 6)
+    # APRS bots/gateways: queries to them and their replies are private
+    # exchanges, not conversation (Dec 6: MPAD, UTC flooding #aprs-rf-nj)
+    "MPAD", "UTC", "WXBOT", "QRX", "CQSRVR", "WLNK-1", "EMAIL-2", "SMSGTE",
 }
 TELEMETRY_SETUP = ("PARM.", "UNIT.", "UNITS.", "EQNS.", "BITS.")
 
