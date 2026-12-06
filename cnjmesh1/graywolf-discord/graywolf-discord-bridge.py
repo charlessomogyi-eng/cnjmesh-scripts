@@ -225,6 +225,15 @@ async def run_bridge():
                 if fields["dest"] in BLOCKLIST: continue
                 if is_noise(fields["dest"], fields.get("comment",""), fields["source"]): continue
                 if fields["type"] == "third-party":
+                    # internet message an iGate put on the air: the real sender and
+                    # addressee are inside ("REPEAT>APRS,TCPIP,KB2EAR-1*::KE2IIG-5 :...")
+                    _c = (fields.get("comment") or "").strip().strip('"')
+                    _s = re.match(r'^([A-Za-z0-9\-]+)>', _c)
+                    _a = re.search(r'::([A-Za-z0-9\-]+)\s*:', _c)
+                    _s = _s.group(1).upper() if _s else ""; _a = _a.group(1).upper() if _a else ""
+                    if _s in BLOCKLIST or _a in BLOCKLIST: continue
+                    if is_noise(_a, _c, _s): continue
+                if fields["type"] == "third-party":
                     _inner_s, _inner_m = extract_inner(fields.get("comment",""))
                     dedup_key = f"{_inner_s or fields['source']}:{_inner_m or fields.get('comment','')}"
                 else:
