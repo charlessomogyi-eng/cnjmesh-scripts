@@ -522,3 +522,4 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Dec 6 14:55: malformed-ack filter reverted at Charlie's request (one auto-ack isn't worth filtering yet). Re-apply from git history if they keep showing up.
 - Dec 6 15:05: on-air 🆕 tag built — all-time 'known' list + 'since' in /var/lib/aprs-discord-onair/state.json on cnjmesh3; tags start after ONAIR_NEW_AFTER_DAYS (7) so the list fills first.
 - Dec 6 15:10: on-air now also posts 💬 message senders heard over RF (town from last beacon seen; else only if K2GIA-1/-10 heard it, shown as "heard by"). Invite text Charlie uses: link first, then "NJ 2m & LoRa APRS Discord, pls join".
+- Dec 6 15:45: 2 m bridge (cnjmesh1): paused-stations file /opt/graywolf-discord/paused.txt (no restart to edit) + 30-min repeat filter for messages (KE2CNN-7 retries). Charlie wanted a pause list for KE2CNN.

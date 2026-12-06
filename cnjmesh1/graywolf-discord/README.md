@@ -24,3 +24,7 @@ An optional name left unset posts nothing extra. A copy to a mirror never blocks
 
 ## Tests
 `python3 test_bridge_poll.py` (offline, no Pi needed, finishes on its own). Covers the database poll and which webhooks each post goes to.
+
+## Paused stations and retries (Dec 6)
+- `/opt/graywolf-discord/paused.txt` on cnjmesh1: one callsign per line (`#` comments ok). Messages from or to a paused call are kept out of Discord. The bridge rereads the file when it changes, so no restart is needed; delete the line to unpause. Missing file = nobody paused. Override the path with `PAUSED_FILE`.
+- Messages: the same text from the same station within 30 minutes (`DEDUP_WINDOW_MSG`) posts once. Stops unacked retries arriving via different digis from posting 3-4 times.

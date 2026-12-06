@@ -13,6 +13,12 @@ DISCORD_WEBHOOK_INTERNET_NJAPRS = os.environ.get("DISCORD_WEBHOOK_INTERNET_NJAPR
 GRAYWOLF_DB          = "/var/lib/graywolf/graywolf.db"
 MAX_POSTS_PER_MINUTE = 20
 DEDUP_WINDOW         = 120
+# Same text from the same station again within this window is a retry (its
+# addressee never acked), not a new message (Dec 6: KE2CNN-7 "Call me back" x3)
+DEDUP_WINDOW_MSG     = 1800
+# Paused stations: one callsign per line (# comments ok). Re-read when the file
+# changes, so pausing/unpausing needs no restart. Hides them from Discord only.
+PAUSED_FILE          = os.environ.get("PAUSED_FILE", "/opt/graywolf-discord/paused.txt")
 DB_POLL_INTERVAL     = 10
 BLOCKLIST = {
     "ANSRVR", "9W2KEY-12", "CT7AQH-5", "OTA",
@@ -21,6 +27,30 @@ BLOCKLIST = {
     "MPAD", "UTC", "WXBOT", "QRX", "CQSRVR", "WLNK-1", "EMAIL-2", "SMSGTE",
 }
 TELEMETRY_SETUP = ("PARM.", "UNIT.", "UNITS.", "EQNS.", "BITS.")
+
+_paused = {"mtime": None, "calls": set()}
+
+def paused_calls(path=None):
+    path = path or PAUSED_FILE
+    try:
+        mt = os.path.getmtime(path)
+    except OSError:
+        _paused.update(mtime=None, calls=set()); return _paused["calls"]
+    if mt != _paused["mtime"]:
+        calls = set()
+        try:
+            with open(path) as fh:
+                for ln in fh:
+                    ln = ln.split("#", 1)[0].strip().upper()
+                    if ln: calls.add(ln)
+        except OSError:
+            pass
+        _paused.update(mtime=mt, calls=calls)
+    return _paused["calls"]
+
+def is_paused(*calls):
+    p = paused_calls()
+    return any((c or "").upper() in p for c in calls)
 
 def is_service(call):
     """True for APRS bots/services: a real callsign always has a digit before
@@ -130,12 +160,12 @@ class WebhookPoster:
 
 class DedupeCache:
     def __init__(self): self._cache={}
-    def is_duplicate(self, key):
+    def is_duplicate(self, key, window=DEDUP_WINDOW):
         now=time.monotonic(); last=self._cache.get(key)
-        if last and (now-last)<DEDUP_WINDOW: return True
+        if last and (now-last)<window: return True
         self._cache[key]=now
         if len(self._cache)>2000:
-            cutoff=now-DEDUP_WINDOW; self._cache={k:v for k,v in self._cache.items() if v>cutoff}
+            cutoff=now-max(DEDUP_WINDOW, DEDUP_WINDOW_MSG); self._cache={k:v for k,v in self._cache.items() if v>cutoff}
         return False
 
 async def tail_journal(queue):
@@ -223,6 +253,7 @@ async def run_bridge():
                 if fields["type"] not in ("message","third-party"): continue
                 if fields["source"] in BLOCKLIST: continue
                 if fields["dest"] in BLOCKLIST: continue
+                if is_paused(fields["source"], fields["dest"]): continue
                 if is_noise(fields["dest"], fields.get("comment",""), fields["source"]): continue
                 if fields["type"] == "third-party":
                     # internet message an iGate put on the air: the real sender and
@@ -232,13 +263,14 @@ async def run_bridge():
                     _a = re.search(r'::([A-Za-z0-9\-]+)\s*:', _c)
                     _s = _s.group(1).upper() if _s else ""; _a = _a.group(1).upper() if _a else ""
                     if _s in BLOCKLIST or _a in BLOCKLIST: continue
+                    if is_paused(_s, _a): continue
                     if is_noise(_a, _c, _s): continue
                 if fields["type"] == "third-party":
                     _inner_s, _inner_m = extract_inner(fields.get("comment",""))
                     dedup_key = f"{_inner_s or fields['source']}:{_inner_m or fields.get('comment','')}"
                 else:
-                    dedup_key=f"{fields['source']}{fields.get('comment','')}"
-                if dedupe.is_duplicate(dedup_key): continue
+                    dedup_key=f"{fields['source']}:{(fields.get('comment') or '').strip()}"
+                if dedupe.is_duplicate(dedup_key, DEDUP_WINDOW_MSG): continue
                 channel_type=classify_path(fields["path"])
                 payload=format_message(fields,channel_type)
                 if payload is None: continue
@@ -254,8 +286,9 @@ async def run_bridge():
                 row = await db_queue.get()
                 from_call=row[4]; to_call=row[5]; message=row[6] or ""
                 dedup_key=f"DB:{from_call}:{message}"
-                if dedupe.is_duplicate(dedup_key): continue
+                if dedupe.is_duplicate(dedup_key, DEDUP_WINDOW_MSG): continue
                 if from_call in BLOCKLIST or to_call in BLOCKLIST: continue
+                if is_paused(from_call, to_call): continue
                 if is_noise(to_call, message, from_call): continue
                 payload,channel_type=format_db_message(row)
                 if payload is None: continue
