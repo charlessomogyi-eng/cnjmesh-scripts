@@ -474,3 +474,9 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Defaults SF12 / 125 kHz / 433.775 / CR 4/5 (matches CA2RXU), settable SF5-12, BW, 420-450 MHz.
 - Not in the README: Bluetooth or KISS link to a phone, APRS-IS, iGate, digipeater. Replaces the whole flash; cannot sit beside the LilyGO menu (needs a two-app layout); Launcher not mentioned. Keys `{ | } ~` cannot be typed. Tocall experimental `APZPGR`.
 - Compared: CA2RXU tracker = mature, phone pairing (what K2GIA-9 runs); Platy = most features (BLE KISS, APRS-IS, iGate/digi, Launcher per Martin), GPL, v0.1.x; pager = best standalone map and read-aloud, newest, least tested on the T-Deck. The author asks for testers with a second unit.
+
+## Dec 6, 10:42: 1 W LoRa APRS boards (Discord: Jason K4APR, John)
+
+- John: mobile = LilyGO T-Beam 1W on CA2RXU tracker; fixed digipeater sites = QRP Labs LightGateway Plus 1.0 on F4MLV/CA2RXU firmware. His local network runs a faster ~5 kbps setting (not SF12). Hopes F4MLV releases his own firmware spin.
+- Jason K4APR: all his units are 1 W (photos: "DigiGate" box, "ESP32-LoRa-Pi" box, a Pi HAT). About $100 each per Charlie.
+- Checked in CA2RXU source (variants folders, Dec 6): 1 W boards supported (HAS_1W_LORA): tracker `ttgo-t-beam-1W`, `QRPLabs_LightTracker_Plus_1_0`, `RPC_Electronics_1W_LoRa_GPS`; iGate `ttgo-t-beam-1W`, `QRPLabs_LightGateway_Plus_1_0` (SX1268), `RPC_LORA_DIGIGATE_1W` (SX1268). T-Beam Supreme (`ttgo_t_beam_s3_SUPREME_v3`) is supported but NOT 1 W (plain SX1262, ~22 dBm).
