@@ -36,6 +36,9 @@ def is_noise(dest, text, source=""):
     text = (text or "").strip().strip('"')
     inner = INNER_RE.search(text)
     body = (inner.group(1) if inner else text).strip().upper()
+    # malformed acks some software sends, e.g. "AA:ack" (Dec 6, KB2KDC-1)
+    if re.match(r'^[A-Z0-9]{1,5}:(ACK|REJ)', body):
+        return True
     return dest.startswith("NWS") or body.startswith(TELEMETRY_SETUP)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%Y-%m-%dT%H:%M:%S")
