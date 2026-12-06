@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoRa APRS — CNJ Mesh</title>
+<meta name="description" content="A step-by-step LoRa APRS start guide for New Jersey ham radio operators: what to buy, home station and tracker setup, APRSdroid, and testing.">
+<meta property="og:title" content="LoRa APRS — CNJ Mesh">
+<meta property="og:description" content="A step-by-step LoRa APRS start guide for New Jersey ham radio operators: what to buy, home station and tracker setup, APRSdroid, and testing.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cnjmesh.me/lora-aprs">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CNJ Mesh — shared styles
+   Design: light editorial. Paper white, near-black ink,
+   "signal red" accent (ON AIR reference). Barlow Condensed
+   (display), Public Sans (body), JetBrains Mono (data).
+   ============================================================ */
+
+:root {
+  --paper: #f6f6f2;
+  --panel: #ffffff;
+  --ink: #1e2328;
+  --muted: #5e6b77;
+  --line: #d9dad2;
+  --red: #c42b3d;
+  --red-dark: #9e2233;
+  --term: #21262c;
+  --term-text: #e8eaed;
+  --maxw: 1100px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Public Sans', system-ui, sans-serif;
+  font-size: 16.5px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--red); color: #fff; }
+a { color: var(--red); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+/* ---------- header ---------- */
+header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(246,246,242,.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.nav { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+.brand {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 1.5rem; letter-spacing: .06em;
+  color: var(--ink); display: flex; align-items: center; gap: 10px;
+  text-transform: uppercase;
+}
+.brand:hover { text-decoration: none; }
+.brand .onair {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 0 rgba(196,43,61,.45);
+  animation: beacon 2.8s infinite;
+}
+@keyframes beacon {
+  0% { box-shadow: 0 0 0 0 rgba(196,43,61,.45); }
+  70% { box-shadow: 0 0 0 10px rgba(196,43,61,0); }
+  100% { box-shadow: 0 0 0 0 rgba(196,43,61,0); }
+}
+nav.links { display: flex; gap: 26px; align-items: center; }
+nav.links a {
+  color: var(--muted);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.02rem; letter-spacing: .05em; text-transform: uppercase;
+  font-weight: 500;
+}
+nav.links a:hover { color: var(--ink); text-decoration: none; }
+nav.links a.current { color: var(--ink); border-bottom: 2px solid var(--red); padding-bottom: 2px; }
+@media (max-width: 760px) { nav.links { gap: 16px; font-size: .9rem; } }
+@media (max-width: 520px) { nav.links a.hide-sm { display: none; } }
+.brand-short { display: none; }
+@media (max-width: 640px) {
+  .nav { height: auto; min-height: 56px; padding: 10px 0; flex-wrap: wrap; row-gap: 6px; }
+  .brand-full { display: none; }
+  .brand-short { display: inline; }
+  .brand { font-size: 1.1rem; }
+  nav.links { gap: 10px; flex-wrap: wrap; }
+  nav.links a { font-size: .78rem; letter-spacing: .03em; }
+}
+
+/* ---------- generic hero / page head ---------- */
+.hero { border-bottom: 1px solid var(--line); background: var(--panel); }
+.hero .wrap {
+  display: grid; grid-template-columns: 1.1fr .9fr;
+  gap: 48px; align-items: center;
+  padding-top: 64px; padding-bottom: 64px;
+}
+@media (max-width: 880px) {
+  .hero .wrap { grid-template-columns: 1fr; padding-top: 44px; padding-bottom: 40px; }
+}
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .74rem; letter-spacing: .1em;
+  color: var(--red); text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 9px;
+  margin-bottom: 18px; font-weight: 500;
+}
+.eyebrow::before { content: ""; width: 24px; height: 2px; background: var(--red); }
+h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: clamp(2.7rem, 6vw, 4.4rem);
+  line-height: .98; letter-spacing: .005em;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+h1 .red { color: var(--red); }
+.hero p.lede { color: var(--muted); font-size: 1.06rem; max-width: 33rem; }
+.hero .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+
+/* page head (interior pages, single column) */
+.pagehead { border-bottom: 1px solid var(--line); background: var(--panel); }
+.pagehead .wrap { padding-top: 60px; padding-bottom: 46px; }
+.pagehead h1 { margin-bottom: 18px; }
+.pagehead p.lede { color: var(--muted); font-size: 1.08rem; max-width: 44rem; }
+
+/* ---------- buttons ---------- */
+.btn {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+  font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase;
+  padding: 12px 24px; border: 1.5px solid var(--ink);
+  cursor: pointer; display: inline-flex; align-items: center;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+  color: var(--ink); background: transparent;
+}
+.btn:hover { text-decoration: none; }
+.btn-primary { background: var(--red); border-color: var(--red); color: #fff; }
+.btn-primary:hover { background: var(--red-dark); border-color: var(--red-dark); }
+.btn-ghost:hover { background: var(--ink); color: var(--paper); }
+
+.hero-stats {
+  display: flex; gap: 34px; margin-top: 38px; flex-wrap: wrap;
+  font-family: 'JetBrains Mono', monospace; font-size: .74rem; color: var(--muted);
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.hero-stats b {
+  display: block; color: var(--ink); font-size: 1.5rem;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 0;
+}
+
+/* ---------- NJ coverage plot ---------- */
+.njmap { width: 100%; max-width: 330px; margin: 0 auto; display: block; }
+.njmap .outline { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+.njmap .ring {
+  fill: none; stroke: var(--red); stroke-width: .8;
+  stroke-dasharray: 2 3; opacity: .5;
+}
+.njmap .link-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; opacity: .55; }
+.njmap .node { fill: var(--ink); }
+.njmap .core { fill: var(--red); }
+.njmap .pulse {
+  fill: none; stroke: var(--red); stroke-width: 1.4;
+  transform-origin: center; transform-box: fill-box;
+  animation: ripple 3.2s ease-out infinite;
+}
+.njmap .pulse.p2 { animation-delay: 1.6s; }
+@keyframes ripple {
+  0% { transform: scale(.15); opacity: .9; }
+  100% { transform: scale(1); opacity: 0; }
+}
+.njmap text {
+  font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+  fill: var(--muted); letter-spacing: .05em;
+}
+.njmap text.coretext { fill: var(--red); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .njmap .pulse { animation: none; opacity: .25; }
+  .brand .onair { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- sections ---------- */
+section { padding: 72px 0; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: none; }
+h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  text-transform: uppercase; letter-spacing: .01em;
+  margin-bottom: 14px;
+}
+h3 { font-family: 'Barlow Condensed', sans-serif; }
+.section-intro { color: var(--muted); max-width: 44rem; margin-bottom: 36px; }
+
+/* dark band (central jersey / callout) */
+.central-jersey { background: var(--ink); color: var(--paper); }
+.central-jersey blockquote {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(1.7rem, 3.6vw, 2.6rem); font-weight: 700;
+  line-height: 1.1; max-width: 46rem; text-transform: uppercase;
+  border-left: 4px solid var(--red); padding-left: 24px;
+  margin-bottom: 18px;
+}
+.central-jersey p { color: #b6c0c9; max-width: 46rem; }
+.central-jersey p + p { margin-top: 16px; }
+
+/* ---------- join / protocol cards ---------- */
+.join-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 880px) { .join-grid { grid-template-columns: 1fr; } }
+.card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-top: 3px solid var(--red);
+  padding: 30px;
+}
+.card h3 {
+  font-size: 1.6rem; font-weight: 700; text-transform: uppercase; margin-bottom: 2px;
+}
+.card .sub {
+  font-family: 'JetBrains Mono', monospace; font-size: .72rem;
+  color: var(--red); letter-spacing: .08em; text-transform: uppercase;
+  margin-bottom: 16px; display: block; font-weight: 500;
+}
+.card p { color: var(--muted); font-size: .96rem; margin-bottom: 14px; }
+.card ol { padding-left: 20px; font-size: .96rem; }
+.card ol li { margin-bottom: 9px; }
+.card ol li span.k { color: var(--muted); }
+code {
+  font-family: 'JetBrains Mono', monospace; font-size: .85em;
+  background: #ecece6; border: 1px solid var(--line);
+  padding: 2px 6px; word-break: break-all;
+}
+.config-block {
+  background: var(--term); color: var(--term-text);
+  padding: 18px 20px; margin: 18px 0;
+  font-family: 'JetBrains Mono', monospace; font-size: .82rem;
+  line-height: 1.9; position: relative; overflow-x: auto;
+}
+.config-block .key { color: #8b98a8; }
+.config-block .val { color: var(--term-text); word-break: break-all; }
+.copy-btn {
+  position: absolute; top: 12px; right: 12px;
+  font-family: 'JetBrains Mono', monospace; font-size: .7rem;
+  background: transparent; color: #8b98a8;
+  border: 1px solid #454d57; padding: 4px 12px; cursor: pointer;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.copy-btn:hover { color: var(--term-text); border-color: #8b98a8; }
+
+/* ---------- live maps: protocol groups + buttons ---------- */
+.proto-group { margin-bottom: 40px; }
+.proto-group:last-child { margin-bottom: 0; }
+.proto-head {
+  display: flex; align-items: baseline; gap: 12px;
+  border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 20px;
+}
+.proto-head h3 {
+  font-size: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: .01em;
+}
+.proto-head .count {
+  font-family: 'JetBrains Mono', monospace; font-size: .7rem;
+  color: var(--muted); letter-spacing: .06em; text-transform: uppercase;
+}
+.btn-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.link-btn {
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+  font-size: 1.02rem; letter-spacing: .04em; text-transform: uppercase;
+  padding: 13px 20px; border: 1.5px solid var(--ink);
+  color: var(--ink); background: var(--panel);
+  display: inline-flex; align-items: center; gap: 10px;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.link-btn::after {
+  content: "\2197"; font-size: .95em; color: var(--muted);
+  transition: color .15s ease;
+}
+.link-btn:hover { background: var(--ink); color: var(--paper); text-decoration: none; border-color: var(--ink); }
+.link-btn:hover::after { color: var(--paper); }
+
+/* ---------- tool / community cards ---------- */
+.tools-grid, .community-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+.tool {
+  background: var(--panel); border: 1px solid var(--line);
+  padding: 24px; display: block; color: var(--ink);
+  transition: border-color .15s ease;
+  position: relative;
+}
+.tool::after {
+  content: "\2197"; position: absolute; top: 20px; right: 22px;
+  color: var(--line); font-size: 1.1rem; transition: color .15s ease;
+}
+.tool:hover { border-color: var(--ink); text-decoration: none; }
+.tool:hover::after { color: var(--red); }
+.tool .tag {
+  font-family: 'JetBrains Mono', monospace; font-size: .66rem;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--red);
+  display: block; margin-bottom: 12px; font-weight: 500;
+}
+.tool h3 {
+  font-size: 1.3rem; font-weight: 600; text-transform: uppercase; margin-bottom: 6px;
+}
+.tool p { color: var(--muted); font-size: .88rem; }
+.tool .url {
+  font-family: 'JetBrains Mono', monospace; font-size: .74rem;
+  color: var(--ink); margin-top: 14px; display: block;
+  border-top: 1px solid var(--line); padding-top: 10px; word-break: break-all;
+}
+
+/* ---------- friends line ---------- */
+.friends { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+@media (max-width: 760px) { .friends { grid-template-columns: 1fr; gap: 20px; } }
+.friends .label {
+  font-family: 'JetBrains Mono', monospace; font-size: .7rem;
+  color: var(--red); letter-spacing: .08em; text-transform: uppercase;
+  margin-bottom: 8px; font-weight: 500;
+}
+.friends .line { color: var(--ink); }
+.friends .line a { color: var(--ink); border-bottom: 1px solid var(--line); }
+.friends .line a:hover { border-color: var(--red); text-decoration: none; color: var(--red); }
+
+/* ---------- coverage ---------- */
+.coverage ul {
+  list-style: none; display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0; border: 1px solid var(--line); background: var(--panel);
+}
+.coverage li { padding: 20px 22px; font-size: .94rem; border-right: 1px solid var(--line); }
+.coverage li:last-child { border-right: none; }
+@media (max-width: 880px) {
+  .coverage li { border-right: none; border-bottom: 1px solid var(--line); }
+  .coverage li:last-child { border-bottom: none; }
+}
+.coverage li b {
+  font-family: 'JetBrains Mono', monospace; font-size: .68rem;
+  color: var(--red); display: block; letter-spacing: .09em;
+  text-transform: uppercase; margin-bottom: 6px; font-weight: 500;
+}
+
+/* ---------- prose (about / getting started body) ---------- */
+.prose { max-width: 46rem; }
+.prose.wide { max-width: 52rem; }
+.prose h2 { margin-top: 6px; }
+.prose h3 {
+  font-size: 1.45rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .01em; margin: 40px 0 12px;
+}
+.prose h4 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.15rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .02em; margin: 26px 0 8px;
+}
+.prose p { margin-bottom: 16px; }
+.prose ul, .prose ol { margin: 0 0 18px 22px; }
+.prose li { margin-bottom: 8px; }
+.prose .note {
+  color: var(--muted); font-size: .96rem;
+}
+.callout {
+  background: var(--panel); border: 1px solid var(--line);
+  border-left: 3px solid var(--red);
+  padding: 18px 22px; margin: 22px 0;
+  font-size: .96rem;
+}
+.callout .tag {
+  font-family: 'JetBrains Mono', monospace; font-size: .68rem;
+  color: var(--red); letter-spacing: .08em; text-transform: uppercase;
+  display: block; margin-bottom: 6px; font-weight: 500;
+}
+.review-flag {
+  background: #fff7e6; border: 1px solid #e8d9a8; border-left: 3px solid #c9922b;
+  padding: 14px 18px; margin: 18px 0; font-size: .9rem; color: #6b5518;
+}
+.review-flag b { color: #543f0e; }
+
+/* settings table used in getting started advanced section */
+.settings {
+  width: 100%; border-collapse: collapse; margin: 14px 0 8px;
+  font-size: .92rem; background: var(--panel); border: 1px solid var(--line);
+}
+.settings th, .settings td {
+  text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.settings th {
+  font-family: 'JetBrains Mono', monospace; font-size: .68rem;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500;
+}
+.settings td:first-child { font-family: 'JetBrains Mono', monospace; font-size: .84rem; white-space: nowrap; }
+.settings tr:last-child td { border-bottom: none; }
+
+/* quick anchor nav on getting started */
+.jump {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 6px;
+}
+.jump a {
+  font-family: 'JetBrains Mono', monospace; font-size: .74rem;
+  letter-spacing: .04em; text-transform: uppercase;
+  border: 1px solid var(--line); padding: 7px 13px; color: var(--muted);
+}
+.jump a:hover { border-color: var(--ink); color: var(--ink); text-decoration: none; }
+
+/* ---------- footer ---------- */
+footer { padding: 40px 0 56px; color: var(--muted); font-size: .86rem; border-top: 1px solid var(--line); }
+footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+footer .mono {
+  font-family: 'JetBrains Mono', monospace; font-size: .72rem;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+footer a { color: var(--muted); }
+footer a:hover { color: var(--ink); }
+
+/* ---------- "watch the mesh live" highlight band ---------- */
+.livewatch { background: var(--panel); }
+.livewatch .live-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red); margin-right: 2px;
+  box-shadow: 0 0 0 0 rgba(196,43,61,.5); animation: beacon 2.8s infinite;
+}
+.watch-btns { display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0 20px; }
+.btn-lg { font-size: 1.22rem; padding: 16px 30px; }
+.watch-more {
+  font-family: 'JetBrains Mono', monospace; font-size: .78rem;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.watch-more a { color: var(--muted); }
+.watch-more a:hover { color: var(--red); text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .livewatch .live-dot { animation: none; } }
+
+/* header fit with the LoRa APRS link (Nov 29 2026) */
+nav.links a { white-space: nowrap; }
+code, .config-block { font-variant-ligatures: none; }
+@media (max-width: 1040px) { .brand-full { display: none; } .brand-short { display: inline; } .brand { white-space: nowrap; } nav.links { gap: 14px; } }
+@media (max-width: 760px) and (min-width: 641px) { .brand { font-size: 1.15rem; } nav.links { gap: 10px; } nav.links a.hide-sm { display: none; } }
+@media (max-width: 640px) { .nav { padding: 10px 24px; } }
+/* lora-aprs page */
+.table-scroll { overflow-x: auto; margin: 14px 0 20px; }
+.table-scroll .settings { margin: 0; }
+.table-scroll .settings td:first-child { white-space: normal; min-width: 8.5rem; }
+.table-scroll .settings code { word-break: normal; overflow-wrap: anywhere; }
+pre.config-block code { background: none; border: 0; padding: 0; word-break: normal; white-space: pre; font-size: inherit; }
+blockquote { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--red); padding: 14px 18px; margin: 18px 0; }
+blockquote p { margin: 0; }
+section { padding: 52px 0; scroll-margin-top: 96px; }
+section h3, section h4 { scroll-margin-top: 96px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><span class="onair"></span><span class="brand-full">Central &amp; South New Jersey Mesh</span><span class="brand-short">Central &amp; South NJ</span></a>
+    <nav class="links">
+      <a href="about.html">About</a>
+      <a href="getting-started.html">Getting started</a>
+      <a href="lora-aprs.html" class="current">LoRa APRS</a>
+      <a href="index.html#maps" class="hide-sm">Live maps</a>
+      <a href="index.html#discords" class="hide-sm">Discords</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="pagehead">
+  <div class="wrap">
+    <span class="eyebrow">For licensed ham radio operators</span>
+    <h1>LoRa APRS</h1>
+    <p class="lede">Positions and short messages over low-power radio on 70 cm. This guide takes you from your first board to your first message. Get on, have fun and experiment.</p>
+    <div class="jump">
+      <a href="#basics">The basics</a>
+      <a href="#buy">What to buy</a>
+      <a href="#home">Build a home station</a>
+      <a href="#tracker">Build a tracker</a>
+      <a href="#test">Test from end to end</a>
+      <a href="#extras">Optional extras</a>
+      <a href="#habits">Good habits</a>
+      <a href="#trouble">Troubleshooting</a>
+      <a href="#join">Quick reference and join us</a>
+      <a href="#test-node">Test your node</a>
+    </div>
+  </div>
+</div>
+
+<section id="basics">
+  <div class="wrap prose wide">
+    <h2>Part 1. The basics</h2>
+<h3>1.1 APRS in one minute</h3>
+<p>APRS is a ham radio system for sending small packets: "here is my position", "here is a short message to W1ABC-9", "here is the weather at my house". Each packet has:</p>
+<ul>
+<li>a <strong>sender</strong>: a callsign plus a number called the SSID, like <code>N0CALL-9</code></li>
+<li>a <strong>path</strong>: instructions saying who may repeat it</li>
+<li>the <strong>payload</strong>: a position, message, status or weather report</li>
+</ul>
+<p>Most people meet APRS on 2 meters, on 144.390 MHz in North America. <strong>LoRa APRS</strong> carries the same kind of packets over a different radio method on 70 cm.</p>
+<h3>1.2 What LoRa changes</h3>
+<p>LoRa is a spread-spectrum method that sends data as "chirps".</p>
+<ul>
+<li><strong>It hears very weak signals.</strong> At the setting used here (SF12), a packet can be decoded at about 20 dB <em>below</em> the noise.</li>
+<li><strong>It is slow on the air.</strong> An 80-character packet takes about 3 seconds. Everyone shares one channel, so we keep beacons infrequent.</li>
+<li><strong>The hardware is cheap and complete.</strong> One small board is the radio, the modem and the computer. No sound card or interface cable.</li>
+<li><strong>It is still APRS.</strong> An internet gateway can put your packets on <a href="https://aprs.fi">aprs.fi</a>, and messages from the internet can come back out over radio.</li>
+</ul>
+<h3>1.3 The two boxes you will hear about</h3>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Station</th>
+<th>What it does</th>
+<th>Where it lives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Home station</strong> (iGate and/or digipeater)</td>
+<td>Listens all the time. An <strong>iGate</strong> passes packets between radio and the internet. A <strong>digipeater</strong> repeats packets so they travel farther. One board can do both.</td>
+<td>At home, antenna as high as you can get it</td>
+</tr>
+<tr>
+<td><strong>Tracker</strong></td>
+<td>Sends your position and your messages</td>
+<td>In your hand, pocket or car</td>
+</tr>
+</tbody>
+</table></div>
+<p>A tracker has no internet connection of its own. <strong>An iGate is its doorway.</strong> When an iGate hears your tracker, it passes the packet to the internet. When no iGate hears you, your packet stays on the radio.</p>
+<p>LoRa APRS and 2 meter APRS <strong>cannot hear each other</strong> over the air. Each needs its own iGate. Their packets only meet on the internet.</p>
+<h3>1.4 TNC, KISS and sound cards in plain words</h3>
+<ul>
+<li>A <strong>TNC</strong> is a translator. It turns your text into radio signals, and radio signals back into text.</li>
+<li>A <strong>sound card</strong> only moves audio in and out. With a sound card, a program on your computer has to be the translator. This is common on 2 meters.</li>
+<li><strong>KISS</strong> is the simple language an app and a TNC use to talk to each other. It travels over a cable, Bluetooth or your home network. It never goes over the air.</li>
+</ul>
+<p>The chain looks like this:</p>
+<p><strong>App on your phone</strong> ⇄ <em>KISS</em> ⇄ <strong>TNC</strong> ⇄ <strong>radio</strong> ⇄ over the air</p>
+<p>On a LoRa board the TNC is <strong>software inside the firmware</strong>, on the same board as the radio. That is why there is nothing extra to buy.</p>
+<p><strong>Bluetooth comes in two kinds.</strong> <em>Classic</em> and <em>Low Energy (BLE)</em> share a name but do not talk to each other. Your phone supports both. Your tracker uses one at a time, and your app has to use the same one.</p>
+<h3>1.5 Radio settings everyone must match</h3>
+<p>Stations with different settings <strong>cannot hear each other</strong>.</p>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>How the firmware writes it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frequency (receive and transmit)</td>
+<td><strong>433.775 MHz</strong></td>
+<td><code>433775000</code></td>
+</tr>
+<tr>
+<td>Spreading factor</td>
+<td><strong>SF12</strong></td>
+<td><code>12</code></td>
+</tr>
+<tr>
+<td>Bandwidth</td>
+<td><strong>125 kHz</strong></td>
+<td><code>125000</code></td>
+</tr>
+<tr>
+<td>Coding rate</td>
+<td><strong>4/5</strong></td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td>Power</td>
+<td>20 dBm on a T3 board</td>
+<td><code>20</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Some regions use faster settings on the same frequency. Arizona's network, for example, runs SF7. An SF7 station cannot hear an SF12 station. The firmware's own default for 433.775 MHz is SF12 with coding rate 4/5.</p>
+<p><strong>After you flash a board, open the LoRa settings and check them.</strong></p>
+<h3>1.6 Words you will see</h3>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Word</th>
+<th>Plain meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SSID</strong></td>
+<td>The number after your callsign. One license can run many stations. Common habit: <code>-7</code> handheld, <code>-9</code> mobile, <code>-10</code> iGate. Give each of your stations a different number.</td>
+</tr>
+<tr>
+<td><strong>Beacon</strong></td>
+<td>A packet that says "I am here"</td>
+</tr>
+<tr>
+<td><strong>Digipeater</strong></td>
+<td>A station that repeats what it hears</td>
+</tr>
+<tr>
+<td><strong>iGate</strong></td>
+<td>A station that links radio and the internet</td>
+</tr>
+<tr>
+<td><strong>APRS-IS</strong></td>
+<td>The internet side of APRS. aprs.fi shows it.</td>
+</tr>
+<tr>
+<td><strong>Path</strong></td>
+<td>The part of a packet that says who may repeat it, such as <code>WIDE1-1,WIDE2-1</code></td>
+</tr>
+<tr>
+<td><strong>RFONLY / NOGATE</strong></td>
+<td>Path words that tell iGates "keep this off the internet"</td>
+</tr>
+<tr>
+<td><strong>RSSI</strong></td>
+<td>Signal strength. Closer to zero is stronger.</td>
+</tr>
+<tr>
+<td><strong>SNR</strong></td>
+<td>Signal compared with noise. Below zero can still decode on LoRa.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>1.7 How a packet travels</h3>
+<p>Your tracker sends. A digipeater hears it and sends it again, farther.</p>
+<pre class="config-block"><code>Tracker sends:       N0CALL-9&gt;APDR16,WIDE1-1,WIDE2-1:=4000.00N/07500.00W$ ...
+Digipeater repeats:  N0CALL-9&gt;APDR16,N0DIGI-10*,WIDE2-1:=4000.00N/07500.00W$ ...
+</code></pre>
+<p>The digipeater replaced <code>WIDE1-1</code> with its own callsign, and the <code>*</code> means "this station already repeated it". <code>APDR16</code> identifies the software (here, APRSdroid).</p>
+<p><strong>Keep paths short.</strong> <code>WIDE1-1</code> is the firmware default, and <code>WIDE1-1,WIDE2-1</code> allows one more hop. Do not go longer: every extra hop uses airtime that everyone shares.</p>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap prose wide">
+    <h2>Part 2. What to buy</h2>
+<p>You need a <strong>license</strong>: any US amateur class from Technician up. Your callsign goes out in every packet.</p>
+<p>You also need <strong>433 MHz</strong> hardware. A 915 MHz or 868 MHz board cannot be changed to 433 MHz, so check before you pay.</p>
+<h3>2.1 Recommended boards</h3>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Board</th>
+<th>Good for</th>
+<th>Where to buy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LILYGO T3 LoRa32 V1.6.1</strong> (small screen, about $17.80)</td>
+<td>A home station, or a low-cost tracker that uses your phone for GPS</td>
+<td><a href="https://lilygo.cc/products/lora3">lilygo.cc T3 LoRa32</a>. In <strong>Version</strong>, pick <strong>LILYGO 433MHz [Q134]</strong>.</td>
+</tr>
+<tr>
+<td><strong>LILYGO T-Deck Plus</strong> (keyboard, screen, GPS, battery, about $70.99)</td>
+<td>A mobile station that works without a phone</td>
+<td><a href="https://lilygo.cc/products/t-deck-plus">lilygo.cc T-Deck Plus</a>. Pick <strong>433MHz External antenna</strong>.</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Prices and stock were checked on November 29, 2026, when <strong>both pages showed "Sold out"</strong>. Check again, and look at the warehouse options.</li>
+<li>Buy <strong>two</strong> T3 boards if you want your own home station and tracker to test against each other.</li>
+<li>Make sure you get the <strong>T3 V1.6.1</strong>, not the T3-S3 or another look-alike. The firmware lists it as "LoRa32 V2.1/1.6.1".</li>
+</ul>
+<p>Many other boards work too. See the <a href="https://github.com/richonguzman/LoRa_APRS_iGate/wiki/Supported-Boards-and-Buying-Links">home station board list</a> and the <a href="https://github.com/richonguzman/LoRa_APRS_Tracker/wiki/1000.-Supported-Boards-and-Buying-Links">tracker board list</a>.</p>
+<h3>2.2 Other things you need</h3>
+<ul>
+<li><strong>A USB cable that carries data.</strong> Many cables only charge.</li>
+<li><strong>A 70 cm antenna</strong> (or dual-band 2 m / 70 cm). Wi-Fi antennas look similar and do <strong>not</strong> work. Check that any antenna in the box is really for 433 MHz.</li>
+<li><strong>A computer with Chrome or Edge</strong> for loading firmware.</li>
+<li>For phone use: an <strong>Android phone</strong> with <a href="https://aprsdroid.org/">APRSdroid</a>.</li>
+<li>Optional: a battery for a T3 tracker (not included). Check the plug and its polarity before connecting.</li>
+<li>For a car antenna on a T-Deck Plus you may need an adapter cable. Check the connectors on both ends.</li>
+</ul>
+<p><strong>Never transmit without an antenna connected.</strong> Attach it before you apply power.</p>
+  </div>
+</section>
+
+<section id="home">
+  <div class="wrap prose wide">
+    <h2>Part 3. Build a home station</h2>
+<p>The home station runs <strong>CA2RXU's LoRa APRS iGate/Digipeater firmware</strong>. Despite the name, it can be an iGate, a digipeater, or both.</p>
+<h3>Step 1. Load the firmware</h3>
+<ol>
+<li>Connect the antenna, then plug the board into your computer.</li>
+<li>Open the <a href="https://richonguzman.github.io/lora-igate-web-flasher/installer.html">iGate web flasher</a> in Chrome or Edge.</li>
+<li>Board: <strong>LoRa32 V2.1/1.6.1 (433MHz)</strong>.</li>
+<li>Version: <strong>V3.2.4</strong> matches the setting names below. Newer 4.x versions exist and their pages may differ.</li>
+<li>Type: <strong>First flash or Factory reset</strong>, then install.</li>
+</ol>
+<p>Reference: <a href="https://github.com/richonguzman/LoRa_APRS_iGate">project page</a> and <a href="https://drive.google.com/file/d/1Hff_Szd7ks8RC7_RiV6POxPJlclbO05M/view?usp=sharing">firmware manual</a>.</p>
+<h3>Step 2. Open the setup page</h3>
+<ol>
+<li>On first start the board creates its own Wi-Fi network named <strong><code>NOCALL-10-AP</code></strong>.</li>
+<li>Join it with the password <strong><code>1234567890</code></strong>. Your phone may warn that there is no internet; stay connected.</li>
+<li>Browse to <strong><code>192.168.4.1</code></strong>.</li>
+<li>If the network disappears before you connect (the default wait is 10 minutes), power the board off and on.</li>
+</ol>
+<h3>Step 3. Choose your style, then enter the settings</h3>
+<p>First decide what the station should do.</p>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Style</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. iGate and digipeater</strong> (most people)</td>
+<td>What you hear goes to the internet, shows on aprs.fi, and internet users can message radio stations near you</td>
+</tr>
+<tr>
+<td><strong>B. Digipeater only</strong></td>
+<td>Everything stays on the radio. Nothing reaches the internet from your station.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then go through the page section by section. Values in <code>&lt;angle brackets&gt;</code> are yours.</p>
+<h4>Station</h4>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Callsign - SSID</td>
+<td><code>&lt;YOURCALL&gt;-10</code></td>
+<td>Use another number if you already use -10</td>
+</tr>
+<tr>
+<td>Tactical Callsign</td>
+<td>blank</td>
+<td></td>
+</tr>
+<tr>
+<td>Beacon Comment</td>
+<td><code>LoRa APRS</code></td>
+<td>Keep it short. It goes out with every beacon.</td>
+</tr>
+<tr>
+<td>Beacon Path</td>
+<td><strong>A:</strong> <code>WIDE1-1</code> <strong>B:</strong> <code>WIDE1-1,WIDE2-1,RFONLY,NOGATE</code></td>
+<td>With <code>RFONLY</code> or <code>NOGATE</code>, your beacon is kept off the internet</td>
+</tr>
+<tr>
+<td>Symbol</td>
+<td><strong>A:</strong> red diamond with L (<code>La</code>) <strong>B:</strong> green star with L (<code>L#</code>)</td>
+<td>Black diamond with L (<code>L&amp;</code>) is a receive-only iGate</td>
+</tr>
+<tr>
+<td>Latitude / Longitude</td>
+<td><code>&lt;your position&gt;</code></td>
+<td>See privacy below</td>
+</tr>
+<tr>
+<td>Personal Note</td>
+<td>anything</td>
+<td>Only you see it</td>
+</tr>
+<tr>
+<td>Send Status at each Boot</td>
+<td>off</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Privacy:</strong> your position is public. If you do not want your exact address shown, enter a nearby point or use <strong>APRS Position Ambiguity</strong> under Beaconing.</p>
+<h4>WiFi Access</h4>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSID / Passphrase</td>
+<td>your home Wi-Fi</td>
+<td><strong>2.4 GHz only</strong></td>
+</tr>
+<tr>
+<td>Startup Delay</td>
+<td>0 minutes</td>
+<td>Raise it if the board starts before your router after a power cut</td>
+</tr>
+</tbody>
+</table></div>
+<p>Once it joins your network, reserve its address in your router so it does not change.</p>
+<h4>APRS-IS</h4>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>A: iGate</th>
+<th>B: Digipeater only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable APRS-IS connection</td>
+<td><strong>on</strong></td>
+<td>off</td>
+</tr>
+<tr>
+<td>Server / Port</td>
+<td><code>rotate.aprs2.net</code> / <code>14580</code></td>
+<td>leave as is</td>
+</tr>
+<tr>
+<td>Passcode</td>
+<td>your APRS-IS passcode</td>
+<td>not needed</td>
+</tr>
+<tr>
+<td>Filter</td>
+<td><code>m/150</code></td>
+<td>leave as is</td>
+</tr>
+<tr>
+<td>Gate APRS-IS Messages to RF</td>
+<td>on</td>
+<td>not used</td>
+</tr>
+<tr>
+<td>Gate APRS-IS Objects to RF</td>
+<td>off</td>
+<td>not used</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The <strong>passcode</strong> is a number calculated from your callsign (without the SSID). Free "APRS passcode generator" tools are easy to find online. Use only your own callsign.</li>
+<li><code>m/150</code> asks the internet side for traffic within 150 km of your station. The firmware default is <code>m/10</code>.</li>
+<li><strong>Gate messages to RF</strong> means your station transmits messages that came from the internet. You are responsible for your station's transmissions.</li>
+</ul>
+<h4>Beaconing</h4>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Send beacon via APRS-IS</td>
+<td><strong>A:</strong> on <strong>B:</strong> off</td>
+<td></td>
+</tr>
+<tr>
+<td>Send beacon via RF</td>
+<td>on</td>
+<td></td>
+</tr>
+<tr>
+<td>Beacon on</td>
+<td>Tx frequency</td>
+<td></td>
+</tr>
+<tr>
+<td>Beacon Interval</td>
+<td><code>15</code> minutes</td>
+<td>Fixed stations do not need more</td>
+</tr>
+<tr>
+<td>APRS Position Ambiguity</td>
+<td>none, or about 110 m / 1.1 km / 11 km</td>
+<td>Blurs your position</td>
+</tr>
+<tr>
+<td>Send Real-GPS Beacon</td>
+<td>off</td>
+<td>Only for boards with GPS</td>
+</tr>
+</tbody>
+</table></div>
+<h4>Black List</h4>
+<p>Leave blank. It is for callsigns you want ignored.</p>
+<h4>Digipeating</h4>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repeater Mode</td>
+<td><strong>WIDE2 (+WIDE1) Digi</strong></td>
+<td>It starts <strong>OFF</strong>. "WIDE1 (fill-in) Digi" repeats less. If a nearby station already covers your area, ask the group before adding another repeater.</td>
+</tr>
+<tr>
+<td>Eco Mode</td>
+<td>off</td>
+<td>For solar sites without Wi-Fi</td>
+</tr>
+<tr>
+<td>Backup Digipeater Mode</td>
+<td>off</td>
+<td>An iGate can switch to digipeating if the internet fails</td>
+</tr>
+</tbody>
+</table></div>
+<h4>LoRa</h4>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable LoRa RX / TX</td>
+<td>both on</td>
+</tr>
+<tr>
+<td>Rx and Tx Frequency</td>
+<td><code>433775000</code></td>
+</tr>
+<tr>
+<td>Rx and Tx Spreading Factor</td>
+<td><code>12</code></td>
+</tr>
+<tr>
+<td>Rx and Tx Coding Rate</td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td>Rx and Tx Signal Bandwidth</td>
+<td><code>125000</code></td>
+</tr>
+<tr>
+<td>Power</td>
+<td><code>20</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4>Display, Battery, WX Telemetry</h4>
+<p>Display: always on, timeout 4, no rotation. Leave battery and weather options off unless you wired a voltage divider or a BME280 / BMP280 sensor.</p>
+<h4>Syslog and MQTT</h4>
+<p>Leave <strong>off</strong> unless you run a computer that collects them (see Part 6).</p>
+<h4>TNC (KISS)</h4>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value for a new station</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enable Serial KISS</td>
+<td>off</td>
+</tr>
+<tr>
+<td>Enable TNC server (port 8001)</td>
+<td>off</td>
+</tr>
+<tr>
+<td>Accept own frames via KISS</td>
+<td>off</td>
+</tr>
+<tr>
+<td>Enable APRS Bridge</td>
+<td>off</td>
+</tr>
+</tbody>
+</table></div>
+<h4>Reboot, Auto AP, OTA, Admin, Remote Management, Time</h4>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reboot Mode</td>
+<td>off</td>
+<td></td>
+</tr>
+<tr>
+<td>Enable Auto AP</td>
+<td>on, 10 minutes</td>
+<td>The backup setup network. <strong>Change its password.</strong></td>
+</tr>
+<tr>
+<td>OTA username / password</td>
+<td>blank</td>
+<td>Fill in only for over-the-air updates</td>
+</tr>
+<tr>
+<td>Web interface authentication</td>
+<td><strong>on</strong></td>
+<td>It starts off. Set your own username and password.</td>
+</tr>
+<tr>
+<td>Remote Management</td>
+<td>no managers</td>
+<td></td>
+</tr>
+<tr>
+<td>NTP server</td>
+<td><code>pool.ntp.org</code></td>
+<td></td>
+</tr>
+<tr>
+<td>GMT correction</td>
+<td><code>-5</code> winter, <code>-4</code> summer</td>
+<td>Eastern time. It does not change by itself.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Step 4. Save</h3>
+<p>Save, and the board restarts. The <strong>Backup</strong> page lets you download your configuration. That file contains your passwords in plain text: keep it private and never post it.</p>
+<h3>Step 5. Mount it and check it</h3>
+<ol>
+<li>Put the antenna as high as you reasonably can and keep the coax short.</li>
+<li>Power it from a USB charger.</li>
+<li>Open its setup page from your home network and look at <strong>Received packets</strong>.</li>
+<li>Style A: search your station's callsign on <a href="https://aprs.fi">aprs.fi</a>. It should appear after a beacon.</li>
+</ol>
+<p><strong>A quiet log is normal.</strong> LoRa APRS is still thin in New Jersey. That is why we want you on the air.</p>
+  </div>
+</section>
+
+<section id="tracker">
+  <div class="wrap prose wide">
+    <h2>Part 4. Build a tracker</h2>
+<p>The tracker runs <strong>CA2RXU's LoRa APRS Tracker firmware</strong>. Links: <a href="https://richonguzman.github.io/lora-tracker-web-flasher/installer.html">web flasher</a> · <a href="https://github.com/richonguzman/LoRa_APRS_Tracker/wiki/01.-Installation-Guide-%23-Guia-de-Instalacion">install guide</a> · <a href="https://github.com/richonguzman/LoRa_APRS_Tracker/wiki/02.-Tracker-Configuration--%23--Configuracion-del-Tracker">configuration guide</a> · <a href="https://github.com/richonguzman/LoRa_APRS_Tracker/wiki/00.-FAQ-(frequently-asked-questions)">FAQ</a></p>
+<p>The steps below were written using version <strong>V2.4.3.2</strong>. The flasher also offers newer 4.x versions, where names may differ.</p>
+<h3>Option A: T3 board plus your Android phone</h3>
+<p>The T3 has no GPS or keyboard. Your phone supplies the position and the typing; the T3 is the TNC and radio.</p>
+<h4>Step 1. Load the firmware</h4>
+<ol>
+<li>Connect the antenna, then plug the board into your computer.</li>
+<li>In the tracker flasher choose board <strong>LoRa32 V2.1/1.6.1 TNC (433MHz)</strong>. Do not pick the "+ GPS (DIY)" entry unless you wired a GPS module.</li>
+<li>Choose <strong>First flash or Factory reset</strong> and install.</li>
+</ol>
+<h4>Step 2. Configure the tracker</h4>
+<p><strong>Read this first.</strong> The setup network opens by itself only after a fresh install. It <strong>closes after 2 minutes</strong> if nobody joins. Once you save, the T3 has no fitted button to reopen it, so check every line before saving.</p>
+<ol>
+<li>Join Wi-Fi <strong><code>LoRaTracker-AP</code></strong>, password <strong><code>1234567890</code></strong>.</li>
+<li>Browse to <strong><code>192.168.4.1</code></strong>.</li>
+<li>Enter these settings:</li>
+</ol>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Callsign</td>
+<td><code>&lt;YOURCALL&gt;-9</code></td>
+<td>Fill <strong>all three</strong> profiles so nothing beacons as <code>NOCALL</code></td>
+</tr>
+<tr>
+<td>Path</td>
+<td><code>WIDE1-1,WIDE2-1</code></td>
+<td>No spaces</td>
+</tr>
+<tr>
+<td>LoRa frequency</td>
+<td><code>433775000</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Spreading factor / coding rate / bandwidth</td>
+<td><code>12</code> / <code>5</code> / <code>125000</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Disable GPS</td>
+<td><strong>on</strong></td>
+<td>The T3 has no GPS</td>
+</tr>
+<tr>
+<td>Smart Beacon Active</td>
+<td>off</td>
+<td>It needs a GPS on the tracker</td>
+</tr>
+<tr>
+<td>Enable Bluetooth</td>
+<td>on</td>
+<td></td>
+</tr>
+<tr>
+<td>BLE switch</td>
+<td><strong>off</strong> (this selects Bluetooth Classic)</td>
+<td>Classic is what these APRSdroid steps use</td>
+</tr>
+<tr>
+<td>Bluetooth device name</td>
+<td><code>LoRaAPRSTracker</code></td>
+<td>You will pick this name in APRSdroid</td>
+</tr>
+<tr>
+<td>Battery, telemetry, weather sensor</td>
+<td>off</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="4">
+<li>Save and let it restart.</li>
+</ol>
+<p><strong>To change settings later</strong>, either load the firmware again, or add a small push button between <strong>GPIO15</strong> (the pin labeled 15) and <strong>GND</strong> and press it three times. The firmware defines that button, but we have not fitted and tested one. Touching the two pins with a wire put our board into deep sleep, so do not rely on that.</p>
+<h4>Step 3. Set up APRSdroid</h4>
+<p>In APRSdroid open <strong>Preferences</strong> and set:</p>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Callsign</td>
+<td><code>&lt;YOURCALL&gt;</code></td>
+</tr>
+<tr>
+<td>SSID</td>
+<td><code>9</code> (the same as the tracker)</td>
+</tr>
+<tr>
+<td>Connection Protocol</td>
+<td><strong>TNC (KISS)</strong></td>
+</tr>
+<tr>
+<td>Connection Type</td>
+<td><strong>Bluetooth SPP</strong></td>
+</tr>
+<tr>
+<td>Client Mode</td>
+<td><strong>on</strong></td>
+</tr>
+<tr>
+<td>TNC Bluetooth Device</td>
+<td><strong>LoRaAPRSTracker</strong>, picked from APRSdroid's own list</td>
+</tr>
+<tr>
+<td>Digi path</td>
+<td><code>WIDE1-1,WIDE2-1</code></td>
+</tr>
+<tr>
+<td>Location source</td>
+<td><strong>SmartBeaconing</strong> when moving</td>
+</tr>
+<tr>
+<td>Comment</td>
+<td>short, or blank (the default adds a web address to every beacon)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>If pairing fails in Android's Bluetooth settings, skip it</strong> and pick the tracker inside APRSdroid. That worked on a Pixel 7 where Android's own pairing failed without an error.</li>
+<li>The path your phone sends comes from <strong>APRSdroid</strong>, not from the tracker's setting.</li>
+<li>APRSdroid keeps only one set of settings. If you also use it over the internet, you will need to switch these back and forth.</li>
+</ul>
+<h4>Step 4. Use it</h4>
+<ol>
+<li>Power the tracker (antenna attached).</li>
+<li>Tap <strong>Start Tracking</strong>. This opens the Bluetooth connection. Do it <strong>before</strong> sending messages.</li>
+<li><strong>Be patient.</strong> The first connection can take several minutes with nothing shown on the phone.</li>
+<li>Tap <strong>Send Position</strong> to send a beacon right away.</li>
+<li>To send a message, open <strong>Messages</strong>, start a new one, enter the other station's callsign with its SSID, type and send. Allow a minute or so for the acknowledgement.</li>
+<li>Tap <strong>Stop Tracking</strong> when you finish.</li>
+</ol>
+<p><strong>Bluetooth does not always reconnect by itself.</strong> After your phone sleeps or goes out of Bluetooth range, check the connection before blaming the antenna.</p>
+<p>iPhone users: the firmware also offers BLE with KISS for the aprs.fi app. We have not tested it.</p>
+<h3>Option B: T-Deck Plus on its own</h3>
+<blockquote>
+<p><strong>Not yet tested by us.</strong> These steps come from the firmware's documentation and code.</p>
+</blockquote>
+<ol>
+<li>In the tracker flasher choose <strong>T-Deck Plus</strong>, then <strong>First flash or Factory reset</strong>.</li>
+<li>Set your callsign with its own SSID (for example <code>-8</code>) and the radio settings from Part 1.5.</li>
+<li>It has GPS, so leave <strong>Disable GPS</strong> off. Turn on <strong>Smart Beacon</strong> and choose a profile that matches how you move.</li>
+<li>Use a 433 MHz antenna. In a car, an antenna on the roof works far better than one inside.</li>
+<li>Test at home first, then drive and note where your home station stops hearing you.</li>
+</ol>
+<p>The T-Deck has a keyboard, so it sends messages without a phone, and its menu can reopen the setup Wi-Fi.</p>
+  </div>
+</section>
+
+<section id="test">
+  <div class="wrap prose wide">
+    <h2>Part 5. Test from end to end</h2>
+<ol>
+<li><strong>Home station beacon.</strong> Wait for one, or restart the home station. Your tracker should log it.</li>
+<li><strong>Tracker beacon.</strong> Send a position. The home station's <strong>Received packets</strong> page should show your tracker with its signal numbers.</li>
+<li><strong>The repeat.</strong> If digipeating is on, the home station sends your packet again, with its callsign and a <code>*</code> in the path.</li>
+<li><strong>A message.</strong> Send a short message from the tracker to another station and watch for the acknowledgement.</li>
+<li><strong>Read the numbers.</strong> At SF12, packets can decode down to about -20 dB SNR. Near that, you are at the edge.</li>
+</ol>
+<p>One message can show twice in a log: once when the station <strong>hears</strong> it and once when it <strong>repeats</strong> it. That is expected.</p>
+  </div>
+</section>
+
+<section id="extras">
+  <div class="wrap prose wide">
+    <h2>Part 6. Optional extras</h2>
+<h3>TNC options on the home station</h3>
+<ul>
+<li><strong>Serial KISS:</strong> the board talks KISS over its USB cable.</li>
+<li><strong>TNC server (port 8001):</strong> programs on your network can connect to the board. <strong>Anything they send is transmitted</strong>, so turn it on only if you need it.</li>
+<li><strong>Accept own frames:</strong> normally the station ignores frames using its own callsign, to prevent loops. Turn on only if you send your own frames through KISS on purpose. Do not expect those messages to be passed to the internet by that same station.</li>
+<li><strong>APRS Bridge:</strong> links the KISS connection to APRS-IS.</li>
+</ul>
+<h3>Copies of what your station hears</h3>
+<ul>
+<li><strong>Syslog</strong> sends a text line for each packet, including signal strength and SNR.</li>
+<li><strong>MQTT</strong> publishes the packet text to a message broker, without the signal numbers.</li>
+</ul>
+<p>Both are for people who want to collect data or build their own displays.</p>
+<h3>Places to look</h3>
+<ul>
+<li><a href="https://aprs.fi">aprs.fi</a>: shows only what reaches the internet</li>
+<li><a href="https://lora-aprs.live">lora-aprs.live</a>: maps and logs from stations that send it their syslog</li>
+<li><a href="https://lora.ham-radio-op.net">lora.ham-radio-op.net</a>: a regional LoRa APRS map</li>
+<li><a href="https://jonadams.com/rxt/">jonadams.com/rxt</a>: N7UV's view of the Arizona LoRa APRS network</li>
+</ul>
+  </div>
+</section>
+
+<section id="habits">
+  <div class="wrap prose wide">
+    <h2>Part 7. Good habits</h2>
+<ul>
+<li>Transmit only under your own license, with your callsign. No encryption.</li>
+<li>Beacon sparingly: every 15 minutes from a fixed station, SmartBeaconing when moving.</li>
+<li>Use short paths.</li>
+<li>Put digipeaters high, and coordinate so neighbors do not repeat the same traffic over and over.</li>
+<li>Change every default password.</li>
+<li>Back up your configuration and keep the file private.</li>
+</ul>
+  </div>
+</section>
+
+<section id="trouble">
+  <div class="wrap prose wide">
+    <h2>Part 8. Troubleshooting</h2>
+<div class="table-scroll"><table class="settings">
+<thead>
+<tr>
+<th>Problem</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Computer does not see the board</td>
+<td>Try another USB cable</td>
+</tr>
+<tr>
+<td>Flasher does not work</td>
+<td>Use Chrome or Edge</td>
+</tr>
+<tr>
+<td>Board will not join Wi-Fi</td>
+<td>2.4 GHz only; check name and password</td>
+</tr>
+<tr>
+<td>Nothing is heard</td>
+<td>Frequency and SF; a real 70 cm antenna, mounted higher; there may simply be nobody in range</td>
+</tr>
+<tr>
+<td>Two stations cannot hear each other</td>
+<td>Their LoRa settings differ</td>
+</tr>
+<tr>
+<td>Tracker setup network is gone</td>
+<td>It closes after 2 minutes, or after saving. Load the firmware again (T-Deck: use its menu).</td>
+</tr>
+<tr>
+<td>Phone will not pair</td>
+<td>Pick the tracker inside APRSdroid</td>
+</tr>
+<tr>
+<td>Messages do not leave</td>
+<td>Tap <strong>Start Tracking</strong> and check Bluetooth</td>
+</tr>
+<tr>
+<td>Message sent, no acknowledgement</td>
+<td>The other station may be off or too far; check signal numbers</td>
+</tr>
+<tr>
+<td>Not on aprs.fi</td>
+<td>An iGate must hear you, and your path must not contain <code>NOGATE</code> or <code>RFONLY</code></td>
+</tr>
+<tr>
+<td>Log times off by an hour</td>
+<td>Change the GMT correction</td>
+</tr>
+</tbody>
+</table></div>
+<p>Still stuck? Ask on the <a href="https://discord.gg/Hr77dhxjK5">LoRa APRS Discord</a>.</p>
+  </div>
+</section>
+
+<section id="join">
+  <div class="wrap prose wide">
+    <h2>Part 9. Quick reference and join us</h2>
+<pre class="config-block"><code>Frequency       433.775 MHz       Spreading factor   12
+Bandwidth       125 kHz           Coding rate        4/5
+Path            WIDE1-1,WIDE2-1   Fixed beacon       every 15 minutes
+Home station    LoRa32 V2.1/1.6.1 (433MHz)
+T3 tracker      LoRa32 V2.1/1.6.1 TNC (433MHz)
+T-Deck          T-Deck Plus
+APRSdroid       TNC (KISS), Bluetooth SPP, Client Mode on
+</code></pre>
+<p>We want New Jersey to be busy with LoRa APRS. Put up a home station, add a tracker, and tell us what you hear: who is on the air near you, how far your tracker reaches, and which high spots would make good digipeater sites. Find us on the <a href="contact.html">contact page</a>.</p>
+<h3 id="discord">Questions? Join the discussion</h3>
+<p>If you have questions, or want to be part of LoRa APRS discussions, join the <a href="https://discord.gg/Hr77dhxjK5">LoRa APRS Discord</a>.</p>
+<h3 id="test-node">Test your node</h3>
+<p>Finished the steps? Try your node against <strong>K2GIA-9</strong> in <strong>South Brunswick, NJ</strong>. Send it the message <code>ping</code>. When it hears you, it should acknowledge and answer <code>pong, 73!</code></p>
+<p>It can only answer when it is switched on and your signal reaches it, directly or through a digipeater.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>CNJ Mesh — a community mesh network for Central &amp; South New Jersey. · <a href="index.html">Home</a> · <a href="contact.html">Contact</a></div>
+    <div class="mono">73 · See you on the mesh</div>
+  </div>
+</footer>
+
+</body>
+</html>
