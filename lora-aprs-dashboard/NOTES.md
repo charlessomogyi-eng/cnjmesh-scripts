@@ -466,3 +466,11 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - aprs.fi (Charlie's screenshot): AC2F-10 is near East Freehold (Monmouth), CA2RXU iGate on APRS-IS (`TCPIP*`), beacons every 30 min, last heard a station directly 2026-06-27 (161 days: hears nothing on RF). Other SSIDs: AC2F-9 and AC2F-7, which may be devices he reads. Next: check their last-heard and device, then message the active one from K2GIA-9.
 - Nearby active stations from the same page worth checking for LoRa: K4DXB (-9, -4), K2GE-15, W2GSA, KE2FKY-9.
 - Dec 5 17:56-17:57: from K2GIA-5 (APRSdroid, APRS-IS) sent "Hi from K2GIA, LoRa APRS NJ Discord: discord.gg/zeyHrRfFW5 73" to AC2F-7 and AC2F-9 (both off air: -7 is a CA2RXU LoRa tracker last heard Mar 23; -9 an FTM-400 mobile last heard Nov 8, comment says he monitors 146.520). One try each, no resend. If AC2F-9 shows up on air, message it then or call on 146.520.
+
+## Dec 5, 21:45: third T-Deck Plus candidate, radiohound/lora-aprs-pager (from a Discord #hardware post by its author)
+
+- Checked from the repo README (cloned Dec 5): MIT licence, written from scratch for the LilyGO T-LoRa Pager; T-Deck Plus (433 MHz, SX1262) added in v0.1.0-alpha.8 the same day, "tried on one unit" plus one drive. Web installer (Chrome/Edge).
+- Standalone: offline vector map from the SD card (browser map maker, US/EU), heading-up map, station list, beaconing (smart beaconing on by default), messaging with acks, messages read aloud (PicoTTS), setup on the device or from a phone via its own Wi-Fi hotspot. Low power about 19.5-25 mA screen-off, "2 to 3 days on 2000 mAh" (calculated).
+- Defaults SF12 / 125 kHz / 433.775 / CR 4/5 (matches CA2RXU), settable SF5-12, BW, 420-450 MHz.
+- Not in the README: Bluetooth or KISS link to a phone, APRS-IS, iGate, digipeater. Replaces the whole flash; cannot sit beside the LilyGO menu (needs a two-app layout); Launcher not mentioned. Keys `{ | } ~` cannot be typed. Tocall experimental `APZPGR`.
+- Compared: CA2RXU tracker = mature, phone pairing (what K2GIA-9 runs); Platy = most features (BLE KISS, APRS-IS, iGate/digi, Launcher per Martin), GPL, v0.1.x; pager = best standalone map and read-aloud, newest, least tested on the T-Deck. The author asks for testers with a second unit.
