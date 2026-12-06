@@ -498,3 +498,5 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - **lora-aprs-pager** (radiohound, MIT): from scratch; heading-up map, read-aloud, phone setup; T-Deck build one day old; no BLE/APRS-IS mentioned.
 - **CA2RXU tracker** (plain): mature, text screens, no map, no APRS-IS.
 - Recommendation: F4MLV first (CA2RXU core everyone runs plus the map/touch UI, actively maintained, used by N7UV); Platy second; pager to watch; plain CA2RXU as fallback.
+
+- Dec 6 13:00: bulletin sent once from K2GIA-1 (Graywolf, 2 m, roof antenna) To BLN1: "New Jersey APRS Discord. NJ,NY,PA,DE join: discord.gg/zeyHrRfFW5" (64 chars). Plan: resend a few times spread out today, then once a day for a few days at different times. Check digipeating on aprs.fi raw packets for K2GIA-1.
