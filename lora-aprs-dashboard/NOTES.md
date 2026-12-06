@@ -485,3 +485,8 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 
 - github.com/Deadly447/H9-OPS (GPLv3, last commit Nov 26): an Android app plus "P2" firmware (stock TD-H9 V1.0.38 with targeted patches: BLE KISS TNC, radio PIN, radio info, TX timing, Bluetooth watchdog). Offline-only by design (no internet permission, no APRS-IS/aprs.fi/iGating), aimed at emergency use: station list, raw log, radio-to-radio messages with acks, offline map, weather graphs, position sent as a message on tap or timer, alerts, objects. **Sends and lists bulletins** ("once or repeated for 1 or 4 hours") — a proper bulletin sender, unlike APRSdroid.
 - Same BLE KISS UUIDs as H9 Toolbox (Mobilinkd 00000001-ba2a-46c9-ae49-01b0961f68bb), so the H9 OPS app might connect to a Toolbox radio for KISS; its PIN and radio-info parts are P2-specific. Untested.
+
+## Dec 6, 11:45: who F4MLV is (John mentioned "F4MLV/CA2RXU firmware")
+
+- Fabrice F4MLV (France, GitHub moricef). Runs a mountain-top CA2RXU digipeater F4MLV-10; sends fixes upstream to the CA2RXU iGate (PR #463 digi path substitution, issue #467 RF-to-IS dedupe); his iGate identifies as "CA2RXU_LoRa_iGate v4.0.2RXT" (a CA2RXU build with his changes; "RXT" not explained).
+- Also writes "ESP32 LoRa Tracker LVGL-UI" (GPL-3, github.com/moricef/LoRa_APRS_Tracker, web installer moricef.github.io/LoRa_APRS_Tracker): touchscreen tracker firmware for the T-Deck Plus and Elecrow CrowPanel, OLED build for T-Beam V1.2. Fourth T-Deck Plus candidate, not yet read in detail.
