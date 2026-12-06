@@ -103,12 +103,12 @@ def format_path_human(path_str):
     return " -> ".join(filtered) if filtered else "APRS-IS"
 
 def format_message(fields, channel_type):
-    icon  = "\U0001f4e1" if channel_type == "rf" else "\U0001f310"
+    icon  = "\U0001f4fb" if channel_type == "rf" else "\U0001f310"   # 📻 2 m RF (matches #whos-on-the-air-nj)
     path  = fields.get("path", "") or ""
     ptype = fields.get("type", "")
     comment = fields.get("comment") or ""
     ts = datetime.now(timezone.utc).strftime("%B %-d, %Y %-I:%M %p UTC")
-    label = ("RF Direct" if is_direct_rf(path) else "RF Message") if channel_type == "rf" else "Internet Message"
+    label = ("2 m RF Direct" if is_direct_rf(path) else "2 m RF Message") if channel_type == "rf" else "Internet Message"
     if ptype == "third-party":
         pass  # K2GIA> packets handled by extract_inner below
         if not is_aprs_message(comment): return None
@@ -141,7 +141,7 @@ def format_db_message(row):
     if source == "is":
         icon = "\U0001f310"; label = "Internet Message"; channel_type = "internet"
     else:
-        icon = "\U0001f4e1"; label = "RF Message"; channel_type = "rf"
+        icon = "\U0001f4fb"; label = "2 m RF Message"; channel_type = "rf"
     via = format_path_human(path) if path else ("APRS-IS" if source == "is" else "RF")
     return {"content": f"{icon} **{label}** - {ts}\n**From:** {from_call}\n**To:** {to_call}\n**Message:** {message.strip()[:200]}\n**Via:** {via}"}, channel_type
 
