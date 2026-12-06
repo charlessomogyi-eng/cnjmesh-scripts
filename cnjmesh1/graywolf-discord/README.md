@@ -5,6 +5,7 @@ Posts K2GIA-1's APRS messages (from Graywolf's journal and message database) to 
 ## What it posts
 - Messages only (acks and rejects dropped), text of 3 or more characters, no junk bytes.
 - Skips stations in `BLOCKLIST` (ANSRVR, 9W2KEY-12, CT7AQH-5, OTA, and bots: MPAD, UTC, WXBOT, QRX, CQSRVR, WLNK-1, EMAIL-2, SMSGTE), sender or recipient.
+- Skips any message to or from a station whose call has no digit before the SSID: those are bots and services (MPAD, UTC, WXNOW, WXBOT, WLNK-1, EMAIL-2, NWS_*), since every real callsign has a digit. Tactical calls without digits are skipped too.
 - Skips raw NWS statements (to `NWS_STMNT`, `NWS_WARN`...) and telemetry set-up messages (`PARM.`, `UNIT.`/`UNITS.`, `EQNS.`, `BITS.`) (Dec 6: Charlie found them meaningless noise in the Meshtastic and MeshCore Discords).
 - Heard over RF goes to the RF channel; arrived from the internet goes to the Internet channel.
 - Duplicates within 120 s are dropped; each webhook is capped at 20 posts a minute.

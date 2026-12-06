@@ -542,6 +542,9 @@ def rf_event(row, igate="K2GIA-10", blocklist=()):
         return None
     if sender in blocklist or dest in blocklist:
         return None
+    # bots/services (no digit in the base call: MPAD, UTC, WXNOW, WLNK-1, EMAIL-2...)
+    if any(c and not any(ch.isdigit() for ch in c.split("-")[0]) for c in (sender, dest)):
+        return None
     if row["kind"] == "rx":
         channel, icon, label = "rf", "📡", "RF Message"
     else:

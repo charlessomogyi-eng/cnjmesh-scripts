@@ -22,8 +22,16 @@ BLOCKLIST = {
 }
 TELEMETRY_SETUP = ("PARM.", "UNIT.", "UNITS.", "EQNS.", "BITS.")
 
-def is_noise(dest, text):
-    """Raw NWS statements (NWS_STMNT, NWS_WARN...) and telemetry set-up messages."""
+def is_service(call):
+    """True for APRS bots/services: a real callsign always has a digit before
+    the SSID (K2GIA-1); MPAD, UTC, WXNOW, WLNK-1, EMAIL-2, NWS_STMNT do not."""
+    base = (call or "").upper().split("-")[0]
+    return bool(base) and not any(c.isdigit() for c in base)
+
+def is_noise(dest, text, source=""):
+    """Bot traffic (either side), raw NWS statements, telemetry set-up messages."""
+    if is_service(source) or is_service(dest):
+        return True
     dest = (dest or "").upper()
     text = (text or "").strip().strip('"')
     inner = INNER_RE.search(text)
@@ -215,7 +223,7 @@ async def run_bridge():
                 if fields["type"] not in ("message","third-party"): continue
                 if fields["source"] in BLOCKLIST: continue
                 if fields["dest"] in BLOCKLIST: continue
-                if is_noise(fields["dest"], fields.get("comment","")): continue
+                if is_noise(fields["dest"], fields.get("comment",""), fields["source"]): continue
                 if fields["type"] == "third-party":
                     _inner_s, _inner_m = extract_inner(fields.get("comment",""))
                     dedup_key = f"{_inner_s or fields['source']}:{_inner_m or fields.get('comment','')}"
@@ -239,7 +247,7 @@ async def run_bridge():
                 dedup_key=f"DB:{from_call}:{message}"
                 if dedupe.is_duplicate(dedup_key): continue
                 if from_call in BLOCKLIST or to_call in BLOCKLIST: continue
-                if is_noise(to_call, message): continue
+                if is_noise(to_call, message, from_call): continue
                 payload,channel_type=format_db_message(row)
                 if payload is None: continue
                 if channel_type=="rf":
