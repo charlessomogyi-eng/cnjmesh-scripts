@@ -61,3 +61,7 @@ Charles deployed the corrected `getting-started.html` to cnjmesh.me via Netlify 
 - Still not working: the "Currently unavailable" notice. `index.html` has the page script, but no checker writes `status.json` yet (todo 15).
 - To deploy: follow `docs/website-update-howto.md`. All files in `website/cnjmesh-me/` go together.
 - **Deployed 2026-11-29 late evening** (Charlie uploaded the folder; live pages checked the same night). `website/cnjmesh-me/` matches that upload as of this note.
+
+## Update 2026-12-06: APRS button
+- Home page Live network maps: new **APRS** group, one button "NJ APRS: who's on the air" -> https://aprs.cnjmesh.me (cnjmesh3 port 8091 via cnjmesh1's tunnel); counter 8 -> 9. Zip of `website/cnjmesh-me/` sent to Charlie for the Netlify drag deploy (repo matched the Nov 29 upload).
+- The button is a `.link-btn`, so the dormant "Currently unavailable" script already covers it by hostname. When the status checker (todo 15) is built, add `aprs.cnjmesh.me` to the hosts it checks.
