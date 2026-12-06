@@ -56,6 +56,7 @@ footer p{margin:4px 0}
 </footer>
 <script>
 "use strict";
+window.addEventListener("resize", () => map && map.invalidateSize());
 const $ = id => document.getElementById(id);
 const BAND = {"2 m": "#1565c0", "LoRa": "#e65100"};
 let onair = null, map = null, layer = null, bounds = null, fitted = false, needle = "";
@@ -68,7 +69,7 @@ function ago(ts) {
   return Math.round(s / 3600) + " h ago";
 }
 function hhmm(ts) { return new Date(ts * 1000).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); }
-function fit() { if (map && bounds) map.fitBounds(bounds.pad(0.1), {maxZoom: 11}); }
+function fit() { if (map && bounds) { map.invalidateSize(); map.fitBounds(bounds.pad(0.1), {maxZoom: 11}); } }
 
 function render() {
   if (!onair || typeof L === "undefined") return;
@@ -110,7 +111,7 @@ function render() {
       (onair.updated ? " · updated " + ago(onair.updated) : "");
   $("unplaced").textContent = unplaced.length
     ? "Sending messages, no position yet: " + unplaced.map(e => e.call).join(", ") : "";
-  if (!fitted && bounds) { fit(); fitted = true; }
+  if (!fitted && bounds) { setTimeout(fit, 50); fitted = true; }   // after the flex layout settles
 }
 
 async function refresh() {
