@@ -38,7 +38,8 @@ Paste or attach this to start a new LoRa APRS chat. The repo is the source of tr
 
 **Next, in order**
 1. Done: the Dec 4 7 AM forecast post appeared (Charlie confirmed).
-2. Offer again the message-id dedupe fix (above); build it only if Charlie says yes.
+2. Done Dec 5: message-id dedupe built and installed.
+9. **To-do (Charlie, Dec 6): "public channel" via APRS message group codes.** Many APRS radios can watch group names (WB4APR: add `*` to the radio's MESSAGE GROUP list to see all messages on air). If NJ hams set a group like NJLORA on their radios, messages addressed to it show for everyone over RF, no server, no 12-hour expiry. Check which devices support group codes: CA2RXU tracker/iGate, APRSdroid, TD-H9 (stock and H9 Toolbox), Kelvin's apps, Platy, lora-aprs-pager. Discord lens: the rf relay already posts messages addressed to any name. Also confirmed Dec 6: ANSRVR membership lasts 12 h (CQSRVR docs, APRS queries PDF, #APRSThursday page), so ANSRVR groups suit net nights, not standing lists. Bulletin BLN1 with the Discord invite to be sent from K2GIA-1.
 3. Watch #lora-aprs-rf-relay and #lora-aprs-internet-relay. If a copy of a K2GIA-10 digipeated packet shows in the Internet channel, the relay mislabels digipeated copies (kind tx) and needs a filter.
 4. Keep inviting: AC2F, then more callsigns Charlie reads off the map (screenshots). Skip -10 iGates; look for trackers or an operator's other SSID, or an email on QRZ.
 5. Gap: nothing watches cnjmesh3 itself from outside (the watchdog runs there). Idea: a check from cnjmesh1. First read what the existing peer-check service covers.
