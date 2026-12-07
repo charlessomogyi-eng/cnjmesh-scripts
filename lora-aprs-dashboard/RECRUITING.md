@@ -17,14 +17,14 @@ For Long Island / NY: `Join NJ/NY LoRa+2m APRS Discord https://discord.gg/NQh9t2
 | KE2CNN / -7 | 2 m, near Matawan, messaging between own stations | APRS to -7 | Not yet invited (paused in #aprs-rf-nj) |
 | KD2GIY, KE2GSZ | 2 m, chatting over APRS Dec 6 | APRS | Not yet invited |
 | KD3BXJ | 2 m, FN21, QSL-grid exchanges | APRS | Not yet invited |
-| W2SBL (club) | Symbol Technologies ARC, Centereach NY; W2SBL-10 LoRa; likely hub of the Long Island LoRa cluster. Trustee/contact Joseph KC2OKG | Club email (QRZ and ARRL page list two addresses; Charlie has them); net Mon 8 PM ET, 146.940 W2SBL rpt | Draft in Gmail (Dec 7), to send |
-| AD2KJ (Bruce) | Long Island LoRa cluster; Extra; Suffolk Co., grid FN30hv (Huntington/Northport area, likely the East Northport marker on the LoRa map); ~116 km from K2GIA | Email (Charlie has it, from QRZ, Dec 7) | Draft in Gmail (Dec 7), to send |
-| KA2UGZ (Jay) | Long Island LoRa cluster; runs several LoRa stations (-10, -11 solar-powered iGate + WX, -7, -5); a builder, likely a cluster organizer | Email (Charlie has it, from QRZ, Dec 7) | Draft in Gmail (Dec 7), to send |
-| AG2I (James) | Long Island LoRa cluster (from the LoRa map) | Email (Charlie has it, from QRZ, Dec 7) | Draft in Gmail (Dec 7), to send |
-| N2VEN (Sven) | N2VEN-10 LoRa iGate, Farmingville NY ("LoRa_APRS_Farmingville"); posts in #whos-on-the-air-nj (Selden) | Email (Charlie has it, from QRZ, Dec 7) | Draft in Gmail (Dec 7), to send |
-| KD2UWR (Michael) | KD2UWR-10 LoRa TX/RX iGate near Patchogue NY; FT8 active; posts in #whos-on-the-air-nj (Bayport) | Email (Charlie has it, from QRZ, Dec 7) | Draft in Gmail (Dec 7), to send |
+| W2SBL (club) | Symbol Technologies ARC, Centereach NY; W2SBL-10 LoRa; likely hub of the Long Island LoRa cluster. Trustee/contact Joseph KC2OKG | Club email (QRZ and ARRL page list two addresses; Charlie has them); net Mon 8 PM ET, 146.940 W2SBL rpt | Emailed Dec 7 |
+| AD2KJ (Bruce) | Long Island LoRa cluster; Extra; Suffolk Co., grid FN30hv (Huntington/Northport area, likely the East Northport marker on the LoRa map); ~116 km from K2GIA | Email (Charlie has it, from QRZ, Dec 7) | Emailed Dec 7 |
+| KA2UGZ (Jay) | Long Island LoRa cluster; runs several LoRa stations (-10, -11 solar-powered iGate + WX, -7, -5); a builder, likely a cluster organizer | Email (Charlie has it, from QRZ, Dec 7) | Emailed Dec 7 |
+| AG2I (James) | Long Island LoRa cluster (from the LoRa map) | Email (Charlie has it, from QRZ, Dec 7) | Emailed Dec 7 |
+| N2VEN (Sven) | N2VEN-10 LoRa iGate, Farmingville NY ("LoRa_APRS_Farmingville"); posts in #whos-on-the-air-nj (Selden) | Email (Charlie has it, from QRZ, Dec 7) | Emailed Dec 7 |
+| KD2UWR (Michael) | KD2UWR-10 LoRa TX/RX iGate near Patchogue NY; also runs the LoRa digi in the center of Long Island; years on CA2RXU firmware; offered to help | Email (Dec 7) | **Joined** Dec 7 (Discord: greencane) |
 | KD2ODO (Devin) | Long Island LoRa cluster (from the LoRa map) | No public email: APRS message to his personal SSID (check aprs.fi "Other SSIDs") | Not yet contacted |
-| N2DJE (David) | Long Island LoRa cluster; also an officer of W2SBL (Symbol Technologies ARC) | Email (Charlie has it, from QRZ, Dec 7) | Draft in Gmail (Dec 7), to send |
+| N2DJE (David) | Long Island LoRa cluster; also an officer of W2SBL (Symbol Technologies ARC) | Email (Charlie has it, from QRZ, Dec 7) | Emailed Dec 7 |
 | KC2SYF | KC2SYF-10 near Lindenhurst NY | QRZ | Not yet contacted |
 | Digi/iGate operators | KB2EAR, TOMRVR, KC2GOW, KC2MDN, N2MH, N2DML | Email | Planned |
 
