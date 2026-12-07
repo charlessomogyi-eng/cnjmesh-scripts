@@ -73,6 +73,9 @@ def is_noise(dest, text, source=""):
     if is_service(source) or (is_service(dest) and (dest or "").upper() not in GROUP_NAMES):
         return True
     dest = (dest or "").upper()
+    # a station messaging itself is telemetry set-up (even typo'd, e.g. "MQNS.")
+    if source and dest and source.upper() == dest:
+        return True
     text = (text or "").strip().strip('"')
     inner = INNER_RE.search(text)
     body = (inner.group(1) if inner else text).strip().upper()
