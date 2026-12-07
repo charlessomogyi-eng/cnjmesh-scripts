@@ -31,3 +31,5 @@ For Long Island / NY: `Join NJ/NY LoRa+2m APRS Discord https://discord.gg/NQh9t2
 
 Finding more: `tools/find_lora_stations.py LAT LON KM MINUTES` lists LoRa stations
 (iGates included) in an area; #whos-on-the-air-nj shows active RF stations.
+| KD2ZHO | Hudson County NJ; KD2ZHO-2 is heard by K2GIA-10 (about 30 miles) | No email; APRS message | Not yet invited |
+| K2XAP (Alec) | Hudson County NJ; Charlie: good community member | No email on file; APRS message | Not yet invited |
