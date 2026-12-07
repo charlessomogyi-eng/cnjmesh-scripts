@@ -59,7 +59,7 @@ def is_paused(*calls):
 def group_text(group, sender, message, rf, via=""):
     message = re.sub(r'\{[A-Za-z0-9]{1,5}\}?"*$', '', (message or "")).rstrip('"').strip()
     if len(message) < 2 or (message.lower().startswith(("ack", "rej")) and len(message) < 12): return None
-    how = "\U0001f4fb 2 m" + (f" via {via}" if via and via != "Direct" else "") if rf else "\U0001f310 internet"
+    how = "\U0001f4fb 2 m" + (f" via {via}" if via and via not in ("Direct", "APRS-IS", "RF") else "") if rf else "\U0001f310 internet"
     return {"content": f"\U0001f465 **{group}** \u00b7 **{sender}**: {message[:200]}\n-# {how}"}
 
 def is_service(call):
