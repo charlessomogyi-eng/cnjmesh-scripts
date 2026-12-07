@@ -27,34 +27,41 @@ def main():
     minutes = float(sys.argv[4]) if len(sys.argv) > 4 else 20
     s = socket.create_connection(("rotate.aprs2.net", 14580), timeout=30)
     s.sendall(f"user K2GIA-14 pass -1 vers cnjmesh-lora-finder 1 filter r/{lat:.2f}/{lon:.2f}/{km}\r\n".encode())
-    f = s.makefile("r", encoding="latin-1", newline="\n")
     seen, end = {}, time.time() + minutes * 60
     print(f"listening {minutes:g} min for LoRa stations within {km} km of {lat},{lon} ...", flush=True)
     s.settimeout(5)
+    buf = b""
     while time.time() < end:
         try:
-            line = f.readline()
+            chunk = s.recv(4096)
         except (socket.timeout, TimeoutError):
-            continue
-        if not line:
-            break
-        line = line.strip()
-        if not line or line.startswith("#") or ">" not in line or ":" not in line:
-            continue
-        head, info = line.split(":", 1)
-        src, rest = head.split(">", 1)
-        dest = rest.split(",", 1)[0].upper()
-        if not dest.startswith(TOCALLS) or info.startswith(":"):
-            continue
-        kind = "igate" if dest.startswith(("APLRG", "APLG0", "APLVG")) else "tracker/other"
-        how = "internet" if "TCPIP" in rest.upper() or ",qAC," in rest else "RF"
-        comment = "".join(c for c in info[19:70] if c.isprintable()).strip() if info[:1] in "!=/@" else ""
-        if src not in seen:
-            seen[src] = (kind, how, comment)
-            print(f"{src:<11} {kind:<14} via {how:<8} {comment}", flush=True)
+            continue            # quiet moment: keep listening
+        if not chunk:
+            break               # server closed the connection
+        buf += chunk
+        *lines, buf = buf.split(b"\n")
+        for raw in lines:
+            check(raw.decode("latin-1"), seen)
     s.close()
     print(f"\n{len(seen)} LoRa stations: " + " ".join(sorted(seen)))
     return 0
+
+
+def check(line, seen):
+    line = line.strip()
+    if not line or line.startswith("#") or ">" not in line or ":" not in line:
+        return
+    head, info = line.split(":", 1)
+    src, rest = head.split(">", 1)
+    dest = rest.split(",", 1)[0].upper()
+    if not dest.startswith(TOCALLS) or info.startswith(":"):
+        return
+    kind = "igate" if dest.startswith(("APLRG", "APLG0", "APLVG")) else "tracker/other"
+    how = "internet" if "TCPIP" in rest.upper() or ",qAC," in rest else "RF"
+    comment = "".join(c for c in info[20:70] if c.isprintable()).strip() if info[:1] in "!=/@" else ""
+    if src not in seen:
+        seen[src] = (kind, how, comment)
+        print(f"{src:<11} {kind:<14} via {how:<8} {comment}", flush=True)
 
 
 if __name__ == "__main__":
