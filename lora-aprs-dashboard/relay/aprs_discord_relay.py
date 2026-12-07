@@ -264,6 +264,9 @@ def config(env=None):
         # rf mode: text messages K2GIA-10 hears or sends, read from the dashboard
         "dashboard": g("DASHBOARD_URL", "http://127.0.0.1:8090").rstrip("/"),
         "rf_webhook": g("DISCORD_WEBHOOK_RF") or g("DISCORD_WEBHOOK_URL"),
+        # tactical group chats: messages to these names go to their own channel
+        "groups": {x.upper() for x in g("GROUP_NAMES", "").split()},
+        "group_webhook": g("DISCORD_WEBHOOK_GROUP"),
         # Internet messages (APRS-IS gated to LoRa) can go to their own channel
         "is_webhook": g("DISCORD_WEBHOOK_IS") or g("DISCORD_WEBHOOK_RF")
                       or g("DISCORD_WEBHOOK_URL"),
@@ -513,7 +516,7 @@ def dupe_window(key):
     return DUPE_SECS_MSGID if key[4] else DUPE_SECS
 
 
-def rf_event(row, igate="K2GIA-10", blocklist=()):
+def rf_event(row, igate="K2GIA-10", blocklist=(), groups=()):
     """One dashboard packet row -> (dedupe key, channel, Discord text), or None.
 
     Only text messages: no positions, beacons, telemetry, acks, rejects, CRC
@@ -550,6 +553,12 @@ def rf_event(row, igate="K2GIA-10", blocklist=()):
         return None
     if sender in blocklist or dest in blocklist:
         return None
+    # tactical group chat (e.g. NJAPRS): its own Discord channel, before the bot
+    # filter below (a group name has no digit, like a bot's)
+    if dest in groups:
+        how = "📡 LoRa" if row["kind"] == "rx" else f"🌐 internet, sent by {igate}"
+        return ((row["kind"], sender, dest, text, msgid), "group",
+                f"👥 **{dest}** · **{sender}**: {text[:200]}\n-# {how}")
     # bots/services (no digit in the base call: MPAD, UTC, WXNOW, WLNK-1, EMAIL-2...)
     if any(c and not any(ch.isdigit() for ch in c.split("-")[0]) for c in (sender, dest)):
         return None
@@ -587,7 +596,7 @@ def rf_poll_once(cfg, state, post, fetch=fetch_packets):
         return 0
     n = 0
     for row in fresh:
-        ev = rf_event(row, cfg["rf_call"], cfg["blocklist"])
+        ev = rf_event(row, cfg["rf_call"], cfg["blocklist"], cfg.get("groups", ()))
         if not ev or ev[0] in state["dupes"]:
             continue
         state["dupes"][ev[0]] = now
@@ -609,9 +618,11 @@ def run_rf(cfg, dry_run=False, log=print, status=webhook_status):
                             dry_run, log=log)
 
     health = Health(alert)
-    names = {"rf": "RF channel", "is": "Internet channel"}
+    names = {"rf": "RF channel", "is": "Internet channel", "group": "group channel"}
 
     def hook_for(channel):
+        if channel == "group":
+            return cfg.get("group_webhook") or cfg["rf_webhook"]
         return cfg["is_webhook"] if channel == "is" else cfg["rf_webhook"]
 
     def post(text, channel="rf"):
@@ -625,8 +636,10 @@ def run_rf(cfg, dry_run=False, log=print, status=webhook_status):
                           "(webhook deleted? see journalctl -u aprs-discord-rf)")
 
     def check_webhooks():
-        for channel in ("rf", "is"):
+        for channel in ("rf", "is", "group"):
             url = hook_for(channel)
+            if channel == "group" and not cfg.get("group_webhook"):
+                continue
             if not url:
                 continue
             st = status(url)

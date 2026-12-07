@@ -10,6 +10,10 @@ DISCORD_WEBHOOK_INTERNET_MESHCORE = os.environ.get("DISCORD_WEBHOOK_INTERNET_MES
 # Optional third Discord (APRS New Jersey): a copy of every RF and Internet post. Unset = nothing extra is posted.
 DISCORD_WEBHOOK_RF_NJAPRS       = os.environ.get("DISCORD_WEBHOOK_RF_NJAPRS", "")
 DISCORD_WEBHOOK_INTERNET_NJAPRS = os.environ.get("DISCORD_WEBHOOK_INTERNET_NJAPRS", "")
+# Tactical group chats (e.g. NJAPRS): messages addressed to these names go to their
+# own channel (APRS New Jersey server) instead of the rf/internet feeds.
+DISCORD_WEBHOOK_GROUP = os.environ.get("DISCORD_WEBHOOK_GROUP", "")
+GROUP_NAMES = {g.upper() for g in os.environ.get("GROUP_NAMES", "").split()}
 GRAYWOLF_DB          = "/var/lib/graywolf/graywolf.db"
 MAX_POSTS_PER_MINUTE = 20
 DEDUP_WINDOW         = 120
@@ -52,6 +56,12 @@ def is_paused(*calls):
     p = paused_calls()
     return any((c or "").upper() in p for c in calls)
 
+def group_text(group, sender, message, rf, via=""):
+    message = re.sub(r'\{[A-Za-z0-9]{1,5}\}?"*$', '', (message or "")).rstrip('"').strip()
+    if len(message) < 2 or (message.lower().startswith(("ack", "rej")) and len(message) < 12): return None
+    how = "\U0001f4fb 2 m" + (f" via {via}" if via and via != "Direct" else "") if rf else "\U0001f310 internet"
+    return {"content": f"\U0001f465 **{group}** \u00b7 **{sender}**: {message[:200]}\n-# {how}"}
+
 def is_service(call):
     """True for APRS bots/services: a real callsign always has a digit before
     the SSID (K2GIA-1); MPAD, UTC, WXNOW, WLNK-1, EMAIL-2, NWS_STMNT do not."""
@@ -60,7 +70,7 @@ def is_service(call):
 
 def is_noise(dest, text, source=""):
     """Bot traffic (either side), raw NWS statements, telemetry set-up messages."""
-    if is_service(source) or is_service(dest):
+    if is_service(source) or (is_service(dest) and (dest or "").upper() not in GROUP_NAMES):
         return True
     dest = (dest or "").upper()
     text = (text or "").strip().strip('"')
@@ -234,6 +244,7 @@ async def run_bridge():
     poster_rf=WebhookPoster(DISCORD_WEBHOOK_RF,"aprs-rf-nj"); poster_is=WebhookPoster(DISCORD_WEBHOOK_INTERNET,"aprs-internet-nj")
     # Extra copies of each post, one WebhookPoster per webhook that is set (each has its own rate limit).
     mirrors_rf=[WebhookPoster(u,n) for u,n in ((DISCORD_WEBHOOK_RF_MESHCORE,"aprs-rf-nj-mc"),(DISCORD_WEBHOOK_RF_NJAPRS,"aprs-rf-njaprs")) if u]
+    poster_group=WebhookPoster(DISCORD_WEBHOOK_GROUP,"aprs-group") if DISCORD_WEBHOOK_GROUP and GROUP_NAMES else None
     mirrors_is=[WebhookPoster(u,n) for u,n in ((DISCORD_WEBHOOK_INTERNET_MESHCORE,"aprs-internet-nj-mc"),(DISCORD_WEBHOOK_INTERNET_NJAPRS,"aprs-internet-njaprs")) if u]
     dedupe=DedupeCache(); queue=asyncio.Queue(); db_queue=asyncio.Queue()
     log.info("CNJ Mesh APRS -> Discord bridge starting")
@@ -251,6 +262,7 @@ async def run_bridge():
                     if tm and tm.group(1).strip(): fields["comment"]=tm.group(1).strip()
                     if tom: fields["dest"]=tom.group(1).strip()
                 if fields["type"] not in ("message","third-party"): continue
+                _a = ""
                 if fields["source"] in BLOCKLIST: continue
                 if fields["dest"] in BLOCKLIST: continue
                 if is_paused(fields["source"], fields["dest"]): continue
@@ -265,6 +277,17 @@ async def run_bridge():
                     if _s in BLOCKLIST or _a in BLOCKLIST: continue
                     if is_paused(_s, _a): continue
                     if is_noise(_a, _c, _s): continue
+                # tactical group chat: its own channel, one post per message whichever path it came by
+                _to = (_a if fields["type"] == "third-party" else (fields.get("dest") or "")).upper()
+                if poster_group and _to in GROUP_NAMES:
+                    if fields["type"] == "third-party":
+                        _gs, _gm = extract_inner(fields.get("comment",""))
+                    else:
+                        _gs, _gm = fields["source"], fields.get("comment","")
+                    _gp = group_text(_to, _gs or fields["source"], _gm, classify_path(fields["path"]) == "rf", format_path_human(fields["path"]))
+                    if _gp and not dedupe.is_duplicate(f"GRP:{_gs}:{(_gm or '').strip()}", DEDUP_WINDOW_MSG):
+                        if await poster_group.post(http_session, _gp): log.info("GROUP %s -> Discord: %s", _to, _gs)
+                    continue
                 if fields["type"] == "third-party":
                     _inner_s, _inner_m = extract_inner(fields.get("comment",""))
                     dedup_key = f"{_inner_s or fields['source']}:{_inner_m or fields.get('comment','')}"
@@ -290,6 +313,11 @@ async def run_bridge():
                 if from_call in BLOCKLIST or to_call in BLOCKLIST: continue
                 if is_paused(from_call, to_call): continue
                 if is_noise(to_call, message, from_call): continue
+                if poster_group and (to_call or "").upper() in GROUP_NAMES:
+                    _gp = group_text(to_call.upper(), from_call, message, (row[14] or "") != "is", row[16] or "")
+                    if _gp and not dedupe.is_duplicate(f"GRP:{from_call}:{message.strip()}", DEDUP_WINDOW_MSG):
+                        if await poster_group.post(http_session, _gp): log.info("DB GROUP %s -> Discord: %s", to_call, from_call)
+                    continue
                 payload,channel_type=format_db_message(row)
                 if payload is None: continue
                 if channel_type=="rf":

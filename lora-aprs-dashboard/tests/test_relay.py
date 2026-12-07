@@ -510,6 +510,16 @@ class OnAirMode(unittest.TestCase):
             self.assertEqual(out, [])                          # no repeat posts
             self.assertEqual(set(st.map), {"N2DH-9"})          # NJ pin added, PA 2 m left off
 
+    def test_group_messages_routed(self):
+        row = {"type": "message", "kind": "rx", "sender": "KD2UWR-7",
+               "info": ":NJAPRS   :Anyone on tonight?{12"}
+        ev = r.rf_event(row, "K2GIA-10", (), {"NJAPRS"})
+        self.assertEqual(ev[1], "group")
+        self.assertIn("👥 **NJAPRS** · **KD2UWR-7**: Anyone on tonight?", ev[2])
+        self.assertIsNone(r.rf_event(row, "K2GIA-10", (), set()))   # no groups set: bot filter as before
+        ack = dict(row, info=":NJAPRS   :ack12")
+        self.assertIsNone(r.rf_event(ack, "K2GIA-10", (), {"NJAPRS"}))
+
     def test_decode_uncompressed_compressed_mice(self):
         la, lo, t, c = r.decode_position("APRS", "!4024.00N/07433.00W>comment")
         self.assertAlmostEqual(la, 40.4, 3); self.assertAlmostEqual(lo, -74.55, 3)
