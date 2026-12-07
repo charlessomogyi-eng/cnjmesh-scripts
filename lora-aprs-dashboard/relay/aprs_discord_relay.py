@@ -557,8 +557,9 @@ def rf_event(row, igate="K2GIA-10", blocklist=(), groups=()):
     # filter below (a group name has no digit, like a bot's)
     if dest in groups:
         how = "📡 LoRa" if row["kind"] == "rx" else f"🌐 internet, sent by {igate}"
+        dot = "🟠" if row["kind"] == "rx" else "⚪"  # orange = LoRa (map colour), white = internet
         return ((row["kind"], sender, dest, text, msgid), "group",
-                f"👥 **{dest}** · **{sender}**: {text[:200]}\n-# {how}")
+                f"{dot} **{dest}** · **{sender}**: {text[:200]}\n-# {how}")
     # bots/services (no digit in the base call: MPAD, UTC, WXNOW, WLNK-1, EMAIL-2...)
     if any(c and not any(ch.isdigit() for ch in c.split("-")[0]) for c in (sender, dest)):
         return None
