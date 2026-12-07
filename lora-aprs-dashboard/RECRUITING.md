@@ -18,7 +18,8 @@ For Long Island / NY: `Join NJ/NY LoRa+2m APRS Discord https://discord.gg/NQh9t2
 | KD2GIY, KE2GSZ | 2 m, chatting over APRS Dec 6 | APRS | Not yet invited |
 | KD3BXJ | 2 m, FN21, QSL-grid exchanges | APRS | Not yet invited |
 | W2SBL (club) | Symbol Technologies ARC, Centereach NY; W2SBL-10 LoRa; likely hub of the Long Island LoRa cluster | Club email on its ARRL page; net Mon 8 PM ET, 146.940 W2SBL rpt | Not yet contacted |
-| AD2KJ | Long Island LoRa cluster; Extra; Suffolk Co., grid FN30hv (Huntington/Northport area, likely the East Northport marker on the LoRa map); ~116 km from K2GIA | Email (Charlie has it, from QRZ, Dec 7) | Email to send |
+| AD2KJ (Bruce) | Long Island LoRa cluster; Extra; Suffolk Co., grid FN30hv (Huntington/Northport area, likely the East Northport marker on the LoRa map); ~116 km from K2GIA | Email (Charlie has it, from QRZ, Dec 7) | Email to send |
+| KA2UGZ (Jay) | Long Island LoRa cluster; runs several LoRa stations (-10, -11 solar-powered iGate + WX, -7, -5); a builder, likely a cluster organizer | Email (Charlie has it, from QRZ, Dec 7) | Email to send |
 | N2VEN | N2VEN-10 LoRa iGate, Farmingville NY | QRZ (logged in) | Not yet contacted |
 | KD2UWR | KD2UWR-10 LoRa TX/RX iGate near Patchogue NY; FT8 active | QRZ (logged in) | Not yet contacted |
 | KC2SYF | KC2SYF-10 near Lindenhurst NY | QRZ | Not yet contacted |
