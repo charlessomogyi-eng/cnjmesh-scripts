@@ -17,7 +17,7 @@ For Long Island / NY: `Join NJ/NY LoRa+2m APRS Discord https://discord.gg/NQh9t2
 | KE2CNN / -7 | 2 m, near Matawan, messaging between own stations | APRS to -7 | Not yet invited (paused in #aprs-rf-nj) |
 | KD2GIY, KE2GSZ | 2 m, chatting over APRS Dec 6 | APRS | Not yet invited |
 | KD3BXJ | 2 m, FN21, QSL-grid exchanges | APRS | Not yet invited |
-| W2SBL (club) | Symbol Technologies ARC, Centereach NY; W2SBL-10 LoRa; likely hub of the Long Island LoRa cluster | Club email on its ARRL page; net Mon 8 PM ET, 146.940 W2SBL rpt | Not yet contacted |
+| W2SBL (club) | Symbol Technologies ARC, Centereach NY; W2SBL-10 LoRa; likely hub of the Long Island LoRa cluster. Trustee/contact Joseph KC2OKG | Club email (QRZ and ARRL page list two addresses; Charlie has them); net Mon 8 PM ET, 146.940 W2SBL rpt | Email to send |
 | AD2KJ (Bruce) | Long Island LoRa cluster; Extra; Suffolk Co., grid FN30hv (Huntington/Northport area, likely the East Northport marker on the LoRa map); ~116 km from K2GIA | Email (Charlie has it, from QRZ, Dec 7) | Email to send |
 | KA2UGZ (Jay) | Long Island LoRa cluster; runs several LoRa stations (-10, -11 solar-powered iGate + WX, -7, -5); a builder, likely a cluster organizer | Email (Charlie has it, from QRZ, Dec 7) | Email to send |
 | AG2I (James) | Long Island LoRa cluster (from the LoRa map) | Email (Charlie has it, from QRZ, Dec 7) | Email to send |
