@@ -148,3 +148,4 @@ Relying on one Discord source's unverified claims; assuming two-way Discord/APRS
 - Bulletins (BLN) reach almost no one in practice; don't sell them as outreach.
 - Check facts before stating them (e.g. a restart does NOT reset on-air's daily list — it reloads state.json).
 - Quote his own invite text exactly (link first).
+- Dec 7: don't hand Charlie a question to ask another ham unless the premise is verified. I sent him to ask Moricef about an Android app based on a misread shallow clone (a single commit shows every folder as changed); there was no APK. If something can't be confirmed, say "unconfirmed" and don't build an outreach question on it.
