@@ -10,6 +10,7 @@ For Long Island / NY: `Join NJ/NY LoRa+2m APRS Discord https://discord.gg/NQh9t2
 
 | Call | Where / what | How to reach | Status |
 |---|---|---|---|
+| CA2RXU (Ricardo) | Author of the CA2RXU LoRa APRS firmware that -10 runs | | **Joined** Dec 7 |
 | KD2ETU (Rick) | NJ, LoRa iGate KD2ETU-10, AREDN | | **Joined** (first recruit) |
 | W2KRR | LoRa tracker W2KRR-9 (Clark/Rahway area) | | **In Discord** (posted Dec 6 as Amatuerradiowaves); no iGate hears him yet |
 | KB2KDC-1 | 2 m fixed station, Califon NJ | APRS | Invited Dec 6 over RF; only an automatic (malformed) ack came back |
