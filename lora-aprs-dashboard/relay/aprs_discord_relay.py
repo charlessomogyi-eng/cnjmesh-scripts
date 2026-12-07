@@ -556,7 +556,8 @@ def rf_event(row, igate="K2GIA-10", blocklist=(), groups=()):
     # tactical group chat (e.g. NJAPRS): its own Discord channel, before the bot
     # filter below (a group name has no digit, like a bot's)
     if dest in groups:
-        how = "📡 LoRa" if row["kind"] == "rx" else f"🌐 internet, sent by {igate}"
+        how = (f"📡 heard on LoRa by {igate}" if row["kind"] == "rx"
+               else f"🌐 came in over the internet (APRS-IS), sent out on LoRa by {igate}")
         dot = "🟠" if row["kind"] == "rx" else "⚪"  # orange = LoRa (map colour), white = internet
         return ((row["kind"], sender, dest, text, msgid), "group",
                 f"{dot} **{dest}** · **{sender}**: {text[:200]}\n-# {how}")

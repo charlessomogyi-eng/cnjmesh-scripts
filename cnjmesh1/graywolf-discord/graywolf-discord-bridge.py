@@ -13,6 +13,7 @@ DISCORD_WEBHOOK_INTERNET_NJAPRS = os.environ.get("DISCORD_WEBHOOK_INTERNET_NJAPR
 # Tactical group chats (e.g. NJAPRS): messages addressed to these names go to their
 # own channel (APRS New Jersey server) instead of the rf/internet feeds.
 DISCORD_WEBHOOK_GROUP = os.environ.get("DISCORD_WEBHOOK_GROUP", "")
+STATION_CALL = os.environ.get("STATION_CALL", "K2GIA-1")  # whose radio "heard" it
 GROUP_NAMES = {g.upper() for g in os.environ.get("GROUP_NAMES", "").split()}
 GRAYWOLF_DB          = "/var/lib/graywolf/graywolf.db"
 MAX_POSTS_PER_MINUTE = 20
@@ -59,7 +60,10 @@ def is_paused(*calls):
 def group_text(group, sender, message, rf, via=""):
     message = re.sub(r'\{[A-Za-z0-9]{1,5}\}?"*$', '', (message or "")).rstrip('"').strip()
     if len(message) < 2 or (message.lower().startswith(("ack", "rej")) and len(message) < 12): return None
-    how = "\U0001f4fb 2 m" + (f" via {via}" if via and via not in ("Direct", "APRS-IS", "RF") else "") if rf else "\U0001f310 internet"
+    if rf:
+        how = f"\U0001f4fb heard on 2 m by {STATION_CALL}" + (f" (via {via})" if via and via not in ("Direct", "APRS-IS", "RF") else "")
+    else:
+        how = f"\U0001f310 came in over the internet (APRS-IS), not heard on air by {STATION_CALL}"
     dot = "\U0001f535" if rf else "\u26aa"  # blue = 2 m (map colour), white = internet
     return {"content": f"{dot} **{group}** \u00b7 **{sender}**: {message[:200]}\n-# {how}"}
 
