@@ -532,3 +532,4 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Dec 6 17:38: status.cnjmesh.me CNAME + tunnel line done by Charlie (status checker live). Todo added: off-site option via UptimeRobot.
 - Dec 6 17:40: saved Charlie's uploaded live site files to website/live-snapshots/2026-12-06/ (pre-APRS rollback copy). Durable 'Currently unavailable' to-do written in todos.md (UptimeRobot + Cloudflare Worker).
 - Dec 6 17:46: Charlie deployed the new zip to Netlify (APRS button + 9 counters); says everything running OK. website/cnjmesh-me/ matches live.
+- Dec 7 11:10: tools/find_lora_stations.py: lists LoRa stations (by tocall) in an area from APRS-IS, iGates included (on-air skips internet-only iGate beacons, so most Long Island iGates never post there). For Charlie's Long Island recruiting: W2SBL-10 = Symbol Technologies ARC (club email on ARRL page, net Mon 8 PM 146.940); N2VEN-10, KD2UWR-10 via QRZ.
