@@ -24,6 +24,7 @@ For Long Island / NY: `Join NJ/NY LoRa+2m APRS Discord https://discord.gg/NQh9t2
 | N2VEN (Sven) | N2VEN-10 LoRa iGate, Farmingville NY ("LoRa_APRS_Farmingville"); posts in #whos-on-the-air-nj (Selden) | Email (Charlie has it, from QRZ, Dec 7) | Email to send |
 | KD2UWR (Michael) | KD2UWR-10 LoRa TX/RX iGate near Patchogue NY; FT8 active; posts in #whos-on-the-air-nj (Bayport) | Email (Charlie has it, from QRZ, Dec 7) | Email to send |
 | KD2ODO (Devin) | Long Island LoRa cluster (from the LoRa map) | No public email: APRS message to his personal SSID (check aprs.fi "Other SSIDs") | Not yet contacted |
+| N2DJE (David) | Long Island LoRa cluster; also an officer of W2SBL (Symbol Technologies ARC) | Email (Charlie has it, from QRZ, Dec 7) | Email to send |
 | KC2SYF | KC2SYF-10 near Lindenhurst NY | QRZ | Not yet contacted |
 | Digi/iGate operators | KB2EAR, TOMRVR, KC2GOW, KC2MDN, N2MH, N2DML | Email | Planned |
 
