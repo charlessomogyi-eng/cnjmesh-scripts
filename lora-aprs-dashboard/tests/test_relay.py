@@ -497,6 +497,28 @@ class OnAirMode(unittest.TestCase):
             again = r.OnAir(sp, (), today="2026-12-07"); again.write_map(mp)
             self.assertEqual(_j.load(open(mp))["stations"], [])                 # new day: empty
 
+    def test_infra_layer(self):
+        import os, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            sp = os.path.join(d, "s.json")
+            st = r.OnAir(sp, (), today="2026-12-06")
+            out, nj = [], lambda a, b: "Edison, NJ"
+            t0 = time.mktime((2026, 12, 6, 12, 0, 0, 0, 0, -1))
+            # LoRa iGate beacon sent over the internet (qAC): still goes on the layer
+            r.onair_step("N2VEN-10>APLRG1,TCPIP*,qAC,T2TEST:!4048.00NL07300.00W&LoRa iGate", self.CFG, st, out, t0, nj)
+            r.onair_step("N2CCC>APRS,qAR,N2MH-15:!4024.00N/07433.00W#", self.CFG, st, out, t0, nj)   # 2 m digi
+            r.onair_step("W9FAR-10>APLRG1,TCPIP*,qAC,T2TEST:!4100.00NL08800.00W&far", self.CFG, st, out, t0, nj)
+            self.assertEqual(out, [])                                     # never posted to Discord
+            self.assertEqual(st.map, {})                                  # not on the main view
+            by = {e["call"]: e for e in st.infra_list(now=t0)}
+            self.assertEqual(set(by), {"N2VEN-10", "N2CCC"})              # out-of-range one dropped
+            self.assertEqual((by["N2VEN-10"]["band"], by["N2VEN-10"]["kind"]), ("LoRa", "iGate"))
+            self.assertEqual((by["N2CCC"]["band"], by["N2CCC"]["kind"]), ("2 m", "digi"))
+            st.save()
+            nxt = r.OnAir(sp, (), today="2026-12-07")                     # new day: layer kept
+            self.assertEqual(len(nxt.infra_list(now=t0 + 86400)), 2)
+            self.assertEqual(nxt.infra_list(now=t0 + 3 * 86400), [])      # aged out after 2 days
+
     def test_map_fills_from_old_state_without_reposting(self):
         import json as _j, os, tempfile
         cfg = dict(self.CFG, onair_2m_states={"NJ"})

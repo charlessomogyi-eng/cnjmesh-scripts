@@ -185,9 +185,10 @@ def read_onair(path):
         with open(path) as fh:
             d = json.load(fh)
         return {"date": d.get("date"), "updated": d.get("updated"),
-                "stations": list(d.get("stations", []))}
+                "stations": list(d.get("stations", [])),
+                "infra": list(d.get("infra", []))}
     except (OSError, ValueError, AttributeError):
-        return {"date": None, "updated": None, "stations": [], "missing": True}
+        return {"date": None, "updated": None, "stations": [], "infra": [], "missing": True}
 
 
 def make_handler(store, clock=None, onair_file="", public=False):

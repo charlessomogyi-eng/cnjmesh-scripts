@@ -29,6 +29,10 @@ input{flex:0 1 200px;min-width:0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #fff;outline:1px solid #555}
 .ring{outline:3px solid #111}
+.sq{display:inline-block;width:10px;height:10px;border:2px solid #fff;outline:1px solid #555;transform:rotate(45deg)}
+.infra-ic i{display:block;width:10px;height:10px;border:2px solid #fff;outline:1px solid #333;transform:rotate(45deg)}
+label.tog{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+label.tog input{margin:0;padding:0}
 .pop b{display:block;margin-bottom:2px}.pop div{white-space:nowrap}
 footer{padding:8px 12px 14px;font-size:13px}
 footer p{margin:4px 0}
@@ -46,12 +50,13 @@ footer p{margin:4px 0}
     <span><i class="dot" style="background:#1565c0"></i>2 m</span>
     <span><i class="dot" style="background:#e65100"></i>LoRa</span>
     <span><i class="dot ring" style="background:#999"></i>sent messages</span>
+    <label class="tog"><input type="checkbox" id="infra"><i class="sq" style="background:#e65100"></i><span id="infra-n">iGates &amp; digis</span></label>
   </span>
 </div>
 <div id="map"></div>
 <footer>
   <p class="mute" id="unplaced"></p>
-  <p class="mute">Every APRS station heard over the air today: 2 m stations in New Jersey and LoRa stations within about 110 miles of central NJ, picked up by any iGate and collected from the APRS-IS network by CNJ Mesh. Pins sit at the last position reported today; faded pins have not been heard for 2 hours. Weather stations, digipeaters and iGates are left off. Clears at midnight. Map tiles © OpenStreetMap contributors.</p>
+  <p class="mute">Every APRS station heard over the air today: 2 m stations in New Jersey and LoRa stations within about 110 miles of central NJ, picked up by any iGate and collected from the APRS-IS network by CNJ Mesh. Pins sit at the last position reported today; faded pins have not been heard for 2 hours. Weather stations, digipeaters and iGates are left off the main view (tick "iGates &amp; digis" to show them as diamonds: those heard in the last 2 days, any band). Clears at midnight. Map tiles © OpenStreetMap contributors.</p>
   <p>Join the <a href="https://discord.gg/NQh9t2FYxr" target="_blank" rel="noopener">APRS New Jersey Discord</a> · <a href="https://cnjmesh.me" target="_blank" rel="noopener">cnjmesh.me</a></p>
 </footer>
 <script>
@@ -59,7 +64,7 @@ footer p{margin:4px 0}
 window.addEventListener("resize", () => map && map.invalidateSize());
 const $ = id => document.getElementById(id);
 const BAND = {"2 m": "#1565c0", "LoRa": "#e65100"};
-let onair = null, map = null, layer = null, bounds = null, fitted = false, needle = "";
+let onair = null, map = null, layer = null, bounds = null, fitted = false, needle = "", showInfra = false;
 
 function el(tag, text) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; }
 function ago(ts) {
@@ -103,6 +108,21 @@ function render() {
     m.bindPopup(box);
     pts.push([e.lat, e.lon]);
   }
+  const infra = (onair.infra || []).filter(e => !needle || e.call.toUpperCase().includes(needle));
+  if (showInfra) for (const e of infra) {
+    const icon = L.divIcon({className: "infra-ic", iconSize: [14, 14],
+                            html: '<i style="background:' + (BAND[e.band] || "#8a9096") + '"></i>'});
+    const m = L.marker([e.lat, e.lon], {icon, zIndexOffset: -500}).addTo(layer);
+    m.bindTooltip(e.call, {direction: "right", className: "lbl"});
+    const box = el("div"); box.className = "pop";
+    box.append(el("b", e.call));
+    for (const t of [e.band + " " + e.kind, "last heard " + ago(e.last)]) box.append(el("div", t));
+    const a = el("a", "aprs.fi"); a.href = "https://aprs.fi/info/a/" + encodeURIComponent(e.call);
+    a.target = "_blank"; a.rel = "noopener"; box.append(a);
+    m.bindPopup(box);
+    pts.push([e.lat, e.lon]);
+  }
+  $("infra-n").textContent = "iGates & digis (" + (onair.infra || []).length + ")";
   bounds = pts.length ? L.latLngBounds(pts) : null;
   const n2 = all.filter(e => e.band === "2 m").length;
   $("note").textContent = onair.missing
@@ -126,6 +146,7 @@ async function refresh() {
 }
 $("filter").oninput = e => { needle = e.target.value.trim().toUpperCase(); render(); };
 $("fit").onclick = fit;
+$("infra").onchange = e => { showInfra = e.target.checked; render(); if (showInfra) fit(); };
 refresh();
 setInterval(refresh, 30000);
 </script>

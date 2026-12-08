@@ -809,6 +809,8 @@ def onair_classify(line, lora_infra=None):
         if lora_fw:
             lora_infra.add(src)
         ev["skip"] = "infra"
+        ev["band"] = "LoRa" if lora_fw else "2 m"
+        ev["kind"] = "digi" if code == "#" else "iGate"
         return ev
     if code == "_" or decode_wx(info):
         ev["skip"] = "wx"
@@ -856,6 +858,9 @@ def onair_text(ev, when, place="", new=False):
     return " · ".join(parts)
 
 
+INFRA_MAX_AGE = 48 * 3600   # an iGate/digi stays on the map layer this long after its last beacon
+
+
 class OnAir:
     """Daily 'first heard' bookkeeping, saved to a small JSON file."""
 
@@ -869,6 +874,7 @@ class OnAir:
         self.pos = {}   # last position per station (memory only), to place message senders
         self.map = {}   # today's posted stations for the dashboard's on-air map
         self.posted_before_map = set()   # seen today, from a state file older than the map
+        self.infra = {}  # iGates/digis for the map's optional layer; kept across days, aged out
         if path and os.path.exists(path):
             try:
                 with open(path) as fh:
@@ -879,6 +885,7 @@ class OnAir:
                     if "map" not in d:
                         self.posted_before_map = set(self.seen)
                 self.lora |= set(d.get("lora", []))
+                self.infra = dict(d.get("infra", {}))
                 self.known = dict(d.get("known", {}))
                 self.since = d.get("since", self.since)
                 for c in self.seen:
@@ -912,6 +919,13 @@ class OnAir:
             age = 0
         return new and age >= warmup_days
 
+    def infra_list(self, now=None, max_age=INFRA_MAX_AGE):
+        """iGates/digis heard within max_age seconds (drops older ones)."""
+        now = time.time() if now is None else now
+        for c in [c for c, e in self.infra.items() if now - e["last"] > max_age]:
+            del self.infra[c]
+        return sorted(self.infra.values(), key=lambda e: e["call"])
+
     def write_map(self, path):
         """Today's stations as JSON for the dashboard (world-readable, atomic)."""
         if not path:
@@ -920,7 +934,8 @@ class OnAir:
             tmp = path + ".tmp"
             with open(tmp, "w") as fh:
                 json.dump({"date": self.today, "updated": int(time.time()),
-                           "stations": sorted(self.map.values(), key=lambda e: e["first"])}, fh)
+                           "stations": sorted(self.map.values(), key=lambda e: e["first"]),
+                           "infra": self.infra_list()}, fh)
             os.chmod(tmp, 0o644)
             os.replace(tmp, path)
         except OSError:
@@ -934,6 +949,7 @@ class OnAir:
             with open(tmp, "w") as fh:
                 json.dump({"date": self.today, "seen": sorted(self.seen),
                            "lora": sorted(self.lora), "since": self.since, "map": self.map,
+                           "infra": self.infra,
                            "known": dict(sorted(self.known.items()))}, fh)
             os.replace(tmp, self.path)
         except OSError:
@@ -957,6 +973,11 @@ def onair_step(line, cfg, st, out, now=None, place=None):
             local = True          # heard over RF by Charlie's own iGate: local by definition
         else:
             ev["skip"] = "msg_nopos"
+    if ev["skip"] == "infra" and "lat" in ev and \
+            km_between(cfg["onair_lat"], cfg["onair_lon"], ev["lat"], ev["lon"]) <= cfg["onair_km"]:
+        st.infra[ev["src"]] = {"call": ev["src"], "band": ev["band"], "kind": ev["kind"],
+                               "lat": round(ev["lat"], 4), "lon": round(ev["lon"], 4),
+                               "last": int(now)}
     if ev["skip"]:
         st.count("skip_" + ev["skip"])
         return
