@@ -543,6 +543,8 @@ def rf_event(row, igate="K2GIA-10", blocklist=(), groups=()):
         text, msgid = text.strip(), msgid.strip()
     if len(text) < 3 or (text.lower().startswith(("ack", "rej")) and len(text) < 12):
         return None
+    if re.match(r"^[A-Za-z0-9]{1,5}:\s*(auto-?)?(ack|rej)\b", text, re.I):   # "AA:ack", "AA: auto-ack"
+        return None
     # telemetry set-up messages a station sends to itself (PARM./UNIT./EQNS./BITS.)
     if text.upper().startswith(("PARM.", "UNIT.", "UNITS.", "EQNS.", "BITS.")) or sender == dest:
         return None

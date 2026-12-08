@@ -77,6 +77,9 @@ def is_noise(dest, text, source=""):
     if source and dest and source.upper() == dest:
         return True
     text = (text or "").strip().strip('"')
+    # malformed / automatic acks some radios send as text, e.g. "AA:ack", "AA: auto-ack"
+    if re.match(r'^[A-Za-z0-9]{1,5}:\s*(auto-?)?(ack|rej)\b', text, re.I):
+        return True
     inner = INNER_RE.search(text)
     body = (inner.group(1) if inner else text).strip().upper()
     return dest.startswith("NWS") or body.startswith(TELEMETRY_SETUP)
