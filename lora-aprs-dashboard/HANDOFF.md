@@ -74,7 +74,7 @@ Charlie (K2GIA), Kendall Park NJ, General class. Goal: make New Jersey busy with
 - Frequency 433.775 MHz, SF12, BW125, CR 4/5.
 - **K2GIA-10**: iGate, LilyGO T3 V1.6.1 (SX1278), CA2RXU iGate firmware V4.0.4, CAD on, Rx+Tx, at 10.0.0.74. Syslog (UDP 1514) goes to cnjmesh1 (10.0.0.181); MQTT broker is on cnjmesh1. KISS server on port 8001 only transmits what is sent to it (never echoes received frames).
 - Hosts: cnjmesh1 (Pi 4B, 10.0.0.181), cnjmesh3 (Pi 3B+, 10.0.0.186, runs the dashboard).
-- SSIDs: K2GIA-1 = 2 m Graywolf on cnjmesh1 (digipeater + iGate, holds an APRS-IS login; don't reuse), -5 APRSdroid, -7 TD-H9, -9 T3 tracker, -10 LoRa iGate, -11 PropView, -8 reserved for the T-Deck Plus, **-12 = the new Discord relay's APRS-IS login**, -13 suggested for a future weather station.
+- SSIDs: K2GIA-1 = 2 m Graywolf on cnjmesh1 (digipeater + iGate, holds an APRS-IS login; don't reuse), -5 APRSdroid, -7 TD-H9, -9 T3 tracker, -10 LoRa iGate, -11 PropView, -8 reserved for the T-Deck Plus, **-12 = the new Discord relay's APRS-IS login**, -13 = on-air relay's APRS-IS login (cnjmesh3), -14 = find_lora_stations tool, **-6 = APRS Connect on Charlie's phone (Dec 8)**.
 - Hardware ordered: T-Deck Plus (433 MHz, GPS, external antenna) arriving soon, to run CA2RXU tracker firmware as K2GIA-8. He has two T3s bought direct from LilyGO. He is not buying the RPC Electronics ESP32-LoRa SAK ($65 board only).
 - Keep in mind: SignalStuff Signal Stick 440 SMA-M (about $22) as a possible antenna; check connector types on the T3 V1.6.1 and T-Deck Plus before buying anything.
 
