@@ -116,3 +116,10 @@ The repo had no settings list until now. Where each value comes from:
 - **Menu numbers are not recorded.** The UV-5RM manual page I could read lists none (only "VOX is usually menu item 4"), so find each item by name on the radio.
 - The Graywolf input gain (-11.5 dB) was tuned against the old radio's volume; after a swap, re-check Graywolf's receive level rather than assuming it carries over.
 - A different model's guide mentions a "TX tail / STE delay" menu item that Digirig forum users looked for with Baofengs; whether the UV-5R M has it is unconfirmed.
+
+## QRX, the APRS missed-message mailbox (added Dec 8 2026)
+- [V, qrx.forkum.net read Dec 8; run by Jesse Forkum N0JLF] QRX holds APRS messages sent to a registered station when no ACK arrives within the wait window (300 s default, 60 to 3600 s). It tells the sender the message is held and nudges the owner on their next position beacon. Free, no account, unencrypted. Limits: 20 messages per callsign, 7 days, 67 characters, 30 commands per 5 minutes.
+- Register: send `REG` as an APRS message to `QRX`. Covers every SSID of the base callsign. `UNREG` deletes everything.
+- Commands (not case-sensitive): `I` inbox summary, `R` read, `N` next, `D` delete the message just read, `CLR` clear all, `RLY` / `RLY ALL` re-send to the radio as the original sender, `W` waiting by sender, `S` status, `NOTIFY ON|OFF`, `QUIET n`, `IGNORE call`, `HELP`.
+- [V, Charlie, Graywolf Messages page] Dec 8 4:51 PM: sent `I` and `R` to QRX from K2GIA-1; replies came back within a minute. The one held message was `AA:ack` from KB2KDC-1 (Dec 6 7:48 PM), the automatic malformed ack to the RF invite (see `lora-aprs-dashboard/RECRUITING.md`), not a human reply. K2GIA-1 had not ACKed it, so QRX held it and sent reminders about every 8 hours.
+- Open: whether QRX cleared the message after `R`; `D` should delete it. Send `S` to see K2GIA's registration status.
