@@ -75,7 +75,7 @@ Tool impact [S]: history splits across old and new numbers, ghost entries appear
 
 ## 5. What this means for CNJ Mesh
 
-- **KPN9 (new V3, 2.8 build):** set to **Long Turbo** on purpose (Nov 3), so it will NOT hear CNJ Mesh (Long Fast). Charlie set a fixed position at Kendall Park town-center level (40.42, -74.56, not his house), enabled Wi-Fi access, and left it to sit for 48 hours (Nov 3 9:44 PM to about Nov 5 9:44 PM). During that window it only hears other Turbo nodes, so an empty node list means no Turbo nodes in range, not no mesh. Keep it off MQTT/CentralNJ.
+- **KPN9 (new V3, 2.8 build):** set to **Long Turbo** on purpose (Nov 3), so it will NOT hear CNJ Mesh (Long Fast). Charlie set a fixed position at Kendall Park town-center level (40.42, -74.56, not his house), enabled Wi-Fi access, and left it to sit for 48 hours (Nov 3 9:44 PM to about Nov 5 9:44 PM). During that window it only hears other Turbo nodes, so an empty node list means no Turbo nodes in range, not no mesh. Keep it off MQTT/CentralNJ. **Result (Charlie, Dec 7 2026): no Long Turbo nodes found after the whole listen; KPN9 is being repurposed.**
 - **Gateways (CJG1, CJG2, KPN6) stay on 2.7.x.** The Oct 30 plan stands: wait for a **Beta**, two quiet weeks, Malla/Meshview/MeshMonitor ready, then bench, then one at a time. KPN9 can serve as an early bench node for Phase 1 if it stays off the bridged channels.
 - Hard-coded IDs that would break on a gateway upgrade: `sjmesh-relay` allowlist `!9ea3e8d4,!69841fe0,!0aca423c`, blocked flood nodes, Malla/Meshview history, JSON uplink topic. All in the upgrade plan.
 - Website: `getting-started.html` has a new "Setting up on Meshtastic 2.8" section in the repo (held for the weekend combined deploy; NOT live).
