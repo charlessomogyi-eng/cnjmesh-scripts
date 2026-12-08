@@ -84,7 +84,7 @@ Tool impact [S]: history splits across old and new numbers, ghost entries appear
 
 ## 6. Things to test on KPN9 (cheap, answers the [?] items)
 
-1. Which preset did it come up on, and how did you set the region (screen or app)? **Answered Nov 6:** Long Fast before and after, region set from a client (laptop config GUI on KPN9, Android app on KPN8); Turbo never seen.
+1. Which preset did it come up on, and how did you set the region (screen or app)? **Answered Nov 6:** Long Fast before and after, region set from a client (laptop config GUI on KPN9, Android app on KPN8); Turbo never seen. (That was a fresh-flash test. KPN9 itself was set to Long Turbo on purpose on Nov 3 and showed LTurbo on its screen Dec 3, so the two notes do not conflict.)
 2. Note the `!ID` and short name before and after a key regeneration to see how they relate.
 3. Does it hear CNJ Mesh after switching to Long Fast?
 4. Does a config export contain the key? (never commit one)

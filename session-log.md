@@ -2970,3 +2970,8 @@ See the Nov 27 entry in `known-issues.md`. Assistant errors this evening: estima
 
 ## 2026-12-04 (10:05 PM) — 2 m relay for the APRS New Jersey Discord: code written, not deployed
 Charlie wants the 2 m relay (`#aprs-rf-nj` and `#aprs-internet-nj` pattern) in his new APRS New Jersey Discord. The Graywolf bridge already mirrors to a second server through optional webhooks; added a third optional pair (`DISCORD_WEBHOOK_RF_NJAPRS`, `DISCORD_WEBHOOK_INTERNET_NJAPRS`), made the mirrors a list, added 3 routing tests (9 pass) and `cnjmesh1/graywolf-discord/README.md`. Deploy steps are in `docs/aprs-2m-start-here.md` section 6. Nothing changed on a Pi or in Discord.
+
+## 2026-12-07 (8:56 PM) — KPN9 router reservation
+- [V, Charlie's screenshot of the Xfinity gateway Edit Device page] KPN9 (host name `esp32s3-C412AC`, Wi-Fi 2.4 GHz) is set to **Reserved IP 10.0.0.27**, comment "kpn9". That is the address it showed on its own screen Dec 3. Not yet confirmed: that the change was saved and the Devices list shows it as reserved.
+- Reconciled the 2.8 explainer: KPN9 on Long Turbo is deliberate (Nov 3); the Nov 6 "Turbo never seen" line was a separate fresh-flash test.
+- Still open for KPN9: read `!ID`, short and long name (screen showed "Tst Node So Bruns"), firmware, uptime and node count from the new screen photos; confirm MQTT is off; optional firmware update (2.8.3.65961e2 Alpha, Nov 30).
