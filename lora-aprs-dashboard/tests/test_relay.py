@@ -515,7 +515,7 @@ class OnAirMode(unittest.TestCase):
                "info": ":NJAPRS   :Anyone on tonight?{12"}
         ev = r.rf_event(row, "K2GIA-10", (), {"NJAPRS"})
         self.assertEqual(ev[1], "group")
-        self.assertIn("🟠 **NJAPRS** · **KD2UWR-7**: Anyone on tonight?", ev[2])
+        self.assertIn("👥 **NJAPRS** · **KD2UWR-7**: Anyone on tonight?", ev[2])
         self.assertIsNone(r.rf_event(row, "K2GIA-10", (), set()))   # no groups set: bot filter as before
         ack = dict(row, info=":NJAPRS   :ack12")
         self.assertIsNone(r.rf_event(ack, "K2GIA-10", (), {"NJAPRS"}))
