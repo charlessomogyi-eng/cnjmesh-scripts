@@ -122,9 +122,10 @@ See `cnjmesh1-operations.md`'s own "Known Issues / Don't Touch" section — not 
 - Still unknown: why the address changed. Wi-Fi power save not checked.
 
 ## Router reservation audit (Dec 7 2026 ~9:01 PM ET) — baseline after Charlie's fixes
-- [V, Charlie pasted the Xfinity Connected Devices list] 19 online + 10 offline = **29 devices**, far below the ~128-device limit one Xfinity forum user reported, so that cause looks unlikely here.
+- [V, Charlie pasted the Xfinity Connected Devices list] 18 online + 10 offline = **28 devices**, far below the ~128-device limit one Xfinity forum user reported, so that cause looks unlikely here.
 - **Reserved IP now:** iGATE-K2GIA-10, KPN9 (`esp32s3-C412AC`), cnjmesh3, CJG2 (`esp32s3-A3E8D4`, saved tonight), KPN6 (`esp32s3-841FE0`, saved tonight), CJG1 (`esp32s3-CA423C`), and one unidentified entry (`88:a2:9e:7f:3a:98`, 2.4 GHz; also Reserved on Nov 27; could be cnjmesh2 at .91, unconfirmed). One offline entry is also Reserved (a phone-style private MAC).
 - **DHCP:** cnjmesh1 (`88:a2:9e:fe:3f:9a`; the Pi holds .181 itself, but the router could hand .181 to another device, so re-reserving it at 10.0.0.181 is tidier), plus phones, PCs and other household devices.
 - **Compared with the Nov 27 list:** CJG1, KPN9 and the unidentified entry stayed Reserved; cnjmesh3 went DHCP to Reserved (Nov 27/29 fix); K2GIA-10 went DHCP to Reserved (no repo record of who changed it; ask Charlie); KPN6 and CJG2 were already DHCP on Nov 27 and were simply never re-saved until tonight. **No new loss is visible between Nov 27 and Dec 7.** Known loss events: Jul 13 and Nov 11, cause never found; no gateway reboot or update record exists in the repo for either date.
 - KPN9's reservation existed by Nov 27, which closes the Dec 3 "reservation not confirmed" note.
+- Full dated record: `docs/router-device-list-2026-12-07.md`.
 - Next: re-check the same list tomorrow morning and after any outage or power flicker; identify `88:a2:9e:7f:3a:98` (`ping -c 2 10.0.0.91` then `ip neigh show 10.0.0.91` on cnjmesh1 shows cnjmesh2's MAC); re-reserve cnjmesh1 at 10.0.0.181; test static IP mode on KPN9 before CJG1/CJG2.
