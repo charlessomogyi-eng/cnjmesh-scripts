@@ -65,8 +65,8 @@ class Poll(unittest.TestCase):
         row = self.c.execute("SELECT * FROM messages WHERE id=?", (mid,)).fetchone()
         payload, channel = b.format_db_message(row)
         self.assertEqual(channel, "rf")
-        self.assertIn("**From:** K2GIA-1", payload["content"])
-        self.assertIn("**To:** K2GIA-7", payload["content"])
+        self.assertIn("From: K2GIA-1", payload["content"])
+        self.assertIn("To: K2GIA-7", payload["content"])
         self.assertIn("Test to K2GIA-7", payload["content"])
 
 

@@ -572,8 +572,8 @@ def rf_event(row, igate="K2GIA-10", blocklist=(), groups=()):
     # "time,event" only, e.g. "071400z,Coastal Flood"
     keytext = ",".join(text.split(",")[:2]) if dest.startswith("NWS") else text
     return ((row["kind"], sender, dest, keytext, msgid), channel,
-            f"{icon} **From:** {sender} · **To:** {dest} · **Msg:** {text[:200]}\n"
-            f"-# **Via:** {via} · {time.strftime('%-I:%M %p')}")
+            f"{icon} From: {sender} · To: {dest} · Msg: **{text[:200].replace('*', chr(92) + '*')}**\n"
+            f"-# Via: {via} · {time.strftime('%-I:%M %p')}")
 
 
 def fetch_packets(base, limit=200):

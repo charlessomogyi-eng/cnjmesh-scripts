@@ -128,8 +128,9 @@ def compact_post(icon, frm, to, msg, via):
     """One line + a small grey line (Dec 9, Charlie): all four labels kept, local time
     in the footer because Discord only stamps the first post of a run."""
     t = datetime.now().strftime("%-I:%M %p")   # Pi local time (America/New_York)
-    return (f"{icon} **From:** {frm} \u00b7 **To:** {to} \u00b7 **Msg:** {(msg or '').strip()[:200]}\n"
-            f"-# **Via:** {via} \u00b7 {t}")
+    m = (msg or '').strip()[:200].replace("*", "\\*")
+    return (f"{icon} From: {frm} \u00b7 To: {to} \u00b7 Msg: **{m}**\n"
+            f"-# Via: {via} \u00b7 {t}")
 
 def format_message(fields, channel_type):
     icon  = "\U0001f4fb" if channel_type == "rf" else "\U0001f310"   # 📻 2 m RF (matches #whos-on-the-air-nj)
