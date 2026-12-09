@@ -124,6 +124,13 @@ def format_path_human(path_str):
     filtered = [p for p in parts if p not in ('TCPIP','RFONLY','NOGATE','qAC','qAR','qAO','qAS','WIDE1-1','WIDE2-1','WIDE2')]
     return " -> ".join(filtered) if filtered else "APRS-IS"
 
+def compact_post(icon, frm, to, msg, via):
+    """One line + a small grey line (Dec 9, Charlie): all four labels kept, local time
+    in the footer because Discord only stamps the first post of a run."""
+    t = datetime.now().strftime("%-I:%M %p")   # Pi local time (America/New_York)
+    return (f"{icon} **From:** {frm} \u00b7 **To:** {to} \u00b7 **Msg:** {(msg or '').strip()[:200]}\n"
+            f"-# **Via:** {via} \u00b7 {t}")
+
 def format_message(fields, channel_type):
     icon  = "\U0001f4fb" if channel_type == "rf" else "\U0001f310"   # 📻 2 m RF (matches #whos-on-the-air-nj)
     path  = fields.get("path", "") or ""
@@ -154,7 +161,8 @@ def format_message(fields, channel_type):
     addressee_match = re.search(r'::([A-Z0-9\-]+)\s*:', comment)
     addressee = addressee_match.group(1).strip() if addressee_match else fields.get("dest","")
     via = format_path_human(path)
-    return {"content": f"{icon} **{label}** - {ts}\n**From:** {display_from}\n**To:** {addressee}\n**Message:** {message[:200]}\n**Via:** {via}"}
+    if channel_type == "rf" and is_direct_rf(path): via = "Direct"
+    return {"content": compact_post(icon, display_from, addressee, message, via)}
 
 def format_db_message(row):
     from_call = row[4]; to_call = row[5]; message = row[6] or ""; source = row[14] or ""; path = row[16] or ""
@@ -165,7 +173,7 @@ def format_db_message(row):
     else:
         icon = "\U0001f4fb"; label = "2 m RF Message"; channel_type = "rf"
     via = format_path_human(path) if path else ("APRS-IS" if source == "is" else "RF")
-    return {"content": f"{icon} **{label}** - {ts}\n**From:** {from_call}\n**To:** {to_call}\n**Message:** {message.strip()[:200]}\n**Via:** {via}"}, channel_type
+    return {"content": compact_post(icon, from_call, to_call, message, via)}, channel_type
 
 class WebhookPoster:
     def __init__(self, url, name): self.url=url; self.name=name; self._post_times=[]

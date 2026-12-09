@@ -103,10 +103,10 @@ class Rf(unittest.TestCase):
     def test_event_channels_and_format(self):
         key, ch, text = r.rf_event(self.row(1))
         self.assertEqual(ch, "rf")
-        self.assertEqual(text, "📡 **RF Message**\n**From:** N0CALL-9\n**To:** K2GIA-10\n**Message:** hello there")
+        self.assertTrue(text.startswith("📡 **From:** N0CALL-9 · **To:** K2GIA-10 · **Msg:** hello there\n-# **Via:** LoRa, heard by K2GIA-10 · "), text)
         _, ch, text = r.rf_event(self.row(2, kind="tx"))
         self.assertEqual(ch, "is")
-        self.assertIn("🌐 **Internet Message (sent by K2GIA-10)**", text)
+        self.assertIn("-# **Via:** internet, sent out on LoRa by K2GIA-10", text)
         self.assertIsNotNone(r.rf_event(self.row(3, info="::K2GIA-10 :via mqtt{5")))
 
     def test_not_posted(self):
@@ -143,7 +143,7 @@ class Rf(unittest.TestCase):
         key, ch, text = r.rf_event(row)
         self.assertEqual(ch, "is")
         self.assertEqual(key[1:4], ("KD2ETU-7", "K2GIA-9", "Replying back to your test!"))
-        self.assertIn("**From:** KD2ETU-7\n**To:** K2GIA-9\n", text)
+        self.assertIn("**From:** KD2ETU-7 · **To:** K2GIA-9 · ", text)
         self.assertIsNone(r.rf_event(self.row(2, kind="tx", sender=None,
                                               info="QRX ---> K2GIA-9:ack5")))
         self.assertIsNone(r.rf_event(self.row(3, kind="tx", sender=None,

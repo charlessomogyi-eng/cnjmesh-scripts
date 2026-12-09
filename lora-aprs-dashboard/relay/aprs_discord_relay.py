@@ -565,15 +565,15 @@ def rf_event(row, igate="K2GIA-10", blocklist=(), groups=()):
     if any(c and not any(ch.isdigit() for ch in c.split("-")[0]) for c in (sender, dest)):
         return None
     if row["kind"] == "rx":
-        channel, icon, label = "rf", "📡", "RF Message"
+        channel, icon, via = "rf", "📡", f"LoRa, heard by {igate}"
     else:
-        channel, icon, label = "is", "🌐", f"Internet Message (sent by {igate})"
+        channel, icon, via = "is", "🌐", f"internet, sent out on LoRa by {igate}"
     # NWS statements repeat with the zone list in a different order: key on
     # "time,event" only, e.g. "071400z,Coastal Flood"
     keytext = ",".join(text.split(",")[:2]) if dest.startswith("NWS") else text
     return ((row["kind"], sender, dest, keytext, msgid), channel,
-            f"{icon} **{label}**\n**From:** {sender}\n**To:** {dest}\n"
-            f"**Message:** {text[:200]}")
+            f"{icon} **From:** {sender} · **To:** {dest} · **Msg:** {text[:200]}\n"
+            f"-# **Via:** {via} · {time.strftime('%-I:%M %p')}")
 
 
 def fetch_packets(base, limit=200):
