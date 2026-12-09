@@ -93,6 +93,30 @@ class Handle(unittest.TestCase):
         self.assertEqual(self.posts, [])
 
 
+class GroupMsg(unittest.TestCase):
+    G = {"NJAPRS"}
+
+    def test_parse(self):
+        f = r.group_msg
+        self.assertEqual(f("K2ERK-9>APY400,WIDE1-1,qAR,KB2EAR-1::NJAPRS   :Hello group{12", self.G),
+                         ("K2ERK-9", "NJAPRS", "Hello group"))
+        self.assertEqual(f("K2GIA-6>APZ,TCPIP*,qAC,T2X::njaprs   :no number", self.G),
+                         ("K2GIA-6", "NJAPRS", "no number"))
+        # third-party wrapped
+        self.assertEqual(f("K2GIA-10>APLRG1,qAR,K2GIA-10:}KD2UWR-7>APLRT1,TCPIP,K2GIA-10*::NJAPRS   :from LoRa", self.G),
+                         ("KD2UWR-7", "NJAPRS", "from LoRa"))
+        for bad in ("K2ERK-9>APY400::K2GIA-1  :not a group{1",
+                    "K2ERK-9>APY400::NJAPRS   :ack12",
+                    "K2ERK-9>APY400::NJAPRS   :   ",
+                    "K2ERK-9>APY400:!4024.00N/07433.00W>position"):
+            self.assertIsNone(f(bad, self.G), bad)
+        self.assertIsNone(f("K2ERK-9>APY400::NJAPRS   :hi there", set()))
+
+    def test_post_is_neutral(self):
+        self.assertEqual(r.group_post("K2ERK-9", "NJAPRS", "Hello *group*"),
+                         "👥 **NJAPRS** · K2ERK-9: **Hello \\*group\\***")
+
+
 class Rf(unittest.TestCase):
     BL = {"ANSRVR", "OTA"}
 

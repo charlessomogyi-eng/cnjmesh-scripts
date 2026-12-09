@@ -601,6 +601,8 @@ def rf_poll_once(cfg, state, post, fetch=fetch_packets):
         ev = rf_event(row, cfg["rf_call"], cfg["blocklist"], cfg.get("groups", ()))
         if not ev or ev[0] in state["dupes"]:
             continue
+        if ev[1] == "group":       # posted from APRS-IS by the onair service (g/ filter)
+            continue
         state["dupes"][ev[0]] = now
         post(ev[2], ev[1])
         n += 1
@@ -1025,11 +1027,47 @@ def onair_step(line, cfg, st, out, now=None, place=None):
     st.map[ev["src"]] = map_entry(where, new)
 
 
+def group_msg(line, groups):
+    """APRS-IS line -> (sender, group, text) for a message addressed to one of our
+    group names (Yaesu/Kenwood-style group / Graywolf tactical / APRS Connect group),
+    else None. Unwraps third-party ('}') packets; drops acks and empty text."""
+    if not groups or ":" not in line:
+        return None
+    head, _, body = line.partition(":")
+    src = head.split(">", 1)[0].upper()
+    if body.startswith("}"):
+        head, _, body = body[1:].partition(":")
+        src = head.split(">", 1)[0].upper()
+    if len(body) < 11 or body[0] != ":" or body[10] != ":":
+        return None
+    group = body[1:10].strip().upper()
+    if group not in groups:
+        return None
+    text = body[11:]
+    if "{" in text:
+        text = text.rsplit("{", 1)[0]
+    text = text.strip()
+    if not text or re.match(r"^(ack|rej)[A-Za-z0-9}]*$", text, re.I):
+        return None
+    return src, group, text
+
+
+def group_post(sender, group, text):
+    # neutral on purpose: a multi-state channel, not labelled from one station's point of view
+    return f"👥 **{group}** · {sender}: **{text[:200].replace('*', chr(92) + '*')}**"
+
+
 def run_onair(cfg, dry_run=False, log=print):
     if cfg["onair_lat"] is None or cfg["onair_lon"] is None:
         log("set ONAIR_LAT and ONAIR_LON (the circle's centre) in relay.env")
         return 2
     flt = f"r/{cfg['onair_lat']:.2f}/{cfg['onair_lon']:.2f}/{cfg['onair_km']:.0f}"
+    groups = cfg.get("groups") or set()
+    if groups and cfg.get("group_webhook"):
+        flt += " g/" + "/".join(sorted(groups))   # every message to our group names, worldwide
+    else:
+        groups = set()
+    group_seen = {}
     st = OnAir(cfg["onair_state"], cfg["onair_lora"])
     limiter, queue, cache = Limiter(cfg["onair_rate"]), [], {}
     place = lambda la, lo: nws_place(la, lo, cache)
@@ -1043,8 +1081,18 @@ def run_onair(cfg, dry_run=False, log=print):
             delay = 5
             while True:
                 for line in conn.read():
-                    if not line.startswith("#"):
-                        onair_step(line, cfg, st, queue, place=place)
+                    if line.startswith("#"):
+                        continue
+                    gm = group_msg(line, groups)
+                    if gm:
+                        k, now = (gm[0], gm[2].lower()), time.time()
+                        if now - group_seen.get(k, 0) > 1800:   # same sender+text: once per 30 min
+                            group_seen[k] = now
+                            post_discord(cfg["group_webhook"], group_post(*gm), dry_run,
+                                         username="NJ APRS group chat", log=log)
+                        if len(group_seen) > 2000:
+                            group_seen.clear()
+                    onair_step(line, cfg, st, queue, place=place)
                 while queue and limiter.ok():
                     post_discord(cfg["onair_webhook"], queue.pop(0), dry_run,
                                  username="NJ APRS on the air", log=log)
