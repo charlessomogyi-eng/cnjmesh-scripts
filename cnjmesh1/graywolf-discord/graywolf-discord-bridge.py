@@ -31,6 +31,9 @@ BLOCKLIST = {
     "MPAD", "UTC", "WXBOT", "QRX", "CQSRVR", "WLNK-1", "EMAIL-2", "SMSGTE",
 }
 HOTG_RE = re.compile(r"^(N:|CQ\s+|U\s+)?HOTG\b")
+# APRS auto-answer messages must begin "AA:" (APRS spec addendum 1.1; Kenwood radios add it
+# themselves). Drop them all, whatever follows, tolerating stray leading bytes (Dec 10).
+AA_RE = re.compile(r"^[^A-Za-z0-9]*AA:")
 TELEMETRY_SETUP = ("PARM.", "UNIT.", "UNITS.", "EQNS.", "BITS.")
 
 _paused = {"mtime": None, "calls": set()}
@@ -83,6 +86,8 @@ def is_noise(dest, text, source=""):
         return True
     inner = INNER_RE.search(text)
     body = (inner.group(1) if inner else text).strip().upper()
+    if AA_RE.match(body) or AA_RE.match(text.upper()):
+        return True
     # #APRSThursday group chatter (ANSRVR group HOTG, relayed as "N:HOTG ...") floods the channel every Thursday
     if HOTG_RE.match(body) or HOTG_RE.match(text.upper()):
         return True
