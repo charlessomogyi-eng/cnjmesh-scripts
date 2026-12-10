@@ -30,6 +30,7 @@ BLOCKLIST = {
     # exchanges, not conversation (Dec 6: MPAD, UTC flooding #aprs-rf-nj)
     "MPAD", "UTC", "WXBOT", "QRX", "CQSRVR", "WLNK-1", "EMAIL-2", "SMSGTE",
 }
+HOTG_RE = re.compile(r"^(N:|CQ\s+|U\s+)?HOTG\b")
 TELEMETRY_SETUP = ("PARM.", "UNIT.", "UNITS.", "EQNS.", "BITS.")
 
 _paused = {"mtime": None, "calls": set()}
@@ -82,6 +83,9 @@ def is_noise(dest, text, source=""):
         return True
     inner = INNER_RE.search(text)
     body = (inner.group(1) if inner else text).strip().upper()
+    # #APRSThursday group chatter (ANSRVR group HOTG, relayed as "N:HOTG ...") floods the channel every Thursday
+    if HOTG_RE.match(body) or HOTG_RE.match(text.upper()):
+        return True
     return dest.startswith("NWS") or body.startswith(TELEMETRY_SETUP)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%Y-%m-%dT%H:%M:%S")

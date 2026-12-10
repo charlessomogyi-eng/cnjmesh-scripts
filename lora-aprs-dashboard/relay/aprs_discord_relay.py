@@ -548,6 +548,9 @@ def rf_event(row, igate="K2GIA-10", blocklist=(), groups=()):
     # telemetry set-up messages a station sends to itself (PARM./UNIT./EQNS./BITS.)
     if text.upper().startswith(("PARM.", "UNIT.", "UNITS.", "EQNS.", "BITS.")) or sender == dest:
         return None
+    # #APRSThursday group chatter (ANSRVR group HOTG): too much volume (Charlie, Dec 9)
+    if re.match(r"^(N:|CQ\s+|U\s+)?HOTG\b", text, re.I):
+        return None
     # raw NWS statements (NWS_STMNT, NWS_WARN...): zone codes nobody reads (Charlie, Dec 6)
     if dest.startswith("NWS"):
         return None
