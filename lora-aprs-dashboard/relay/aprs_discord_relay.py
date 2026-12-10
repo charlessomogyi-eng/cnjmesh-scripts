@@ -210,13 +210,17 @@ class AprsIs:
 
 # ------------------------------------------------------------- Discord bit
 
-def post_discord(url, text, dry_run=False, username="NJ LoRa APRS relay", log=print):
+def post_discord(url, text, dry_run=False, username="NJ LoRa APRS relay", log=print, silent=False):
+    """silent: send as a Discord silent message (flag 1<<12, SUPPRESS_NOTIFICATIONS), so it
+    triggers no push or desktop alert for anyone. DISCORD_SILENT=0 in the env turns it off."""
     text = text[:1900]
     if dry_run or not url:
         log("---- DISCORD (dry run, not posted) ----\n" + text + "\n----")
         return True
-    body = json.dumps({"content": text, "username": username,
-                       "allowed_mentions": {"parse": []}}).encode()
+    payload = {"content": text, "username": username, "allowed_mentions": {"parse": []}}
+    if silent and os.environ.get("DISCORD_SILENT", "1") != "0":
+        payload["flags"] = 1 << 12
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(
         url, data=body, method="POST",
         headers={"Content-Type": "application/json", "User-Agent": USER_AGENT})
@@ -639,7 +643,8 @@ def run_rf(cfg, dry_run=False, log=print, status=webhook_status):
         if not limiter.ok():
             log("rate limit: dropped one post")
             return
-        ok = post_discord(hook_for(channel), text, dry_run, log=log)
+        ok = post_discord(hook_for(channel), text, dry_run, log=log,
+                          silent=channel in ("rf", "is"))
         if not dry_run and hook_for(channel):
             health.result(f"post-{channel}", ok,
                           f"posts to the {names[channel]} keep failing "

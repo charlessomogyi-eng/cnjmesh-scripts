@@ -15,6 +15,11 @@ DISCORD_WEBHOOK_INTERNET_NJAPRS = os.environ.get("DISCORD_WEBHOOK_INTERNET_NJAPR
 DISCORD_WEBHOOK_GROUP = os.environ.get("DISCORD_WEBHOOK_GROUP", "")
 GROUP_NAMES = {g.upper() for g in os.environ.get("GROUP_NAMES", "").split()}
 GRAYWOLF_DB          = "/var/lib/graywolf/graywolf.db"
+# Relay-channel posts go out as Discord "silent" messages (flag 1<<12, SUPPRESS_NOTIFICATIONS):
+# no push or desktop alert for anyone, whatever their notification settings (Dec 10).
+# DISCORD_SILENT=0 in .env turns it off. The tactical group channel is not silent.
+SUPPRESS_NOTIFICATIONS = 1 << 12
+SILENT_POSTS = os.environ.get("DISCORD_SILENT", "1") != "0"
 MAX_POSTS_PER_MINUTE = 20
 DEDUP_WINDOW         = 120
 # Same text from the same station again within this window is a retry (its
@@ -186,13 +191,13 @@ def format_db_message(row):
     return {"content": compact_post(icon, from_call, to_call, message, via)}, channel_type
 
 class WebhookPoster:
-    def __init__(self, url, name): self.url=url; self.name=name; self._post_times=[]
+    def __init__(self, url, name, silent=False): self.url=url; self.name=name; self.silent=silent and SILENT_POSTS; self._post_times=[]
     def _prune(self): cutoff=time.monotonic()-60; self._post_times=[t for t in self._post_times if t>cutoff]
     def _rate_limited(self): self._prune(); return len(self._post_times)>=MAX_POSTS_PER_MINUTE
     async def post(self, session, payload):
         if self._rate_limited(): log.warning("[%s] rate limit", self.name); return False
         try:
-            async with session.post(self.url, json=payload, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+            async with session.post(self.url, json=({**payload, "flags": SUPPRESS_NOTIFICATIONS} if self.silent else payload), timeout=aiohttp.ClientTimeout(total=10)) as resp:
                 if resp.status in (200,204): self._post_times.append(time.monotonic()); return True
                 elif resp.status==429: await asyncio.sleep((await resp.json()).get("retry_after",5)); return False
                 else: log.error("[%s] HTTP %d", self.name, resp.status); return False
@@ -271,11 +276,11 @@ async def poll_db(db_queue):
 
 async def run_bridge():
     if not DISCORD_WEBHOOK_RF or not DISCORD_WEBHOOK_INTERNET: log.error("Webhooks not set"); sys.exit(1)
-    poster_rf=WebhookPoster(DISCORD_WEBHOOK_RF,"aprs-rf-nj"); poster_is=WebhookPoster(DISCORD_WEBHOOK_INTERNET,"aprs-internet-nj")
+    poster_rf=WebhookPoster(DISCORD_WEBHOOK_RF,"aprs-rf-nj",silent=True); poster_is=WebhookPoster(DISCORD_WEBHOOK_INTERNET,"aprs-internet-nj",silent=True)
     # Extra copies of each post, one WebhookPoster per webhook that is set (each has its own rate limit).
-    mirrors_rf=[WebhookPoster(u,n) for u,n in ((DISCORD_WEBHOOK_RF_MESHCORE,"aprs-rf-nj-mc"),(DISCORD_WEBHOOK_RF_NJAPRS,"aprs-rf-njaprs")) if u]
+    mirrors_rf=[WebhookPoster(u,n,silent=True) for u,n in ((DISCORD_WEBHOOK_RF_MESHCORE,"aprs-rf-nj-mc"),(DISCORD_WEBHOOK_RF_NJAPRS,"aprs-rf-njaprs")) if u]
     poster_group=WebhookPoster(DISCORD_WEBHOOK_GROUP,"aprs-group") if DISCORD_WEBHOOK_GROUP and GROUP_NAMES else None
-    mirrors_is=[WebhookPoster(u,n) for u,n in ((DISCORD_WEBHOOK_INTERNET_MESHCORE,"aprs-internet-nj-mc"),(DISCORD_WEBHOOK_INTERNET_NJAPRS,"aprs-internet-njaprs")) if u]
+    mirrors_is=[WebhookPoster(u,n,silent=True) for u,n in ((DISCORD_WEBHOOK_INTERNET_MESHCORE,"aprs-internet-nj-mc"),(DISCORD_WEBHOOK_INTERNET_NJAPRS,"aprs-internet-njaprs")) if u]
     dedupe=DedupeCache(); queue=asyncio.Queue(); db_queue=asyncio.Queue()
     log.info("CNJ Mesh APRS -> Discord bridge starting")
     asyncio.create_task(tail_journal(queue)); asyncio.create_task(poll_db(db_queue))

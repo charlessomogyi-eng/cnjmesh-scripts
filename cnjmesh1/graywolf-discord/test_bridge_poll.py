@@ -80,7 +80,7 @@ class Mirrors(unittest.TestCase):
         import asyncio
         posts = []
         class FakePoster:
-            def __init__(self, url, name): self.url, self.name = url, name
+            def __init__(self, url, name, silent=False): self.url, self.name, self.silent = url, name, silent
             async def post(self, session, payload): posts.append((self.name, payload["content"])); return True
         class FakeSession:
             async def __aenter__(self): return self

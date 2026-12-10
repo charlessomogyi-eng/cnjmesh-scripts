@@ -671,3 +671,29 @@ class RfNoise(unittest.TestCase):
     def test_nws_statements_dropped(self):
         self.assertIsNone(r.rf_event(self.row(
             1, ":NWS_STMNT:071400z,Coastal Flood,NJZ006-104-106-108-NYZ072-074", sender="KB2EAR-13")))
+
+
+class SilentPostTests(unittest.TestCase):
+    """Relay-channel posts carry Discord's SUPPRESS_NOTIFICATIONS flag (1 << 12)."""
+
+    def _sent_body(self, **kw):
+        import io, json, os
+        from unittest import mock
+        import aprs_discord_relay as r
+        seen = {}
+        def fake_urlopen(req, timeout=0):
+            seen["body"] = json.loads(req.data)
+            return io.BytesIO(b"")
+        with mock.patch.object(r.urllib.request, "urlopen", fake_urlopen), \
+             mock.patch.dict(os.environ, kw.pop("env", {}), clear=False):
+            self.assertTrue(r.post_discord("https://example.invalid/hook", "hi", **kw))
+        return seen["body"]
+
+    def test_silent_post_sets_the_flag(self):
+        self.assertEqual(self._sent_body(silent=True)["flags"], 4096)
+
+    def test_normal_post_has_no_flag(self):
+        self.assertNotIn("flags", self._sent_body())
+
+    def test_discord_silent_zero_turns_it_off(self):
+        self.assertNotIn("flags", self._sent_body(silent=True, env={"DISCORD_SILENT": "0"}))
