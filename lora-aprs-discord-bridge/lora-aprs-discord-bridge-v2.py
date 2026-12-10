@@ -34,6 +34,11 @@ import aiohttp
 
 DISCORD_WEBHOOK_LORA          = os.environ.get("DISCORD_WEBHOOK_LORA", "")
 DISCORD_WEBHOOK_LORA_MESHCORE = os.environ.get("DISCORD_WEBHOOK_LORA_MESHCORE", "")
+# Posts go out as Discord "silent" messages (flag 1<<12, SUPPRESS_NOTIFICATIONS): no push or
+# desktop alert for anyone, whatever their notification settings (Dec 10).
+# DISCORD_SILENT=0 in the .env turns it off.
+SUPPRESS_NOTIFICATIONS = 1 << 12
+SILENT_POSTS = os.environ.get("DISCORD_SILENT", "1") != "0"
 
 SYSLOG_HOST = os.environ.get("SYSLOG_HOST", "0.0.0.0")
 SYSLOG_PORT = int(os.environ.get("SYSLOG_PORT", "1514"))
@@ -106,7 +111,7 @@ class WebhookPoster:
             log.warning("[%s] rate limit", self.name)
             return False
         try:
-            async with session.post(self.url, json=payload, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+            async with session.post(self.url, json=({**payload, "flags": SUPPRESS_NOTIFICATIONS} if SILENT_POSTS else payload), timeout=aiohttp.ClientTimeout(total=10)) as resp:
                 if resp.status in (200, 204):
                     self._post_times.append(time.monotonic())
                     return True
