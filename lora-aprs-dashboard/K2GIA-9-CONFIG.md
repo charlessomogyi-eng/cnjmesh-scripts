@@ -11,7 +11,7 @@ Status key: **[R]** recorded in these notes (NOTES.md Dec 9 19:07 entry), **[A]*
 | Beacon profiles | Smart Beacon active | off | [R] |
 | Beacon profiles | GPS Eco mode | off | [R] |
 | Beacon profiles | Mic-E | blank | [R] |
-| Beacon profiles | Path | WIDE1-1 | [R] |
+| Beacon profiles | Path | WRONG in the Dec 9 note (Charlie, Dec 11); real value not recorded. Earlier plans: WIDE1-1,WIDE2-1 or WIDE1-1,WIDE2-1,RFONLY,NOGATE | [?] |
 | Beacon profiles | Symbol, overlay, comment, Smart Beacon numbers (slow/fast speed, rates, turn angle, turn slope, min turn time) | | [?] |
 | Other / station | Disable GPS | on | [R] |
 | Other / station | Fixed beacon rate (nonSmartBeaconRate) | firmware default 15 min | [?] unconfirmed it was left default |
