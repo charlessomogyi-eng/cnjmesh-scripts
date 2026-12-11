@@ -109,10 +109,15 @@ INNER_RE = re.compile(r'::[^\s:]+\s*:(.+?)(?:\{[A-Z0-9]+\})?$')
 def is_aprs_message(comment):
     return bool(re.search(r"::[A-Z0-9\-]+\s*:", comment)) if comment else False
 
-def msg_key(sender, text):
+def msg_key(sender, text, to=""):
     """One dedupe key per message, whichever path it came by (packet log or message DB,
-    direct or via another digi): sender + text without the {msgid}."""
+    direct or via another digi): sender + text without the {msgid}. The addressee is
+    deliberately NOT part of it (a sender repeating one text to many callsigns is spam),
+    with one exception, a "73": it keys on the addressee too, so a "73" to two different
+    stations both post while a retry to the same station still collapses (Dec 10)."""
     t = re.sub(r'\{[A-Za-z0-9]{1,5}\}?"*$', '', (text or "").strip().strip('"')).strip().lower()
+    if re.match(r"^73s?\b", t) and len(t) <= 20:
+        return f"MSG:{(sender or '').upper()}>{(to or '').strip().upper()}:{t}"
     return f"MSG:{(sender or '').upper()}:{t}"
 
 def extract_inner(comment):
@@ -325,9 +330,9 @@ async def run_bridge():
                     continue
                 if fields["type"] == "third-party":
                     _inner_s, _inner_m = extract_inner(fields.get("comment",""))
-                    dedup_key = msg_key(_inner_s or fields['source'], _inner_m or fields.get('comment',''))
+                    dedup_key = msg_key(_inner_s or fields['source'], _inner_m or fields.get('comment',''), _a)
                 else:
-                    dedup_key = msg_key(fields['source'], fields.get('comment'))
+                    dedup_key = msg_key(fields['source'], fields.get('comment'), fields.get('dest'))
                 if dedupe.is_duplicate(dedup_key, DEDUP_WINDOW_MSG): continue
                 channel_type=classify_path(fields["path"])
                 payload=format_message(fields,channel_type)
@@ -343,7 +348,7 @@ async def run_bridge():
             while True:
                 row = await db_queue.get()
                 from_call=row[4]; to_call=row[5]; message=row[6] or ""
-                dedup_key = msg_key(from_call, message)
+                dedup_key = msg_key(from_call, message, to_call)
                 if dedupe.is_duplicate(dedup_key, DEDUP_WINDOW_MSG): continue
                 if from_call in BLOCKLIST or to_call in BLOCKLIST: continue
                 if is_paused(from_call, to_call): continue

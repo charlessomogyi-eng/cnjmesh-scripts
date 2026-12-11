@@ -124,5 +124,25 @@ class Mirrors(unittest.TestCase):
                                ("aprs-rf-nj-mc", "rf"), ("aprs-rf-njaprs", "rf")])
 
 
+
+class DedupeKey(unittest.TestCase):
+    """The relay's duplicate check ignores the addressee (a sender repeating one text to many
+    callsigns is spam), except for a "73", which keys on the addressee too (Dec 10)."""
+
+    def test_same_text_to_different_stations_is_one_message(self):
+        self.assertEqual(b.msg_key("K2GIA-1", "NJ APRS Discord: join", "KA2CZU"),
+                         b.msg_key("K2GIA-1", "NJ APRS Discord: join", "KB2KDC-1"))
+
+    def test_73_to_different_stations_are_separate(self):
+        self.assertNotEqual(b.msg_key("K2GIA-1", "73", "KA2CZU"), b.msg_key("K2GIA-1", "73", "KB2KDC-1"))
+        self.assertNotEqual(b.msg_key("K2GIA-1", "73 de K2GIA", "KA2CZU"), b.msg_key("K2GIA-1", "73 de K2GIA", "W2FA-7"))
+
+    def test_73_retry_to_the_same_station_still_collapses(self):
+        self.assertEqual(b.msg_key("K2GIA-1", "73{12", "KA2CZU"), b.msg_key("K2GIA-1", "73{13", "ka2czu "))
+
+    def test_long_text_starting_with_73_is_not_special(self):
+        t = "73 and also here is a long invitation to join"
+        self.assertEqual(b.msg_key("K2GIA-1", t, "KA2CZU"), b.msg_key("K2GIA-1", t, "W2FA-7"))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
