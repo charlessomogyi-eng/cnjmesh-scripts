@@ -18,7 +18,7 @@ Setup page left menu: Beaconing, Station, LoRa, Connectivity, Hardware, Telemetr
 | Beaconing, profiles | Smart Beacon active | off in all three (factory was on) | [C] |
 | Beaconing, profiles | GPS Eco mode | off | [S] |
 | Beaconing, profiles | Smart Beacon setting names | profile 1 "Human/Runner (Slow Speed)", profile 2 "Car/Motorcycle (Fast Speed)" style defaults, one profile "Bicycle (Mid Speed)"; the Smart Beacon numbers behind them were not shown | [S] |
-| Beaconing (section) | Path | WIDE1-1 (the factory default; Charlie says it is wrong, see NOTES.md Dec 11) | [S] |
+| Beaconing (section) | Path | WIDE1-1,WIDE2-1 per Charlie (Dec 11): he changed the factory WIDE1-1 before saving, after being told to keep WIDE1-1. The last photo of this page (6:58 PM) still shows the default WIDE1-1; no photo of the final value | [C] |
 | Beaconing (section) | Send comment after X beacons | 10 | [S] |
 | Beaconing (section) | Fixed beacon rate | 15 minutes | [S] |
 | Beaconing (section) | Standing update time | 15 minutes | [S] |
