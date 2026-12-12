@@ -101,6 +101,17 @@ Per-channel digipeater path (Pro); a **Direct RF range** map layer (line and dis
 Shows the text, the send time, a status chip ("Sent", attempts "6/6") and a four-stage bar: **QUEUED, DIGIPEATED, ACK, DELIVERED**. Below is a log: "Queued, waiting for the channel", "Sent, attempt N, via radio and APRS-IS", then "Waiting, for <call> to acknowledge, attempt N of 6, last try hh:mm:ss, gives up in m:ss". At the bottom, **RAW PACKET** with a **COPY** button. The Dec 12 test packet was `K2GIA-6>APSTKA,WIDE1-1,WIDE2-1::K2GIA-6  :test diplexer.{00` (tocall APSTKA = APRS Connect) [V].
 - DIGIPEATED lights only when the app hears its own packet repeated back; ACK needs the addressee to answer. Neither lit for a message to K2GIA-6, which is not on the air. That is expected for ACK; the missing DIGIPEATED is unexplained [?].
 
+## 8a. Group messages page (Settings > Messages > Groups; Charlie's screenshot, Dec 12 18:47)
+
+Title "Group messages". **Groups** card: "A message sent to a group's name reaches everyone listening for it. Switch a group off to stop hearing it; its room and history stay." Rows, each with an on/off toggle and a **>** arrow to the group's own page [V]:
+- ALL: Off. CQ: Off. QST: Off.
+- **NJAPRS: On · every channel** (added by Charlie at about 18:46 via Add a group).
+
+**Add a group** card: a text box with placeholder CLUBNAME and an **Add** button; "Letters and numbers, up to 9. Use the same name as everyone else in the group." Footer: "ALL, CQ and QST come with Yaesu radios. Over APRS-IS a group brings in messages from anywhere in the world, so you can choose to hear one on your radio only, from its page."
+- "every channel" means NJAPRS is heard on APRS-IS and on whichever radio channel is connected; the group's page can narrow it to the radio only [V page text, page itself not seen yet].
+- Groups are separate from the Message templates "NJAPRS" folder (section 8b), which only holds canned texts.
+- Where the NJAPRS conversation ("room") shows up in the Messages tab was not confirmed [?].
+
 ## 8b. Message templates page (Charlie's screenshot, Dec 12 18:43)
 
 Title "Message templates" with a back arrow. How he reached it was not stated; it is probably the button left of the message box in a conversation [?]. Canned messages are grouped; each group header has an **Edit** link. Seen (the top of the list is scrolled off, so earlier groups and templates are unknown [?]) [V]:
