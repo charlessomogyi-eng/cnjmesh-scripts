@@ -40,10 +40,10 @@ Top: **RECONNECT ALL** [V].
 | Field | Value now |
 |---|---|
 | Enabled | ON ("Transmits whenever beaconing is on") |
-| Callsign | K2GIA-6 |
+| Callsign | **K2GIA-7** (changed from K2GIA-6 by Charlie, Dec 12 18:29, so the TD-H9 sends as -7; it applies to every channel, including LoRa when it is switched back on) |
 | Symbol | House (QTH), overlay None (symbol cannot carry one) |
 | Beacon comment | via https://aprsconnect.com |
-| Other callsigns | K2GIA-9 (see below), "Add a callsign" to add more |
+| Other callsigns | K2GIA-9 (listed as "Receives only"); "Add a callsign" to add more. Plan: add K2GIA-6 with Acknowledge ON so messages to -6 still arrive |
 | Position | GPS selected (other chip: FIXED LOCATION) |
 | Location privacy | EXACT selected (other chips: 600 FT, 1 MI, 12 MI, 70 MI) |
 
