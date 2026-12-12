@@ -2985,3 +2985,7 @@ Charlie wants the 2 m relay (`#aprs-rf-nj` and `#aprs-internet-nj` pattern) in h
 ## 2026-12-07 (9:05 PM) — Turbo listen result; KPN9 to be repurposed
 - [S, Charlie] KPN9 has found **no Long Turbo nodes** in all the time it has listened (Nov 3 to Dec 7). The repo has no saved final node list from the 48-hour window; the Dec 3 screen read 0 nodes online but was taken 2 to 3 minutes after a restart, so Charlie's own report is the better evidence.
 - Charlie wants to repurpose KPN9 (Heltec V3, 2.8.2 d5f1619 Alpha, last seen at 10.0.0.27, router reservation confirmed). New role not decided. Ideas offered: Long Fast on 2.8 as an extra bench or listener node (KPN8 already does the Long Fast bench job), test node for Meshtastic STATIC IP mode, APRStastic gateway node (parked), MeshCore flash.
+
+## 2026-12-12 — Green TD-H9 (K2GIA-7) added to APRS Connect (from the LoRa APRS chat)
+
+Charlie added his first, green, TD-H9 as a Bluetooth LE TNC channel in APRS Connect Pro: connected, 4 received, 1 sent at 18:28; the LoRa K2GIA-9 channel is switched off (one BLE link at a time). A test message to K2GIA-1 showed Delivered and reached Graywolf over APRS-IS (#2m-aprs-internet-relay); 2 m RF delivery not yet proven. He changed the app's Station identity to K2GIA-7 so the radio goes out as -7. Updated `docs/aprs-2m-start-here.md`, `docs/td-h9-app-field-reference.md`, `known-issues.md`; the full APRS Connect reference and next steps are in `lora-aprs-dashboard/APRS-CONNECT.md`.

@@ -44,7 +44,7 @@ Tags: **[V]** verified from output, a file or a source read at the time; **[S]**
 | K2GIA | him, portable and voice |
 | **K2GIA-1** | home 2 m station on cnjmesh1: Graywolf (web UI port 8082), UV-5RM + Digirig, digipeater WIDE1-1 + iGate, 30 min beacon, 144.390, TX low, 30 s time-out |
 | K2GIA-5 | APRSdroid on his phone, internet (APRS-IS) only |
-| **K2GIA-7** | first TD-H9, mobile. **Dedicated APRS radio: do not reprogram or flash.** Apps: KISSLink, TD-H9 APRS Messenger (only one can hold Bluetooth at a time) |
+| **K2GIA-7** | first TD-H9, mobile. **Dedicated APRS radio: do not reprogram or flash.** Apps: KISSLink, TD-H9 APRS Messenger, **APRS Connect Pro** (added Dec 12; only one can hold Bluetooth at a time). It is the **green** TD-H9, BLE `TD-H9-7867(BLE)`, MAC A8:BE:13:BC:17:B0. In APRS Connect the app's own Station identity sets the on-air callsign for every radio; Charlie changed it to K2GIA-7 on Dec 12 18:29 so this radio goes out as -7. See `lora-aprs-dashboard/APRS-CONNECT.md` |
 | second TD-H9 | arriving **Tue Dec 1** [S]. No callsign-SSID chosen yet |
 | K2GIA-9, K2GIA-10 | LoRa APRS, 433 MHz (LoRa chat). K2GIA-1 cannot hear them |
 
@@ -126,7 +126,7 @@ A beginner primer ("aprs-connection-primer.md") was written Oct 8 in the chat "T
 
 - WLNK-1 (Winlink over APRS): reported down Nov 4 [S]; test it.
 - Weekly check-in nets: `docs/aprs-bulletins-and-bridging-reference.md`.
-- **APRS Connect** app: the developer posted Nov 25 that Android Auto was approved [S]. Free over APRS-IS, paid tier for radios. Give it its own SSID.
+- **APRS Connect** app: the developer posted Nov 25 that Android Auto was approved [S]. Free over APRS-IS, paid tier (Pro) for radios. **Dec 12: the green TD-H9 (K2GIA-7) is added as a Bluetooth LE TNC channel (connected, 4 received, 1 sent) [V, Charlie's screenshots]; the LoRa K2GIA-9 channel was switched off because only one BLE link is live. Whether a 2 m message goes out over the radio (not just APRS-IS) is still unproven: an RF-only `test 2m` to K2GIA-1 with a Discord check in #2m-aprs-rf-relay is the next step.** Everything about the app (menus, options, our settings, next steps) is in `lora-aprs-dashboard/APRS-CONNECT.md`. Pro trial ends about Dec 15.
 - APRStastic (Meshtastic to APRS gateway): needs a spare node.
 - Ramble and PocketCHIRP: optional, no commitment.
 

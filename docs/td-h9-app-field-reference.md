@@ -112,10 +112,19 @@ Service shortcuts available: **WHO-IS** (query), **Path test**, **App group**, *
 
 ---
 
+## Third app: APRS Connect Pro (added Dec 12 2026)
+
+APRS Connect (aprsconnect.com, Android, Pro for radio channels) also connects to the TD-H9 as a **Bluetooth LE TNC** channel; it is on the app's supported-device list. Charlie's setup [V, his screenshots]: Radio > Add channel > Bluetooth LE TNC > CHOOSE > `TD-H9-7867(BLE)` (MAC A8:BE:13:BC:17:B0), name "APRS 2m K2GIA-7 (green TD-H9)", Protocol Automatic, KISS port 0, path Same as the station (WIDE1-1,WIDE2-1). The channel connected right away; no pairing step. The app does not send a transmit delay to a TD-H9 (the radio's own APRS menu sets it) and shows no Send TNC parameters toggle for it. Per the app's docs the radio's menu needs APRS Switch on with the callsign and SSID and **Advanced Set > APRS RX CH** set to CH-A or CH-B (off from the factory; not confirmed on this radio).
+- **The app, not the radio, sets the on-air callsign.** Charlie changed APRS Connect's Station identity to K2GIA-7 so messages go out as -7.
+- Close KISSLink and TD-H9 APRS Messenger first (one BLE link).
+- Full menus, options and next steps: `lora-aprs-dashboard/APRS-CONNECT.md`.
+
+---
+
 ## Field troubleshooting quick-hits
 - **Nothing shows up in BLE scan**: get physically closer to the powered-on TD-H9 (BLE range is short); set the BLE filter to `H9` to cut noise from other nearby BLE devices (mesh nodes, earbuds, etc. will otherwise flood the list).
 - **Message sent but never ACKs**: check Setup/Settings SSID field first — a wrong SSID means the packet's source callsign is wrong, which can cause silent failures. Also possible: real RF conditions, digipeater unavailable, or (less likely) a message-ID collision if retrying the exact same text right after a failed send.
-- **Only one app can hold the BLE connection to the TD-H9 at a time.** Disconnect in one app before connecting in the other.
+- **Only one app can hold the BLE connection to the TD-H9 at a time** (KISSLink, TD-H9 APRS Messenger, APRS Connect). Disconnect in one app before connecting in another.
 - **Static/hiss on the radio itself when powered on**: check Squelch Level in the TD-H9's own radio menu — should be `1`. If it reads `0`, that's fully open squelch (passes all noise) and is not a fault.
 
 
