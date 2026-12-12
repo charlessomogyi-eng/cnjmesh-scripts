@@ -29,7 +29,7 @@ The repo is the source of truth: `charlessomogyi-eng/cnjmesh-scripts`, folder `l
 2. QRX cleanup (CLR, optional RLY ALL, SET IDENT).
 3. Diplexer checks (section 0).
 4. Graywolf: make sure the APRS-IS filter includes `g/NJAPRS`; add a KISS entry below GPS; try a CA2RXU-15 `?HFR W 1000`; Graywolf IS to RF rule "Message Dest NJAPRS" in simulation first (loop and duplicate behavior unverified); Graywolf 0.14.14 upgrade (Mic-E fix; re-check the bridge after).
-5. APRS Connect radio hookups for the TD-H9 (Pro trial ends about Dec 15); Charlie does not want APRS Connect or his phone sending K2GIA-9's position.
+5. APRS Connect: -9 is hooked up and tested (Dec 12). Next: add the TD-H9 (K2GIA-7, BLE name TD-H9-7867) as a second radio channel; steps and caveats are in `APRS-CONNECT.md` section 9 (only ONE Bluetooth link is live at a time, so -9 and the TD-H9 can't both be connected). Pro trial ends about Dec 15. Charlie does not want APRS Connect or his phone sending K2GIA-9's position. Read `APRS-CONNECT.md` for every menu and setting instead of asking for screenshots.
 6. Waiting on others: the GCARC talk date; the NA7Q APRSdroid BLE pairing; a diagnosis of the 14:09 split-message case.
 6a. Marine forecast feed (Dec 12): Rick KD2ETU (Discord bluetmr, repo github.com/rheiss/aprs_nynj_marinewx) hosts it all himself; DONE Dec 12 16:45-16:58: channel `#nj-ny-marine-weather` made and webhook DMed to Rick (silent flag suggested as optional; "post only on change" not asked) (was planned as `#nj-marine-weather`) (topic: "NWS coastal marine forecast, NY Harbor to Cape May. Unofficial, check weather.gov/marine. Fed by bluetmr (KD2ETU)."), gives him Manage Webhooks on that channel, and asks for silent posts, at most one or two a day, and post only on change. Details in the Dec 12 NOTES.md entries.
 6b. Items that lived only in the old chat (nothing here is the text of any draft or callsign list):
@@ -62,7 +62,7 @@ Charlie (K2GIA), Kendall Park NJ, General class. Goal: make New Jersey as busy w
 
 ## 4. What is in `lora-aprs-dashboard/`
 
-`app/` dashboard; `relay/` one-way APRS to Discord relay (modes forecast, rf, onair, watchdog, listen; see `relay/README.md`); `deploy/`; `discord/daily-tidbits.md`; `tests/`; `NOTES.md` running log; `K2GIA-9-CONFIG.md` every field of -9's setup page; `K2GIA-10-CONSOLE-REFERENCE.md` (written for 3.2.4, K2GIA-10 now runs V4.0.4); `LORA-APRS-START-GUIDE.md`, `INSTALL.md`, `README.md`. Relay config (webhooks, ONAIR town centre) lives only in `relay.env` on the Pis.
+`app/` dashboard; `relay/` one-way APRS to Discord relay (modes forecast, rf, onair, watchdog, listen; see `relay/README.md`); `deploy/`; `discord/daily-tidbits.md`; `tests/`; `NOTES.md` running log; `K2GIA-9-CONFIG.md` every field of -9's setup page; `APRS-CONNECT.md` every APRS Connect screen, option and our settings; `K2GIA-10-CONSOLE-REFERENCE.md` (written for 3.2.4, K2GIA-10 now runs V4.0.4); `LORA-APRS-START-GUIDE.md`, `INSTALL.md`, `README.md`. Relay config (webhooks, ONAIR town centre) lives only in `relay.env` on the Pis.
 
 ## 5. Lessons already learned
 

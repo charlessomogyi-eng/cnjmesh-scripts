@@ -1,0 +1,139 @@
+# APRS Connect: how Charlie has it set up and how to drive it
+
+Written Dec 12 2026 so nobody has to send screenshots again. Read this file first, then say which screen you are on. Everything below was seen on Charlie's Android phone, app by AxelStack LLC (aprsconnect.com, closed source). Official docs: `https://aprsconnect.com/docs/` (pages used: `ble-tnc`, `messaging`, `beaconing`) and `https://aprsconnect.com/features`.
+
+Tags: **[V]** seen on a screenshot or read from the docs or source at the time; **[S]** Charlie said it; **[?]** not confirmed.
+
+Cost: free over APRS-IS. **Pro ($3.99/mo) is needed for radio channels.** Charlie owns Pro and can cancel; his trial or first month ran to about Dec 15 [S].
+
+## 1. How the app is laid out
+
+- Bottom tab bar: **Messages** and **Radio** are confirmed [V]. Other tabs were not looked at [?].
+- **Settings**: tap the **^ chevron just above the bottom bar** to open the menu, then the **gear** [V]. Settings has a search box at the top: typing a word (for example "other callsigns") jumps to the right page [V].
+- Do not confuse the **Messages tab** (your conversations) with **Settings > Messages** (the routing and retry options). This mix-up cost an hour on Dec 12.
+- **Radio tab = live status and the channel list. Settings > Radio > Station identity = who you are on air.** Two different places.
+
+## 2. Messages tab (home)
+
+- Two status pills: **RF** (grey when no radio channel is connected) and **IS** (green when APRS-IS is connected) [V].
+- Banner "Beaconing is off" shows while the master switch is off [V].
+- Filter chip "7 of 9 types" [V].
+- Tap a conversation to open it. Tap a sent message to open **Message detail** (section 8).
+- There is no `⋯` menu visible when messaging K2GIA-6 (himself) [V]. The docs mention "Message as <call>" in an ordinary conversation's `⋯` menu [V docs]; not seen on a real conversation yet [?].
+
+## 3. Radio tab
+
+Top: **RECONNECT ALL** [V].
+- **Beaconing** master switch: "starts every enabled beacon below". **Currently OFF, keep it OFF** (Charlie does not want the phone sending a position over LoRa) [V][S].
+- **Run in the background**: ON [V].
+- **Beacon now**: button **SEND** sends the Station beacon immediately. **Do not tap it.** On Dec 12 17:39 it sent one beacon to APRS-IS and one over LoRa with the phone's GPS position [V].
+- **Channels** list (each row shows state, counters, and a **BEACON** button that is also a manual send, do not tap):
+  - APRS-IS: CONNECTED, noam.aprs2.net:14580, buttons RECONNECT and BEACON [V].
+  - "APRS Lora K2GIA-9": Bluetooth LE TNC, CONNECTED (section 5) [V].
+- **Beacons** list:
+  - Station beacon: K2GIA-6, position, smart rate, GPS, its own toggle ON (held back by the master switch) [V].
+  - Emergency distress beacon: Off [V].
+- **Add channel** button opens the channel type list (Bluetooth LE TNC is the one we use).
+
+## 4. Settings > Radio > Station identity
+
+| Field | Value now |
+|---|---|
+| Enabled | ON ("Transmits whenever beaconing is on") |
+| Callsign | K2GIA-6 |
+| Symbol | House (QTH), overlay None (symbol cannot carry one) |
+| Beacon comment | via https://aprsconnect.com |
+| Other callsigns | K2GIA-9 (see below), "Add a callsign" to add more |
+| Position | GPS selected (other chip: FIXED LOCATION) |
+| Location privacy | EXACT selected (other chips: 600 FT, 1 MI, 12 MI, 70 MI) |
+
+**Other callsign page (K2GIA-9):** Acknowledge messages OFF, Merge conversations OFF, no save button, red **REMOVE THIS CALLSIGN** at the bottom [V]. "Other callsigns" only **receive and ack**; they never beacon and never show on the map [V docs]. To **send as** another callsign you need the conversation `⋯` menu "Message as <call>" (unmerged) or "Sending as <call>. Change" (merged) [V docs, not tried].
+
+**Key fact: the app, not the radio, decides the on-air callsign.** In KISS the app builds the whole AX.25 frame, so everything we send through -9 goes out as K2GIA-6 with the app's path. The tracker's own callsign/path fields only apply to the tracker's own beacons. Checked in the CA2RXU tracker source (only KISS Data frames, command 0, are transmitted; TNC parameter frames are ignored) and proven on air: APRSdroid went out as -5 through -9, and APRS Connect as -6 [V].
+
+## 5. Bluetooth LE TNC channel (Radio > Add channel > Bluetooth LE TNC)
+
+Fields on the add page, top to bottom [V]:
+1. **Off / On** state ("No device chosen" until you pick one).
+2. **Name** (default "Bluetooth LE TNC"). The name changed by itself after the device was chosen on Dec 12; check it and rename after choosing.
+3. **Bluetooth device**: "No device chosen yet", button **CHOOSE**. Scan runs about 20 s; **SCAN** rescans; **CHANGE** later. The scan list tags probable TNCs "LIKELY TNC". Phones below Android 12 need Location on.
+4. **Protocol**: Automatic (default) / KISS / Plain text. Automatic = KISS if the device offers the standard BLE KISS service, otherwise plain text. Plain text is for LoRa trackers set to TNC2 and adds a **Line ending** setting (Newline default, None).
+5. **Send TNC parameters**: ON by default ("Transmit delay and timing are sent when the link connects"). Harmless on the CA2RXU tracker (it ignores them).
+6. **Transmit delay**: 200 / 300 / 500 / 700 / 1000 ms (we use 300). Hidden for Plain text.
+7. **KISS port**: 0 (change only if several radios sit behind one link).
+8. **Path on this channel**: **Same as the station** (selected) / None / Its own path. Per-channel digipeater path is a Pro feature.
+9. At the bottom of the channel page: **Diagnostics** section with connection details (use it when a channel will not connect).
+
+**Our LoRa channel:** name "APRS Lora K2GIA-9", device LoRaTracker9 (CA2RXU V4.0.2, BLE MAC F0:24:F9:92:B8:4A), Protocol Automatic, Send TNC parameters on, 300 ms, KISS port 0, path Same as the station = **WIDE1-1,WIDE2-1** [V]. **Decision (Charlie, Dec 12): the LoRa path stays WIDE1-1,WIDE2-1. Do not suggest WIDE1-1 only.** Channel shows CONNECTED.
+
+**One Bluetooth link at a time (docs):** only one BLE link is live. Choosing a device stands down any other BLE channel. A BLE channel can run alongside a Bluetooth Classic channel. A BLE device that is already connected to another app (Ramble, KISSLink, the TD-H9 Messenger) stops advertising and will not show in the scan: disconnect it there or power-cycle the radio [V docs].
+
+## 6. Settings > Messages (every option, current choice in bold)
+
+| Section | Options |
+|---|---|
+| Notifications | **On** |
+| Missed messages | **On** |
+| Group a station's SSIDs | **On** |
+| Show messages in parts as one | **On** |
+| Groups (listen list, names up to 9 letters/digits) | ALL, CQ, QST all **off**. NJAPRS can be added (an APRS group is just an addressee name) |
+| Message number | **Reply-ack** `{A7}` (reply carries the ack, no separate ack) / Numbered `{A7` (older form, use it if a station shows a stray brace) / No number (stops at Sent, nothing retried) |
+| Long messages | **Off** (split at 67 characters) / Automatic (only to stations that sent you a long message) / Always (up to 200 characters) |
+| Retry interval | 10 s / **30 s** / 60 s (each retry waits one more interval than the last, up to 5 min, plus up to 5 s random) |
+| Attempts | 3 / **6** / 10 (last attempt about 8 minutes after the first) |
+| **Where messages go** (GLOBAL, all channels, not per message) | **All channels** (every copy on the radio and APRS-IS at once) / RF first (all attempts on the radio, then the same schedule over APRS-IS) / APRS-IS first / RF only (never APRS-IS; with no radio connected, messages wait) / APRS-IS only |
+| **Send via** (which channels count on each side) | **EVERYWHERE** (every connected channel, including ones added later) / APRS-IS / APRS LORA K2GIA-9 (one chip per channel). Chips can be combined |
+| Retry when heard | **Ask each time** / Always / Never (a message that ran out of retries can wait for its station to be heard again; up to three tries over two weeks) |
+
+Notes:
+- "Where messages go" is the setting we flipped to RF only for the diplexer test and back to All channels afterward. Changing it affects everything you send, not just -9.
+- On Dec 12 the message detail still said "via radio and APRS-IS" for every attempt while RF only was selected. Either the label is generic or the setting had not applied [?]. The RSSI rows in the dashboard prove the packets went over the air either way.
+
+## 7. What's new / extras noted (not all used)
+
+Per-channel digipeater path (Pro); a **Direct RF range** map layer (line and distance to every station your radio heard direct); reply from the notification; Android Auto read-aloud (approved Nov 25 [S]); group messages (Settings > Messages > Groups or the + on Messages). Not useful on LoRa SF12: Send files by radio (up to 1.44 MB), packet terminal [V].
+
+## 8. Message detail screen (tap a sent message)
+
+Shows the text, the send time, a status chip ("Sent", attempts "6/6") and a four-stage bar: **QUEUED, DIGIPEATED, ACK, DELIVERED**. Below is a log: "Queued, waiting for the channel", "Sent, attempt N, via radio and APRS-IS", then "Waiting, for <call> to acknowledge, attempt N of 6, last try hh:mm:ss, gives up in m:ss". At the bottom, **RAW PACKET** with a **COPY** button. The Dec 12 test packet was `K2GIA-6>APSTKA,WIDE1-1,WIDE2-1::K2GIA-6  :test diplexer.{00` (tocall APSTKA = APRS Connect) [V].
+- DIGIPEATED lights only when the app hears its own packet repeated back; ACK needs the addressee to answer. Neither lit for a message to K2GIA-6, which is not on the air. That is expected for ACK; the missing DIGIPEATED is unexplained [?].
+
+## 9. TidRadio TD-H9 (K2GIA-7) as a second radio channel
+
+From the APRS Connect `ble-tnc` doc [V docs]: the TD-H9 is a supported device. It uses its own Bluetooth service (the repo's `docs/td-h9-app-field-reference.md` records it as AF00, TX characteristic AF01 write-without-response, RX AF02 notify), so there is no pairing step. The maker's app must be closed first, because the radio accepts one Bluetooth connection at a time. The browser build does not support the TD-H9; the Android and Windows apps do.
+
+Radio side (menu **APRS**), from the docs [V docs]:
+- **APRS Switch**: on, with the callsign and SSID entered.
+- **Advanced Set > APRS RX CH**: set to CH-A or CH-B, whichever holds 144.390. **Off from the factory; while off the channel shows 0 received.** Whether Charlie's radio has this set is not recorded in the repo [?].
+- **Transmit delay is NOT sent to the TD-H9** (set it in the radio's APRS menu). Leave Send TNC parameters as is; it does nothing here.
+- Last recorded radio state (Aug to Nov): GPS site type, Timed Beacon on, PTT Linkage off (both on stops timed beacons), squelch 1 (squelch 0 gave hiss), firmware V1.0.32 radio / V1.0.15 APRS as of Aug (1.0.38 offered, undecided). Bluetooth name to pick in the scan: `TD-H9-7867(BLE)` (the **(BLE)** suffix is the data one, not the headset one).
+
+In APRS Connect, add the channel like section 5: Radio > Add channel > Bluetooth LE TNC > CHOOSE > `TD-H9-7867(BLE)`, Protocol Automatic (if it connects but nothing sends, try KISS), name it e.g. "APRS 2m K2GIA-7", path Same as the station (WIDE1-1,WIDE2-1, same as the radio's own path). Then add **K2GIA-7** under Settings > Radio > Station identity > Other callsigns (Acknowledge off, Merge off) so replies addressed to -7 are accepted.
+
+**Two radios, one live link.** Because only one BLE link is live, the LoRa channel (-9) and the 2 m channel (TD-H9) cannot both be connected at once on the phone. Pick one in Radio, and expect the other to show disconnected. With both channels ticked in Send via and only one live, "All channels" simply uses the one that is connected plus APRS-IS. [V docs, behavior on this phone not yet tested]
+
+Also: KISSLink and TD-H9 APRS Messenger cannot run at the same time as APRS Connect on the TD-H9 (one Bluetooth link). The radio's own timed beacon keeps working whether or not the app is connected.
+
+## 10. How to prove a radio channel works (no screenshots needed)
+
+1. In Settings > Messages set **Where messages go** to RF only (temporary).
+2. Open a conversation with a callsign that is not on the air (K2GIA-6 is fine), send `test diplexer`. The app retries up to 6 times.
+3. **cnjmesh3**, finishes on its own. A row with sender K2GIA-6 and an RSSI means K2GIA-10 heard it over LoRa:
+```
+sudo python3 -c "import sqlite3,time;d=sqlite3.connect('/var/lib/lora-aprs-dashboard/lora-aprs.db');[print(r) for r in d.execute('select datetime(ts,\'unixepoch\',\'-5 hours\'),sender,rssi,snr,info from packets where kind=\'rx\' and ts>?',(time.time()-3600,))]"
+```
+4. Set Where messages go back to **All channels**.
+
+For a 2 m channel the same idea works with Graywolf on cnjmesh1 (K2GIA-1 hears the TD-H9) or aprs.fi.
+
+## 11. Result log
+
+- Dec 12 17:56 to 18:04: six attempts of `test diplexer`, four heard by K2GIA-10 at -55 dBm, SNR about 10 (garage whip K2GIA-9 to the roof GP-3 through the CF-416A UHF port). Diplexer receive test passed. No ACK (nobody to ack) [V].
+
+## 12. Things we have not found out [?]
+
+- Whether Settings has more pages beyond Radio and Messages (other tabs unvisited).
+- What the `⋯` menu in a real conversation offers, and whether "Message as K2GIA-9" is usable.
+- Why RF only still showed "via radio and APRS-IS".
+- How to move a single beacon off a channel (the docs give no label).
+- How the app behaves when the LoRa and 2 m BLE channels are both defined (section 9).
