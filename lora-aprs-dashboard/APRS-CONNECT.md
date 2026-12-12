@@ -101,6 +101,24 @@ Per-channel digipeater path (Pro); a **Direct RF range** map layer (line and dis
 Shows the text, the send time, a status chip ("Sent", attempts "6/6") and a four-stage bar: **QUEUED, DIGIPEATED, ACK, DELIVERED**. Below is a log: "Queued, waiting for the channel", "Sent, attempt N, via radio and APRS-IS", then "Waiting, for <call> to acknowledge, attempt N of 6, last try hh:mm:ss, gives up in m:ss". At the bottom, **RAW PACKET** with a **COPY** button. The Dec 12 test packet was `K2GIA-6>APSTKA,WIDE1-1,WIDE2-1::K2GIA-6  :test diplexer.{00` (tocall APSTKA = APRS Connect) [V].
 - DIGIPEATED lights only when the app hears its own packet repeated back; ACK needs the addressee to answer. Neither lit for a message to K2GIA-6, which is not on the air. That is expected for ACK; the missing DIGIPEATED is unexplained [?].
 
+## 8b. Message templates page (Charlie's screenshot, Dec 12 18:43)
+
+Title "Message templates" with a back arrow. How he reached it was not stated; it is probably the button left of the message box in a conversation [?]. Canned messages are grouped; each group header has an **Edit** link. Seen (the top of the list is scrolled off, so earlier groups and templates are unknown [?]) [V]:
+
+| Group | Template name | Text |
+|---|---|---|
+| (a group above NETS, name not seen) | Packing up | `Packing up, off the air in 15. Thanks all` |
+| NETS | Net check-in | `Checking in from …` |
+| NETS | Checking out | `Checking out of the net, 73` |
+| EMERGENCY | I am OK | `I am OK. No assistance needed. Location in my beacon` |
+| EMERGENCY | Delayed but safe | `Delayed but safe. Do not send help. Will update` |
+| EMERGENCY | Need assistance | `Need assistance at my beaconed position. Not life threatening` |
+| **NJAPRS** (Charlie's own group, no templates yet) | none | |
+
+- The NJAPRS group card is in edit mode: **GROUP NAME** field (NJAPRS) and buttons **Done**, **Move up**, **Delete group**.
+- Bottom buttons: **Add a template**, **Add a group**, **Restore defaults**, and a **Learn more** link.
+- Heads-up: the EMERGENCY texts say the location is in your beacon. Beaconing is OFF on Charlie's phone, so they would not point anywhere. They are only sent when tapped.
+
 ## 9. TidRadio TD-H9 (K2GIA-7) as a second radio channel
 
 From the APRS Connect `ble-tnc` doc [V docs]: the TD-H9 is a supported device. It uses its own Bluetooth service (the repo's `docs/td-h9-app-field-reference.md` records it as AF00, TX characteristic AF01 write-without-response, RX AF02 notify), so there is no pairing step. The maker's app must be closed first, because the radio accepts one Bluetooth connection at a time. The browser build does not support the TD-H9; the Android and Windows apps do.
@@ -153,7 +171,7 @@ For a 2 m channel the same idea works with Graywolf on cnjmesh1 (K2GIA-1 hears t
 - How to move a single beacon off a channel (the docs give no label).
 - How the app behaves when the LoRa and 2 m BLE channels are both defined (section 9).
 - Whether the app stands one BLE channel down by itself when another is turned on (Charlie turned the LoRa one off by hand).
-- What the conversation `⋯` menu and the button left of the message box contain.
+- What the conversation `⋯` menu contains, and whether the button left of the message box is the Message templates page (section 8b).
 - Whether a per-channel callsign setting exists anywhere in the app.
 
 ## 13. Next steps for the TD-H9 / APRS Connect (as of Dec 12 18:33)
