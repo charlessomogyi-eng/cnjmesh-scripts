@@ -143,13 +143,22 @@ def format_path_human(path_str):
     filtered = [p for p in parts if p not in ('TCPIP','RFONLY','NOGATE','qAC','qAR','qAO','qAS','WIDE1-1','WIDE2-1','WIDE2')]
     return " -> ".join(filtered) if filtered else "APRS-IS"
 
-def compact_post(icon, frm, to, msg, via):
+def looks_gated(raw="", via=""):
+    """True when a packet heard on RF is really an internet message an iGate put on the
+    air (Dec 12: Puerto Rico chat appeared in the RF channel). Third-party packets carry
+    ':}' then the original header, whose path has TCPIP."""
+    raw = raw or ""; via = via or ""
+    return ":}" in raw or "TCPIP" in raw.upper() or "TCPIP" in via.upper()
+
+def compact_post(icon, frm, to, msg, via, gated=False):
     """One line + a small grey line (Dec 9, Charlie): all four labels kept, local time
-    in the footer because Discord only stamps the first post of a run."""
+    in the footer because Discord only stamps the first post of a run. gated=True adds
+    "gated from internet" (Dec 12) so it does not read as a station heard directly."""
     t = datetime.now().strftime("%-I:%M %p")   # Pi local time (America/New_York)
     m = (msg or '').strip()[:200].replace("*", "\\*")
+    tag = " \u00b7 gated from internet" if gated else ""
     return (f"{icon} From: {frm} \u00b7 To: {to} \u00b7 Msg: **{m}**\n"
-            f"-# Via: {via} \u00b7 {t}")
+            f"-# Via: {via}{tag} \u00b7 {t}")
 
 def format_message(fields, channel_type):
     icon  = "\U0001f4fb" if channel_type == "rf" else "\U0001f310"   # 📻 2 m RF (matches #whos-on-the-air-nj)
@@ -182,7 +191,8 @@ def format_message(fields, channel_type):
     addressee = addressee_match.group(1).strip() if addressee_match else fields.get("dest","")
     via = format_path_human(path)
     if channel_type == "rf" and is_direct_rf(path): via = "Direct"
-    return {"content": compact_post(icon, display_from, addressee, message, via)}
+    return {"content": compact_post(icon, display_from, addressee, message, via,
+                                    gated=(ptype == "third-party" and channel_type == "rf"))}
 
 def format_db_message(row):
     from_call = row[4]; to_call = row[5]; message = row[6] or ""; source = row[14] or ""; path = row[16] or ""
@@ -193,7 +203,12 @@ def format_db_message(row):
     else:
         icon = "\U0001f4fb"; label = "2 m RF Message"; channel_type = "rf"
     via = format_path_human(path) if path else ("APRS-IS" if source == "is" else "RF")
-    return {"content": compact_post(icon, from_call, to_call, message, via)}, channel_type
+    try: raw = row["raw_tnc2"] or ""
+    except (IndexError, KeyError): raw = ""
+    try: via_col = row["via"] or ""
+    except (IndexError, KeyError): via_col = ""
+    gated = channel_type == "rf" and looks_gated(raw, via_col)
+    return {"content": compact_post(icon, from_call, to_call, message, via, gated=gated)}, channel_type
 
 class WebhookPoster:
     def __init__(self, url, name, silent=False): self.url=url; self.name=name; self.silent=silent and SILENT_POSTS; self._post_times=[]

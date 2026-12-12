@@ -144,5 +144,44 @@ class DedupeKey(unittest.TestCase):
         t = "73 and also here is a long invitation to join"
         self.assertEqual(b.msg_key("K2GIA-1", t, "KA2CZU"), b.msg_key("K2GIA-1", t, "W2FA-7"))
 
+class GatedTag(unittest.TestCase):
+    """Dec 12: internet messages an iGate put on 2 m get a 'gated from internet' tag."""
+    def setUp(self):
+        self.c = sqlite3.connect(":memory:"); self.c.row_factory = sqlite3.Row; self.c.execute(SCHEMA)
+
+    def row(self, source="rf", path="KB2EAR-1* WIDE2", raw="", via=""):
+        self.c.execute("INSERT INTO messages (direction, from_call, to_call, text, source, path, via, raw_tnc2) VALUES (?,?,?,?,?,?,?,?)",
+                       ("in", "WP4NVX", "KP4LB-7", "Nitido mi hermano", source, path, via, raw))
+        return self.c.execute("SELECT * FROM messages ORDER BY id DESC LIMIT 1").fetchone()
+
+    def test_third_party_raw_gets_tag(self):
+        r = self.row(raw="KB2EAR-1>APRS,WIDE2-1:}WP4NVX>APRS,TCPIP,KB2EAR-1*::KP4LB-7 :Nitido mi hermano")
+        payload, ch = b.format_db_message(r)
+        self.assertEqual(ch, "rf"); self.assertIn("gated from internet", payload["content"])
+
+    def test_plain_rf_message_has_no_tag(self):
+        r = self.row(raw="W2ZQ>APRS,WIDE1-1:KD3ABC>APRS::K2GIA-1 :hello")
+        payload, ch = b.format_db_message(r)
+        self.assertNotIn("gated", payload["content"])
+
+    def test_missing_raw_has_no_tag(self):
+        payload, ch = b.format_db_message(self.row())
+        self.assertNotIn("gated", payload["content"])
+
+    def test_internet_channel_post_has_no_tag(self):
+        r = self.row(source="is", path="", raw="x>APRS,TCPIP*:y")
+        payload, ch = b.format_db_message(r)
+        self.assertEqual(ch, "internet"); self.assertNotIn("gated", payload["content"])
+
+    def test_journal_third_party_on_rf_gets_tag(self):
+        f = {"type": "third-party", "source": "KB2EAR-1", "dest": "APRS", "path": "KB2EAR-1* WIDE2",
+             "comment": "WP4NVX>APRS,TCPIP,KB2EAR-1*::KP4LB-7 :Desde El Coqui, Salinas PR"}
+        out = b.format_message(f, "rf")["content"]
+        self.assertIn("gated from internet", out); self.assertIn("From: WP4NVX", out)
+
+    def test_plain_message_on_rf_has_no_tag(self):
+        f = {"type": "message", "source": "KD3ABC", "dest": "K2GIA-1", "path": "W2ZQ*", "comment": "hello there"}
+        self.assertNotIn("gated", b.format_message(f, "rf")["content"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
