@@ -10,7 +10,7 @@ The repo is the source of truth: `charlessomogyi-eng/cnjmesh-scripts`, folder `l
 - Public site `aprs.cnjmesh.me` ("NJ APRS, who's on the air") is a Leaflet map. It has an "iGates & digis" layer that is unticked by default, so iGates such as K2GIA-10 are hidden until it is ticked.
 
 **Installed and live:** relay posts as Discord silent messages (all seven relay channels, Dec 10 18:06); broader "AA:" auto-answer filter and the HOTG (#APRSThursday) filter on both relays; NJAPRS group chat (APRS-IS `g/NJAPRS` into #njaprs-group-chat, works end to end since Dec 9 13:41); the compact message format; shared dedupe key (sender + text, 30 min).
-**Pushed but NOT installed (one install covers both):** (a) the "73" dedupe exception for the 2 m bridge (text starting 73 and 20 characters or fewer also keys on the addressee); (b) the Dec 12 "gated from internet" tag in the grey Via line for internet messages an iGate put on 2 m (commit 32b82d7; what the live Graywolf database stores in raw_tnc2 for a gated message is unverified, so if a gated post lacks the tag, look at that row first). Install on cnjmesh1: `cd ~/cnjmesh-scripts && git pull`, copy `cnjmesh1/graywolf-discord/graywolf-discord-bridge.py` to `/opt/graywolf-discord/`, `sudo systemctl restart graywolf-discord`, check status. Charlie has not run it.
+**INSTALLED Dec 12 16:25 on cnjmesh1 (graywolf-discord, backup graywolf-discord-bridge.py.bak-dec12):** (a) the "73" dedupe exception for the 2 m bridge (text starting 73 and 20 characters or fewer also keys on the addressee); (b) the Dec 12 "gated from internet" tag in the grey Via line for internet messages an iGate put on 2 m (commit 32b82d7). Not yet seen on a live post: what the Graywolf database stores in raw_tnc2 for a gated message is unverified, so if a gated post lacks the tag, look at that row first.
 **Decision (Dec 10):** the 2 m bridge's dedupe key stays sender + text; do not add the addressee generally.
 
 **Antenna:** Charlie connected K2GIA-1 (2 m) and K2GIA-10 (LoRa) to the roof Comet GP-3 through the CF-416A diplexer (Dec 10 evening). Port plan given to him: 2 m on the 1.3 to 170 MHz port, LoRa on the 350 to 540 MHz port; his photos of the labels were not found, so which pigtail went where is unconfirmed. Checks still open: LoRa receive through the diplexer compared with the earlier reading (-37 dBm, SNR 9.5, from a K2GIA-9 Ramble message), a 2 m transmit check, and that the first silent post arrived silent.
@@ -25,7 +25,7 @@ The repo is the source of truth: `charlessomogyi-eng/cnjmesh-scripts`, folder `l
 
 ## 1. Open to-do list (APRS)
 
-1. Install the "73" dedupe exception on cnjmesh1 (section 0).
+1. ~~Install the bridge update on cnjmesh1~~ done Dec 12 16:25; watch the first gated post and the first "73" to two stations.
 2. QRX cleanup (CLR, optional RLY ALL, SET IDENT).
 3. Diplexer checks (section 0).
 4. Graywolf: make sure the APRS-IS filter includes `g/NJAPRS`; add a KISS entry below GPS; try a CA2RXU-15 `?HFR W 1000`; Graywolf IS to RF rule "Message Dest NJAPRS" in simulation first (loop and duplicate behavior unverified); Graywolf 0.14.14 upgrade (Mic-E fix; re-check the bridge after).
