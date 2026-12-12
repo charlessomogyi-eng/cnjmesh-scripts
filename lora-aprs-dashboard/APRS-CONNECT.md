@@ -19,7 +19,9 @@ Cost: free over APRS-IS. **Pro ($3.99/mo) is needed for radio channels.** Charli
 - Banner "Beaconing is off" shows while the master switch is off [V].
 - Filter chip "7 of 9 types" [V].
 - Tap a conversation to open it. Tap a sent message to open **Message detail** (section 8).
-- There is no `⋯` menu visible when messaging K2GIA-6 (himself) [V]. The docs mention "Message as <call>" in an ordinary conversation's `⋯` menu [V docs]; not seen on a real conversation yet [?].
+- **Conversation screen** (seen Dec 12 18:23 with the merged "K2GIA" thread) [V]: header shows the station, small radio/globe icons, "Last heard just now, 0.0 mi N", **RF** and **IS** pills (green = that side is connected) and a **⋯** menu top right (contents not seen yet [?]). Sent bubbles are brown with a status line: red "Not delivered ✕ **RETRY** >" or green "Delivered ▬▬▬▬ (radio and globe icons) >" (the icons show which side carried it; tap the > for the detail screen, section 8). Received bubbles are grey. Above the box: **"Sending to K2GIA-1. Change"** (picks which SSID of the OTHER station you write to: one in the conversation, one heard on air, or the bare callsign [V docs]). Box placeholder "Message K2GIA-1", counter "67 left" (long messages off), a button left of the box (not identified [?]) and an orange send arrow.
+- The app received its own 17:56 "test diplexer." back in the K2GIA thread (grey bubble), while the sent copy stayed "Not delivered" [V]. Not explained [?].
+- **Sending as another callsign (docs, `other-callsigns` page) [V docs]:** first add the SSID under Station identity > Other callsigns > Add a callsign. Then either (a) separate conversation: open the station's conversation, tap **⋯** top right, choose **"Message as K2GIA-7"** (the conversation shows in Messages after the first send; replies from it go out as K2GIA-7), or (b) merged conversation (the callsign's Merge conversations switch is on): use the **"Sending as"** line above the box, tap **Change**, pick the callsign; it lasts until you leave the conversation. Other callsigns need Pro. Never tried on Charlie's phone [?].
 
 ## 3. Radio tab
 
@@ -119,6 +121,14 @@ In APRS Connect, add the channel like section 5: Radio > Add channel > Bluetooth
 
 Also: KISSLink and TD-H9 APRS Messenger cannot run at the same time as APRS Connect on the TD-H9 (one Bluetooth link). The radio's own timed beacon keeps working whether or not the app is connected.
 
+### TD-H9 status (as of Dec 12 18:33)
+
+- **Radio:** Charlie's first, green, TD-H9 = K2GIA-7 (BLE `TD-H9-7867(BLE)`, MAC A8:BE:13:BC:17:B0) [S][V]. The repo's radio notes live in `docs/td-h9-*.md` (owned by the 2 m chat); this file covers only the APRS Connect side.
+- **Channel:** "APRS 2m K2GIA-7 (green TD-H9)" is On and CONNECTED. At 18:21 it showed 1 received; at 18:28, **4 received, 1 sent**, last heard seconds ago, so the radio's APRS receive is working and it transmitted the 18:23 message [V]. The LoRa channel "APRS Lora K2GIA-9" is switched OFF (by Charlie).
+- **18:23 message** `Testing APRS Connect on 2 meter` to K2GIA-1 with Where messages go = All channels: app showed **Delivered**; #2m-aprs-internet-relay on Discord posted "From: K2GIA-6 · To: K2GIA-1 · Via: APRS-IS" at 6:23 PM [V]. That copy came over the internet. Whether Graywolf also heard the radio copy (a post in #2m-aprs-rf-relay) was not checked [?], so 2 m RF delivery is NOT proven yet.
+- **Identity:** at 18:29 Charlie changed Station identity > Callsign from K2GIA-6 to **K2GIA-7** so the TD-H9 goes out as -7. Whether it stuck was not re-checked [?]. His reasoning, in his words: he wants to know which radio sent which message, and one app callsign for every radio is confusing and has no benefit [S]. The app has no per-channel callsign that I could find in its docs; "Message as" is per conversation. A feature request to AxelStack (a callsign on each channel) was offered, not sent.
+- **Station identity page, seen at 18:29** [V]: Enabled toggle; Identity card (Callsign with (i), symbol button House (QTH) "Symbol on the map. Tap to change.", Overlay with (i) None greyed "This symbol cannot carry an overlay.", Beacon comment); Other callsigns (K2GIA-9 "Receives only", Add a callsign >); Position (GPS / FIXED LOCATION) and more below.
+
 ## 10. How to prove a radio channel works (no screenshots needed)
 
 1. In Settings > Messages set **Where messages go** to RF only (temporary).
@@ -142,3 +152,16 @@ For a 2 m channel the same idea works with Graywolf on cnjmesh1 (K2GIA-1 hears t
 - Why RF only still showed "via radio and APRS-IS".
 - How to move a single beacon off a channel (the docs give no label).
 - How the app behaves when the LoRa and 2 m BLE channels are both defined (section 9).
+- Whether the app stands one BLE channel down by itself when another is turned on (Charlie turned the LoRa one off by hand).
+- What the conversation `⋯` menu and the button left of the message box contain.
+- Whether a per-channel callsign setting exists anywhere in the app.
+
+## 13. Next steps for the TD-H9 / APRS Connect (as of Dec 12 18:33)
+
+1. Check Station identity still says K2GIA-7 (reopen the page).
+2. Add **K2GIA-6** under Other callsigns with Acknowledge ON, so messages sent to -6 are still received and acked (the HANDOFF SSID map still says -6 is the APRS Connect phone; Charlie has not said which he keeps).
+3. Check that Settings > Messages > **Where messages go** is back on **All channels** (it may still be RF only from the test; not confirmed).
+4. RF-only test as K2GIA-7: Where messages go = RF only, send `test 2m` to K2GIA-1, look for "From: K2GIA-7 · To: K2GIA-1" in #2m-aprs-rf-relay (not the internet relay) and for ACK in the app; then set it back to All channels.
+5. If LoRa is wanted again: switch "APRS Lora K2GIA-9" on, the TD-H9 channel off, and remember the identity callsign now goes out on LoRa too.
+6. Decide on the Pro trial (ends about Dec 15) and whether to send the per-channel-callsign feature request.
+7. Check that K2GIA-7 appears on the NJ map once the radio beacons with a position and an iGate hears it (relay/aprs_discord_relay.py onair_classify); K2GIA-7 was last seen Oct 28.
