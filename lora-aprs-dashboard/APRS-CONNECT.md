@@ -110,7 +110,7 @@ Title "Group messages". **Groups** card: "A message sent to a group's name reach
 **Add a group** card: a text box with placeholder CLUBNAME and an **Add** button; "Letters and numbers, up to 9. Use the same name as everyone else in the group." Footer: "ALL, CQ and QST come with Yaesu radios. Over APRS-IS a group brings in messages from anywhere in the world, so you can choose to hear one on your radio only, from its page."
 - "every channel" means NJAPRS is heard on APRS-IS and on whichever radio channel is connected; the group's page can narrow it to the radio only [V page text, page itself not seen yet].
 - Groups are separate from the Message templates "NJAPRS" folder (section 8b), which only holds canned texts.
-- Where the NJAPRS conversation ("room") shows up in the Messages tab was not confirmed [?].
+- **NJAPRS room screen (Dec 12 18:49)** [V]: header "NJAPRS", subtitle "Group · heard on every channel", a **gear** icon (the group's own settings page, not seen yet [?]), a **⋯** menu, and the RF and IS pills. Empty room text: "Nothing sent to NJAPRS yet. Messages anyone sends to NJAPRS appear here, with who sent each one." Above the box: "Goes once to everyone listening for NJAPRS, on every channel. Nobody acknowledges a group message." Box shows the message and a "28 left" counter; button left of the box (templates, probably) and the orange send arrow. Charlie's first test text: "Testing Tidradio TD-H9 to NJAPRS group". The room opens from the NJAPRS row on this page.
 
 ## 8b. Message templates page (Charlie's screenshot, Dec 12 18:43)
 
