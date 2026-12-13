@@ -1,0 +1,2 @@
+Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,RxDtcsCode,CrossMode,Mode,TStep,Skip,Power,Comment
+1,VOICEAL,144.390000,,0.000000,TSQL,100.0,100.0,023,NN,023,Tone->Tone,FM,5.00,,,APRS Voice Alert: 144.390 with CTCSS 100 Hz RX and TX. Mobile/attended use only. Call briefly then QSY to 146.520

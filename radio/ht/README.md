@@ -10,6 +10,7 @@ mesh/Pi documentation. Last updated: 2026-10-25.
 - `images/` - untouched CHIRP `.img` backups, read from each radio **before** any upload
 - `W2NJR.md` - notes on the W2NJR linked repeater system and what changed
 - `nifog.md` - notes from the CISA NIFOG (calling frequencies, HF emergency channels, GMRS/MURS/FRS)
+- `voice-alert.md` - APRS Voice Alert (144.390 + CTCSS 100) notes and how it applies to our radios
 - `local-repeaters.md` - other local repeaters and nets (K2GE Sayreville, Middlesex Chat Group Net, CJTN)
 
 ## Radio inventory
@@ -71,6 +72,7 @@ Never upload to a radio before its original image is backed up.
 - `codeplugs/ham_calling_simplex_NIFOG_CHIRP.csv` - 146.520 and 446.000 FM simplex calling (ham radios only).
 - `codeplugs/GMRS_NIFOG_CHIRP.csv` - GMRS channels 1-22 for the Retevis RT76P only (needs a GMRS license to transmit).
 - `codeplugs/MURS_NIFOG_CHIRP.csv` - five MURS channels; for MURS-certified radios only, not ham HTs.
+- `codeplugs/voice_alert_CHIRP.csv` - one APRS Voice Alert channel (144.390, TSQL 100.0) for the voice HT, mobile/attended use only.
 
 ## HF digital modes (reference, no radio yet)
 
