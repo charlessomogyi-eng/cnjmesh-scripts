@@ -78,3 +78,9 @@ This is the radio's own native APRS beaconing/digipeating configuration — dist
 
 ## Where to look for more detail
 This condensed doc covers what's most likely to come up day-to-day. The full manual (71 pages) has complete step-by-step illustrated instructions, the full DCS/CTCSS code tables (Appendix C/D), full FCC/RF exposure/regulatory text, and complete technical specifications (Appendix B) if ever needed — ask Claude to pull a specific section again rather than guessing if something here doesn't cover it.
+
+## Where the full manual lives (added Dec 13 2026)
+- Official TD-H9 user manual PDF (FCC ID 2A4FB-H9 filing copy): https://device.report/m/6cd6f8f3eedd2ea628b261e7a113f874fc09500e3dcf0994e6dfd39c26370ce0
+- Shorter Amazon-listing manual: https://manuals.plus/asin/B0GL892D7P
+- AA4TE field guide (menus M1-M3, GNSS/Site Type, APRS setup): https://qsl.net/aa4te/tdh9.html
+- Charlie also has the printed manual (photo Dec 13). The PDF is not in this public repo.
