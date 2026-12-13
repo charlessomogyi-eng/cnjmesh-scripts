@@ -144,7 +144,7 @@ Three layers, no known gaps as of this writing:
 | URL | What it is |
 |---|---|
 | meshcorehub.cnjmesh.me | MeshCore Hub — node map |
-| corescope.cnjmesh.me | CoreScope — packet map |
+| corescope.cnjmesh.me | CoreScope — packet map; repeater planner at `/#/tools/planner` (v3.21.0, enabled Dec 13 2026) |
 | grafana.cnjmesh.me | Grafana dashboards |
 | malla.cnjmesh.me | Malla mesh map (public, no login since Oct 28 2026; only graywolf.cnjmesh.me still sits behind Cloudflare Access) |
 

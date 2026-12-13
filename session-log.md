@@ -2989,3 +2989,15 @@ Charlie wants the 2 m relay (`#aprs-rf-nj` and `#aprs-internet-nj` pattern) in h
 ## 2026-12-12 — Green TD-H9 (K2GIA-7) added to APRS Connect (from the LoRa APRS chat)
 
 Charlie added his first, green, TD-H9 as a Bluetooth LE TNC channel in APRS Connect Pro: connected, 4 received, 1 sent at 18:28; the LoRa K2GIA-9 channel is switched off (one BLE link at a time). A test message to K2GIA-1 showed Delivered and reached Graywolf over APRS-IS (#2m-aprs-internet-relay); 2 m RF delivery not yet proven. He changed the app's Station identity to K2GIA-7 so the radio goes out as -7. Updated `docs/aprs-2m-start-here.md`, `docs/td-h9-app-field-reference.md`, `known-issues.md`; the full APRS Connect reference and next steps are in `lora-aprs-dashboard/APRS-CONNECT.md`.
+
+## 2026-12-13 — CoreScope upgraded v3.14.0 to v3.21.0, repeater planner enabled (cnjmesh1)
+
+Charlie wanted a MeshCore planner for the NJ MeshCore Discord. Research: Lehigh Valley Mesh runs MeshRF and HopReach (HopReach: AGPL-3.0 plus Commons Clause); no public repo or license found for the planner Charlie saw shared in a Discord. CoreScope already runs on cnjmesh1 and gained a repeater planner (`#/tools/planner`: Chain, Relay, Area, Coverage tabs) in v3.18.0, off by default.
+
+- Container `corescope` was created Oct 18 and ran v3.14.0 (image `ghcr.io/kpa-clawbot/corescope:latest`; run flags `-p 3001:80 -p 1884:1883 -v /home/somog/meshcore-data:/app/data --restart=unless-stopped`).
+- Backups before the swap: `/home/somog/meshcore-data-backup-20261213` (taken while running) and `/home/somog/meshcore-data-backup-20261213-stopped` (the good one). Old image ID `sha256:dcfbea03...2736` for rollback.
+- New container is v3.21.0. First start migrated the DB (observers rebuilt with explicit idx, all rows kept) and the server restarted a few times while the ingestor migrated. Startup pruned 1,714 transmissions older than 30 days; auto-prune of packets older than 30 days is now on.
+- Enabled `planner.enabled` and `los.enabled` in `/home/somog/meshcore-data/config.json`, restarted, planner page loads with the repeater map.
+- Memory on cnjmesh1 is tight (1.8 GiB total); after the upgrade 640 MiB available, swap 1.8 of 3.0 GiB. Recheck after the planner sees real use.
+- Open: set `webSocket.trustedProxies` if per-client limits misbehave behind Cloudflare; confirm Coverage tab results look sane; decide how to present the planner in the NJ MeshCore Discord. Old backups can be deleted once things look stable.
+
