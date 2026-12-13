@@ -70,6 +70,7 @@
 6. **MeshCore regions vs scopes (learned Nov 4 2026 from the MeshCore public-map Discord thread; background, no action needed).** *(L27)*
 7. **TD-H9 drive test: how far does it reach over RF only? (Charlie, Nov 4 2026 9:05 PM.)** *(L28)*
 8. **[OPEN — troubleshoot, Charlie Nov 4 2026 9:13 PM] K2GIA-7 (TD-H9) is not showing on aprs.fi, and K2GIA-1 should be hearing it.** *(L29)*
+9. **[Added Dec 13 2026 12:39 PM, Charlie: "like to look at"] NOTORYX Ops (MeshCore network dashboard, look into).** From meshmayhem.org (shared by komplicated). Runs on a Pi, Mac, Windows or Docker; finds single points of failure (repeaters that would cut other nodes off if they went down), lets you plan a repeater on a link map, forecasts repeater battery life, and lets several stations share one repeater list. Test build v0.1.35-test.35 (Dec 12 2026), MIT, solo developer (BaconDisk22). Read its docs before installing anything on a cnjmesh node.
 
 ### Nov 3–4 pick-up list (old heading: "PICK UP HERE", Nov 4)
 
