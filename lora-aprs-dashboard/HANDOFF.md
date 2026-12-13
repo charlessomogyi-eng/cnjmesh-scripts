@@ -23,6 +23,17 @@ The repo is the source of truth: `charlessomogyi-eng/cnjmesh-scripts`, folder `l
 
 **NJ incidents feed idea (K3YLE-15, Kyle Y):** the account publishes about a regional list of road incidents, construction and road work as APRS objects (names like `TRAF...`, `WORK...`, `FIRE...`; a trailing `_` means killed, `*` live). Its coverage is Philadelphia area plus South Jersey in a 30-line sample; Central and North NJ coverage is unconfirmed. Charlie's 30-line sample was 30 different objects, not repeats; the "keeps rolling" is the whole list being sent, probably re-sent on a timer. **Pending measurement, run on cnjmesh3** (finishes on its own after 10 minutes): `(printf 'user K2GIA-15 pass -1 vers sample 0.1 filter b/K3YLE-15\r\n'; sleep 600) | timeout 600 nc rotate.aprs2.net 14580 | grep -v '^#' > /tmp/k3yle.txt`, then `wc -l /tmp/k3yle.txt; cut -d';' -f2 /tmp/k3yle.txt | cut -c1-9 | sort | uniq -c | sort -rn | head -15`. Planned relay rules: NJ positions only, post new or changed objects once, drop or summarize killed ones, batch the recurring "9AM thru 3PM" construction objects. Needs from Charlie: a channel (#nj-incidents), a webhook, a region choice. Kyle Y (Dec 11) also publishes an RF bridge script (aprs_radio.py v1.5) and a ranked, location-filtered web service (/api/packets); details in the Dec 11 21:30 NOTES.md entry. Charlie asked to keep this thread open to come back to it. **Dec 12: PARKED.** 10-minute capture was all SE PA and /api/packets for Central NJ (40.49,-74.45, 25 mi, min=low) returned 0; re-run that query later to see if NJ gets added.
 
+## 0b. Update, Sat Dec 12, 20:08 (end of the APRS Connect chat)
+
+Read APRS-CONNECT.md first (sections 9, 13, 14); it holds every screen and our settings. Key state:
+- APRS Connect (Pro trial ends about Dec 15, converts to paid unless cancelled in Google Play) is on Station identity K2GIA-7 with the TD-H9 channel connected; the LoRa channel for -9 is switched OFF; NJAPRS group works (posts show in #njaprs-group-chat). Only one BLE radio at a time.
+- Proven: -9 to -10 over the air through the roof antenna and diplexer (-55 dBm, SNR about 10; earlier reading -37 dBm in a different setup, so loss not measured). Internet delivery from the app to K2GIA-1 works.
+- NOT proven: 2 m RF delivery from -7 to K2GIA-1 (RF-only test, look in #2m-aprs-rf-relay). Whether "Where messages go" is back on All channels. Whether IGate and Digipeater screens (swipe up on the tab bar) are off.
+- K2GIA-7 is not on the NJ map. Cause UNKNOWN. A "no GPS fix" idea was only a guess: nothing in the repo records the radio's GPS fix state. To find out: check on the radio itself (GPS status), Timed Beacon on, PTT Linkage off, APRS RX CH set, then watch for the beacon in Graywolf. Do not blame the GPS hardware without that check.
+- QRX: registered for K2GIA; two of Charlie's own test messages are held (QRX names the base callsign, no SSID; that is QRX behaviour). Tap CHECK THE MAILBOX, then CLEAR ALL.
+- Next steps list: APRS-CONNECT.md section 13 (add K2GIA-6 as Other callsign with Acknowledge on, RF-only test, per-channel-callsign feature request to AxelStack not drafted, Pro decision).
+- Lessons from this chat: do not state inferences as facts (the QRX "sent to the bare callsign" claim and "same desk" claim were both wrong); read his question against the message just before it.
+
 ## 1. Open to-do list (APRS)
 
 1. ~~Install the bridge update on cnjmesh1~~ done Dec 12 16:25; watch the first gated post and the first "73" to two stations.
