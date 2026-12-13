@@ -237,3 +237,29 @@ Sources: aprsconnect.com/features, /docs (39 pages), /docs/beaconing, /docs/igat
 - **Diplexer receive test, qualified:** K2GIA-10 hears -9 through the roof GP-3 and the CF-416A UHF port at -55 dBm, SNR about 10 (Dec 12). HANDOFF records an earlier reading of -37 dBm, SNR 9.5 from a K2GIA-9 Ramble message, taken when -10 was on its whip. That is 18 dB stronger, but -9's position may have changed (hub then, garage now), so the loss through the diplexer and roof path is NOT measured. A fair test needs -9 in the same spot and -10 on the whip, then the roof.
 - **K2GIA-10 digipeats** (Repeater Mode 3, WIDE2 + WIDE1, per the console reference and the Dec 5 test where it repeated -9's beacon and -9 heard the repeat); the app's DIGIPEATED stage did not light for the Dec 12 test message, unexplained [?].
 - **TD-H9 GPS check (AA4TE field guide, qsl.net/aa4te/tdh9.html, read Dec 12 21:xx):** Menu 7.38 GNSS shows satellite count and coordinates (7.38.1 is GNSS On/Off); Menu 7.39 Site Type = GPS Coord or Fix Coord. Guide says wait for 3+ satellites (6+ ideal); with no fix the radio sends a null or stale position. APRS menu 3 Beacon Type holds PTT Linkage, Timed Beacon and Timing; APRS menu 5 Advanced Set holds APRS RX CH (OFF / CH-A / CH-B). Menu numbers are from that guide, not yet checked on Charlie's radio (firmware may differ) [?].
+
+## 15. Research pass 2 (Dec 12 ~20:30): docs, stores, reviews, forums, checked against our setup
+
+Sources: aprsconnect.com/docs (faq, beaconing, igate, digipeater, messaging, other-callsigns, ble-tnc, connect-to-aprs-is, connect-a-radio, background-and-battery, aprs-services), App Store page and version history, Google Play page, hamradio.my review, aprs.forum index (thread pages block robots, not readable), KM4ACK radio list. Reddit: no APRS Connect threads found.
+
+Answers to earlier [?] items:
+- **IGate and Digipeater are OFF until enabled** (connect-a-radio page). IGate defaults when on: Radio to APRS-IS gates everything heard; APRS-IS to Radio off; positions off; path empty. Digipeater has no stated default mode. Still glance at both screens once to confirm.
+- **DIGIPEATED** = the app heard its own packet come back through a digipeater; it does not mean received. Delivered = the recipient acked.
+- **Beacon routing**: per beacon, EVERYWHERE or named channels; a beacon pinned to disconnected channels is not sent and does not fall back.
+- **Send via** named list never falls back either; acks use the same list.
+- **Where messages go** default is All channels. OTA HOST/QSL are radio-only regardless.
+- **APRS-IS login**: each app copy signs in as callsign plus a two-character suffix, so it does not knock other K2GIA logins off. Default filter is 150 km plus own traffic.
+- **Station beacon path also applies to messages, acks and service replies.** A channel's "Path on this channel" overrides it.
+- **Other callsigns**: Acknowledge off by default; keep it off only when the radio that owns the call acks for itself. Wildcard `K2GIA-*` allowed. Pro required or nothing is listened for. They never beacon or show on the map.
+- **QRX in the app**: docs say 100 messages and 15 commands per 5 minutes (qrx.forkum.net says 20 and 30; the service page wins). How the app decides you are registered is not documented, so the missing mailbox card is unexplained. The **All commands** card can send `CLR` directly.
+- **Background**: Run in the background screen shows "Exempt"/"Not exempt" from battery optimisation; if not exempt, deep sleep can drop links even with the switch on. Button: ALLOW UNRESTRICTED BATTERY USE. Samsung "sleeping apps" can also freeze it. Gaps show as RECEPTION PAUSED in the packet log.
+- **Missed messages**: the server notifies about messages missed for up to 14 days (APRS-IS traffic only).
+- **Stale GPS**: beaconing continues on a stale fix if last seen stopped, goes silent if last seen moving.
+- Version history: TD-H9 BLE support added 1.13.1 (Sep 30); TD-H9 pairing fix 1.12.2; IGate/digipeater added 1.12.0.
+- Feedback routes: APRS.Forum (Ideas & feature requests board), in-app private message, and an APRS Connect Discord (linked from aprsconnect.com).
+- KM4ACK's radio list marks the TD-H9 "Not recommended" (his personal notes, no reason given in the list).
+
+Checked against our setup:
+- OK: noam server; Long messages Off; Message number Reply-ack; Retry 30 s x 6; Where messages go All channels (to re-confirm after RF-only tests); path WIDE1-1,WIDE2-1; NJAPRS group on every channel; master Beaconing OFF.
+- Risk: Station identity is K2GIA-7 and the Station beacon uses the phone's GPS with a House symbol. If master Beaconing is ever turned on, the phone sends a -7 position too, alongside the TD-H9's own -7 beacon (two positions under one station). Keep Beaconing OFF, or route the Station beacon by name to APRS-IS only.
+- To do: confirm battery Exempt; add K2GIA-6 as Other callsign with Acknowledge ON (nothing else acks -6).
