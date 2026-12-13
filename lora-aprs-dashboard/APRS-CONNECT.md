@@ -113,6 +113,17 @@ Title "Services", a **Search services** box, and a list of cards, each with a sh
 - The QRX card is the app's built-in front end for the QRX missed-message service, relevant to Charlie's habit of missing LoRa APRS messages. The badge of 2 means something is waiting; its contents were not opened [?]. Graywolf's own QRX thread (K2GIA-1) is separate; the earlier QRX cleanup (CLR, RLY ALL, SET IDENT) is in HANDOFF.
 - None of the other cards have been opened yet [?]. Searching and starring services is supported.
 
+### QRX page (Services > QRX Missed Messages; screenshot Dec 12 19:35) [V]
+
+Title "QRX, Missed message mailbox"; top right two chips **CMD** and **COMMANDS**; link `qrx.forkum.net`; text "Holds the messages you miss while you are off the air, and delivers them when you are back. Messages go to QRX." Sections:
+- **SIGN UP** (with an (i)): orange button **REGISTER WITH QRX**. Charlie is already registered (REG sent Dec 5 from K2GIA-9; QRX holds per base callsign across SSIDs, so the button is probably not needed; what it does when already registered is unknown [?]).
+- **MAIL YOU SENT, CAUGHT BY QRX** (with an (i)): two entries, sender "K2GIA", text "QRX: msg to K2GIA stored. Will deliver on beacon.", 56 min and 1 h ago (about 6:39 and 6:35 PM). These are QRX's replies to messages Charlie sent to the bare callsign K2GIA, which nobody acked within QRX's 300 s wait window, so QRX stored them in his own inbox (what he sent is not shown here [?]).
+- **All commands** card: "Every command as a guided form, with the exact packet shown before it is sent. For anything this screen does not cover."
+- **Message history** card: "Every exchange with QRX, exactly as it went over the air."
+- Services badge shows 2 = those two entries.
+
+How QRX behaves (qrx.forkum.net, fetched Dec 12; commands and limits also in HANDOFF): after the wait window (300 s default, `SET TIMEOUT` 60 to 3600 s) QRX stores a message and tells the sender "msg to <call> stored. Will deliver on beacon." It delivers a notice with the number of waiting messages on the registered callsign's **next position beacon from a non-digi, non-iGate, non-weather SSID** (the app's beaconing is OFF; the TD-H9's own timed beacon would count). `CLR` clears the whole inbox; `I` shows the inbox; `RLY ALL` replays everything to the radio; limits 20 messages, 7 days, 67 characters.
+
 ## 8. Message detail screen (tap a sent message)
 
 Shows the text, the send time, a status chip ("Sent", attempts "6/6") and a four-stage bar: **QUEUED, DIGIPEATED, ACK, DELIVERED**. Below is a log: "Queued, waiting for the channel", "Sent, attempt N, via radio and APRS-IS", then "Waiting, for <call> to acknowledge, attempt N of 6, last try hh:mm:ss, gives up in m:ss". At the bottom, **RAW PACKET** with a **COPY** button. The Dec 12 test packet was `K2GIA-6>APSTKA,WIDE1-1,WIDE2-1::K2GIA-6  :test diplexer.{00` (tocall APSTKA = APRS Connect) [V].
