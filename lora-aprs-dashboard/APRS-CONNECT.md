@@ -263,3 +263,6 @@ Checked against our setup:
 - OK: noam server; Long messages Off; Message number Reply-ack; Retry 30 s x 6; Where messages go All channels (to re-confirm after RF-only tests); path WIDE1-1,WIDE2-1; NJAPRS group on every channel; master Beaconing OFF.
 - Risk: Station identity is K2GIA-7 and the Station beacon uses the phone's GPS with a House symbol. If master Beaconing is ever turned on, the phone sends a -7 position too, alongside the TD-H9's own -7 beacon (two positions under one station). Keep Beaconing OFF, or route the Station beacon by name to APRS-IS only.
 - To do: confirm battery Exempt; add K2GIA-6 as Other callsign with Acknowledge ON (nothing else acks -6).
+
+### Radio tab, Charlie's screenshot Dec 12 20:21 [V]
+Beaconing master **Off**; Run in the background **On**; Beacon now SEND (don't tap). Channels: APRS-IS CONNECTED noam.aprs2.net:14580, 6818 received, 5 sent, last heard 1 s; "APRS Lora K2GIA-9" (Bluetooth LE TNC) toggle **Off**; "APRS 2m K2GIA-7 (green..)" CONNECTED, TD-H9-7867(BLE), 51 received, 7 sent, last heard 46 s. Beacons: Station beacon K2GIA-7, position, smart rate, GPS, own toggle **On** (held back by the master switch); Add beacon. No second beacon exists.
