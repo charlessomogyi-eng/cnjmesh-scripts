@@ -8,7 +8,7 @@ Cost: free over APRS-IS. **Pro ($3.99/mo) is needed for radio channels.** Charli
 
 ## 1. How the app is laid out
 
-- Bottom tab bar: **Messages** and **Radio** are confirmed [V]. Other tabs were not looked at [?].
+- Bottom tab bar, left to right (seen Dec 12 19:34): **Messages, Map, Stations, Services, Packets, Radio** [V]. Services shows a number badge when something is waiting (2 at 19:34). Only Messages, Radio and Services have been opened; Map, Stations and Packets not yet [?].
 - **Settings**: tap the **^ chevron just above the bottom bar** to open the menu, then the **gear** [V]. Settings has a search box at the top: typing a word (for example "other callsigns") jumps to the right page [V].
 - Do not confuse the **Messages tab** (your conversations) with **Settings > Messages** (the routing and retry options). This mix-up cost an hour on Dec 12.
 - **Radio tab = live status and the channel list. Settings > Radio > Station identity = who you are on air.** Two different places.
@@ -95,6 +95,23 @@ Notes:
 ## 7. What's new / extras noted (not all used)
 
 Per-channel digipeater path (Pro); a **Direct RF range** map layer (line and distance to every station your radio heard direct); reply from the notification; Android Auto read-aloud (approved Nov 25 [S]); group messages (Settings > Messages > Groups or the + on Messages). Not useful on LoRa SF12: Send files by radio (up to 1.44 MB), packet terminal [V].
+
+## 7b. Services tab (Charlie's screenshot, Dec 12 19:34)
+
+Title "Services", a **Search services** box, and a list of cards, each with a short code chip, a one-line description, a **star** (favorite) and a **>** [V]:
+
+| Card | Chip | Description (app's words, shortened) |
+|---|---|---|
+| APRS OTA | OTA | Go on the air from anywhere; chasers call in over APRS and every contact adds airtime |
+| Groups & Nets | ANSRVR | Every group on ANSRVR, what each is for, and the ones you are in; join one and it becomes a room |
+| WHO-IS | WHO-IS | Look up who holds a callsign, name and location, without leaving the radio |
+| **QRX Missed Messages** | QRX, badge **2** | Holds the messages you miss while you are off the air and delivers them when you are back |
+| Winlink | WLNK | Read and send Winlink email over APRS; the app answers the login check |
+| REPEAT | REPEAT | Find the nearest repeaters by band and capability; tap a result to copy its frequency |
+| WXNOW | WXNOW | Live weather readings from the stations nearest your last beacon |
+
+- The QRX card is the app's built-in front end for the QRX missed-message service, relevant to Charlie's habit of missing LoRa APRS messages. The badge of 2 means something is waiting; its contents were not opened [?]. Graywolf's own QRX thread (K2GIA-1) is separate; the earlier QRX cleanup (CLR, RLY ALL, SET IDENT) is in HANDOFF.
+- None of the other cards have been opened yet [?]. Searching and starring services is supported.
 
 ## 8. Message detail screen (tap a sent message)
 
