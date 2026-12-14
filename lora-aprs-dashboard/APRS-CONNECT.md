@@ -295,6 +295,16 @@ Reviewer's own settings, not Charlie's. Video 18:55 long; "Chapter 3: Messaging 
 - **Settings, App section** (reviewer's, video ~12:04-12:36; bottom of Settings): **Subscription** ("Monthly — active"); **Account** ("Optional · sign-in, password, two-step verification"); **Ask on APRS.Forum** ("Questions and answers from other operators"); **APRSConnect Support** ("Questions, problems, ideas — APRS Connect answers in a t..." cut off).
   - He says Account sign-in is optional, and signing in on two platforms (e.g. phone and the desktop version) keeps messages in sync between the two devices, so a conversation started on one can continue on the other. Desktop version: not checked by us.
   - Relevance: the Pro trial ends about Dec 15; Subscription is where Charlie sees or changes his plan. Support screen is the route for the per-channel-callsign request to AxelStack.
+- **Services screen** (reviewer's, video 16:41-17:20, "Chapter 7: Using services and wrap-up"; small text, read from the screenshot). Bottom tabs: Messages, Map, Stations, Services (selected), Packets, Radio. Search box at top. Entries seen, each opens a guided screen with its commands and prompts:
+  - **APRS OTA** (OTA): "Go on the air from anywhere. Chasers call in over APRS and every contact adds airtime."
+  - **Groups & Nets** (ANSRVR): "Every group on ANSRVR, what each is for, and the ones you are in. Join one and it becomes a room."
+  - **WHO-IS** (WHO-IS): "Look up who holds a callsign, name and location, without leaving the radio."
+  - **QRX Missed Messages** (QRX): "Holds the messages you miss while you are off the air, and delivers them when you are back."
+  - **Winlink** (WLNK): "Read and send Winlink email over APRS. The app answers the login check for you."
+  - **REPEAT** (REPEAT): "Find the repeaters nearest you, by band and capability. Tap a result to copy its frequency."
+  - **WXNOW** (WXNOW): "Live weather readings from the stations nearest your last beacon."
+  - He says you do not have to remember the commands; each service shows a guide or prompt. He hit one problem once (cut off in the shot), thinks it may have been a glitch.
+  - Relevance: **ANSRVR Groups & Nets** is the existing group service; a NJ group could be made there (idea only, untested). **REPEAT** lists nearby repeaters. **QRX** is what holds Charlie's own two test messages.
 
 ## 17. Desktop version and account sync (Dec 14, from aprsconnect.com docs)
 Sources: aprsconnect.com/docs/windows-app, /features, /mac, /docs/web-app.
