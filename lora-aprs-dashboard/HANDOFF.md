@@ -45,6 +45,34 @@ Read APRS-CONNECT.md first (sections 9, 13, 14); it holds every screen and our s
 - Invite run: nights 1-2 recorded, 39 Tier 2 left; night 3 not recorded (ask Charlie).
 - Waiting/undecided: Jon N7UV reply; idea to mark stations K2GIA-1 hears directly on the NJ map (offered, no answer).
 
+**APRS Connect to-do from the review video (Dec 14 18:10; details in APRS-CONNECT.md sections 16 and 17):**
+
+*A. Account, desktop, plan*
+- Decide on Pro before the trial ends (~Dec 15); Settings, Subscription shows the plan. Sync and radio channels on the desktop need Pro.
+- Create the account (Settings, Account, optional) and sign in on the phone.
+- Install the Windows app (aprsconnect.com/download/windows). Keep beaconing OFF at first, give it its own SSID, and check what each device sends/receives before turning sync on so the desktop does not overwrite the phone.
+- Run Settings, Data, Backup once the phone is set up the way he wants.
+
+*B. Messages settings (check Charlie's phone, record the values in NOTES.md)*
+- Delivery option: set **RF only** for the -7 to K2GIA-1 test, then put it back.
+- Send via: leave on Everywhere.
+- Retry when heard: Ask each time; reviewer uses six attempts. Check Charlie's attempts value.
+- "Group a station's SSIDs": his call (On = one thread for all K2GIA-*).
+- Group messages: check ALL, CQ, QST are on; consider a shared NJ group name (up to 9 letters/digits, e.g. NJAPRS), idea only, untested.
+
+*C. Maps and display*
+- Download the New Jersey offline map (Wi-Fi; shows "Stored").
+- Display settings: look at Keep screen on (Off / Map / Always), Units, Clock, Screen rotation; record his values.
+
+*D. Services to try (guided screens, no commands to remember)*
+- WHO-IS (look up a callsign), REPEAT (nearest NJ repeaters), WXNOW (weather near his last beacon), ANSRVR Groups & Nets (ties to the NJLORA group idea in item 7), QRX (clear the two held messages), APRS OTA.
+- Show APRS commands toggle: leave Off unless he wants to see the raw command.
+
+*E. Checks and support*
+- Packet log export during the RF-only test, to see what the app heard raw.
+- Privacy settings (Station queries, usage data, crash reports): record his values.
+- Per-channel-callsign request to AxelStack through APRSConnect Support (still not drafted).
+
 1. ~~Install the bridge update on cnjmesh1~~ done Dec 12 16:25; watch the first gated post and the first "73" to two stations.
 2. QRX cleanup (CLR, optional RLY ALL, SET IDENT).
 3. Diplexer checks (section 0).
