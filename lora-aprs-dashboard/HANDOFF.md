@@ -37,7 +37,7 @@ Read APRS-CONNECT.md first (sections 9, 13, 14); it holds every screen and our s
 ## 1. Open to-do list (APRS)
 
 **Pending for Dec 14 (agreed Dec 13 21:11):**
-- APRS Connect Pro trial ends ~Dec 15: keep or not; send AxelStack the per-channel-callsign request or not.
+- APRS Connect Pro: **decided Dec 14, Charlie keeps Pro. Do not ask again.** Per-channel-callsign request to AxelStack: still open.
 - Green K2GIA-7: Menu 7.38 GNSS satellite count, 7.39 Site Type, Timed Beacon on, PTT Linkage off, Timing, APRS RX/TX CH, squelch 1, APRS Switch; then watch Graywolf for a -7 position beacon.
 - APRS Connect: battery 'Exempt'; IGate/Digipeater screens off; add K2GIA-6 as Other callsign with Acknowledge ON; RF-only direct message -7 to K2GIA-1 (tap Change, composer defaults to -6); QRX CLR via All commands.
 - APRS Connect: download the **New Jersey offline map** (Settings, Offline maps, on Wi-Fi; shows "Stored" when done). Consider "Group a station's SSIDs" Off (APRS-CONNECT.md section 16).
@@ -48,7 +48,7 @@ Read APRS-CONNECT.md first (sections 9, 13, 14); it holds every screen and our s
 **APRS Connect to-do from the review video (Dec 14 18:10; details in APRS-CONNECT.md sections 16 and 17):**
 
 *A. Account, desktop, plan*
-- Decide on Pro before the trial ends (~Dec 15); Settings, Subscription shows the plan. Sync and radio channels on the desktop need Pro.
+- Pro: **decided, Charlie is keeping it (Dec 14 18:09). Do not ask again.** Pro covers sync and the desktop's radio channels.
 - Create the account (Settings, Account, optional) and sign in on the phone.
 - Install the Windows app (aprsconnect.com/download/windows). Keep beaconing OFF at first, give it its own SSID, and check what each device sends/receives before turning sync on so the desktop does not overwrite the phone.
 - Run Settings, Data, Backup once the phone is set up the way he wants.
