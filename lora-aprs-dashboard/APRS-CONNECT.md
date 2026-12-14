@@ -266,3 +266,11 @@ Checked against our setup:
 
 ### Radio tab, Charlie's screenshot Dec 12 20:21 [V]
 Beaconing master **Off**; Run in the background **On**; Beacon now SEND (don't tap). Channels: APRS-IS CONNECTED noam.aprs2.net:14580, 6818 received, 5 sent, last heard 1 s; "APRS Lora K2GIA-9" (Bluetooth LE TNC) toggle **Off**; "APRS 2m K2GIA-7 (green..)" CONNECTED, TD-H9-7867(BLE), 51 received, 7 sent, last heard 46 s. Beacons: Station beacon K2GIA-7, position, smart rate, GPS, own toggle **On** (held back by the master switch); Add beacon. No second beacon exists.
+
+## 16. From a YouTube review of APRS Connect (Charlie's screenshots, Dec 14 17:53)
+
+Reviewer's own settings, not Charlie's. Video 18:55 long; "Chapter 3: Messaging and group features" starts around 6:07.
+- **Messages screen** (same as section 3 table): Group a station's SSIDs On ("One conversation per callsign. Replies go to the SSID you last received from."); Show messages in parts as one On; Missed messages **Off** in his; Groups "ALL, CQ, QST, SRARC on"; Message number Reply-ack {A7} / Numbered {A7 / No number. Reviewer (6:16-6:40): with grouping on, messages from his -7 and -9 land in one thread; off gives one thread per SSID; he is leaving it on for now.
+- **Offline maps** (new to us): per-US-state downloads with sizes, e.g. Pennsylvania 704.1 MB, Rhode Island 127.5 MB, Tennessee 452.5 MB (Stored), Texas 1472.0 MB, Virginia 1029.7 MB, Washington 703.8 MB, West Virginia 648.2 MB. New Jersey size not shown in the screenshot.
+- **Display settings** (new to us): Appearance Auto / Light / Dark; Clock 12 / 24; Units US / Metric; Speed mph / kn; **Keep screen on Off / Map / Always** ("Map" presumably only while the map is open); Screen rotation portrait / auto / landscape; Animations toggle; Haptics toggle ("a light tap when you send, when a message is delivered, and on switches"). Charlie's own values not recorded.
+- Relevance: Charlie messages between his own SSIDs (-1, -6, -7, -9), so "Group a station's SSIDs" On is what made the composer default to K2GIA-6 (Dec 13). Turning it Off would give a separate thread per SSID. Not changed; his call.
