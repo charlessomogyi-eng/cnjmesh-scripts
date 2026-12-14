@@ -3001,3 +3001,11 @@ Charlie wanted a MeshCore planner for the NJ MeshCore Discord. Research: Lehigh 
 - Memory on cnjmesh1 is tight (1.8 GiB total); after the upgrade 640 MiB available, swap 1.8 of 3.0 GiB. Recheck after the planner sees real use.
 - Open: set `webSocket.trustedProxies` if per-client limits misbehave behind Cloudflare; confirm Coverage tab results look sane; decide how to present the planner in the NJ MeshCore Discord. Old backups can be deleted once things look stable.
 
+
+## 2026-12-14 — Found the planner Charlie saw (Sagittarie's MeshCore RF Planner)
+
+- URL: https://meshcore-planner.tailbd6073.ts.net/ (posted by Discord user Sagittarie, Dec 9 2026 10:35 PM, "totally free", asks for improvement ideas). Hosted on a Tailscale Funnel address, so likely his own machine.
+- Covers LVMesh, BucksMesh, Del-Val Mesh and PhillyMesh (PA, NJ, northern DE), updated nightly. The page names only Lehigh Valley, Bucks and Montco; central NJ / Middlesex coverage not confirmed.
+- Models 910.525 MHz, 500 kHz, SF10, -15 dB decode floor: the same radio settings as CNJ Mesh. PhillyMesh layer at 919.5 MHz.
+- Features: 15 m USGS terrain + canopy + buildings, summer/winter foliage, SNR / link margin / 2+ repeater overlap views, repeater simulator, A to B relay finder, 25 recommended sites, what-if toggles, Share links, "Copy Spec Correction" JSON for data/node_overrides.json.
+- Still no public source or license, so it cannot be self-hosted or forked as is. CNJ Mesh already has CoreScope's planner running on cnjmesh1 (entry above).
