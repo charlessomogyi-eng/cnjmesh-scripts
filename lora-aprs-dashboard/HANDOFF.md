@@ -36,6 +36,14 @@ Read APRS-CONNECT.md first (sections 9, 13, 14); it holds every screen and our s
 
 ## 1. Open to-do list (APRS)
 
+**Pending for Dec 14 (agreed Dec 13 21:11):**
+- APRS Connect Pro trial ends ~Dec 15: keep or not; send AxelStack the per-channel-callsign request or not.
+- Green K2GIA-7: Menu 7.38 GNSS satellite count, 7.39 Site Type, Timed Beacon on, PTT Linkage off, Timing, APRS RX/TX CH, squelch 1, APRS Switch; then watch Graywolf for a -7 position beacon.
+- APRS Connect: battery 'Exempt'; IGate/Digipeater screens off; add K2GIA-6 as Other callsign with Acknowledge ON; RF-only direct message -7 to K2GIA-1 (tap Change, composer defaults to -6); QRX CLR via All commands.
+- Orange TD-H9: backlight back to a timeout; move to 146.520 if not done; optional Voice Alert channel (144.390, CTCSS 100 TX/RX, mobile use only).
+- Invite run: nights 1-2 recorded, 39 Tier 2 left; night 3 not recorded (ask Charlie).
+- Waiting/undecided: Jon N7UV reply; idea to mark stations K2GIA-1 hears directly on the NJ map (offered, no answer).
+
 1. ~~Install the bridge update on cnjmesh1~~ done Dec 12 16:25; watch the first gated post and the first "73" to two stations.
 2. QRX cleanup (CLR, optional RLY ALL, SET IDENT).
 3. Diplexer checks (section 0).
