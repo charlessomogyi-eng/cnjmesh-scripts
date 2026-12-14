@@ -283,3 +283,12 @@ Reviewer's own settings, not Charlie's. Video 18:55 long; "Chapter 3: Messaging 
   - From the transcript: he set the retry interval to 60 (unit not clear in the shot) and **six attempts**, "middle of the road". APRSdroid always used seven; most radios use four or five.
   - Relevance: **RF only** is the setting that guarantees the -7 to K2GIA-1 test never touches APRS-IS. Check which delivery option Charlie's phone has before that test.
 - **Retry when heard, all three options** (reviewer's, video ~11:16): **Ask each time** (selected; "When a message fails, you are asked whether to wait for the station."), **Always** ("Every failed message waits for its station without asking."), **Never** ("A failed message stays failed until you retry it yourself."). A "Learn more" link sits at the bottom of the screen. On Send via he says: leave it on Everywhere unless you want to restrict sending to one specific radio.
+- **Settings, lower half** (reviewer's, video ~11:41; small text, read from the screenshot; top of this block is the Services area):
+  - **Show APRS commands**: toggle, Off. "Service screens send without showing the command."
+  - **APRS OTA**: "Your default messages, saved messages, and where the list..." (cut off).
+  - **#APRSThursday**: "No reminder."
+  - **Service directory**: "Add or fix a service yourself."
+  - **Privacy**: **Station queries** ("All but position - none received"); **Share usage data** toggle Off ("Nothing is sent, and anything queued has been deleted"); **Send crash reports** toggle On ("What broke, and what the app was doing first. Never a callsign or a position").
+  - **Data**: **Backup** ("Export or import settings and conversations"); **Packet log** ("Export the raw feed, import a capture, or choose how long it..."); **Device IDs** ("480 devices").
+  - He says he keeps Retry when heard on Ask each time because a message may be time-sensitive and make no sense if the station isn't heard again for two days.
+  - Relevance: **Backup** is worth running once the phone is set up the way Charlie wants it. **Packet log** export could help the RF-only test (shows what the app heard raw). Both unverified on Charlie's phone.
