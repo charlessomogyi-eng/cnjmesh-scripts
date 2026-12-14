@@ -295,3 +295,12 @@ Reviewer's own settings, not Charlie's. Video 18:55 long; "Chapter 3: Messaging 
 - **Settings, App section** (reviewer's, video ~12:04-12:36; bottom of Settings): **Subscription** ("Monthly — active"); **Account** ("Optional · sign-in, password, two-step verification"); **Ask on APRS.Forum** ("Questions and answers from other operators"); **APRSConnect Support** ("Questions, problems, ideas — APRS Connect answers in a t..." cut off).
   - He says Account sign-in is optional, and signing in on two platforms (e.g. phone and the desktop version) keeps messages in sync between the two devices, so a conversation started on one can continue on the other. Desktop version: not checked by us.
   - Relevance: the Pro trial ends about Dec 15; Subscription is where Charlie sees or changes his plan. Support screen is the route for the per-channel-callsign request to AxelStack.
+
+## 17. Desktop version and account sync (Dec 14, from aprsconnect.com docs)
+Sources: aprsconnect.com/docs/windows-app, /features, /mac, /docs/web-app.
+- Desktop apps exist for **Windows** (64-bit, Windows 10/11, installer from aprsconnect.com/download/windows, packets use device ID APSTKW), **Mac** (v1.16.1, macOS 14+ recommended) and **Linux**; also a **web app** at app.aprsconnect.com, nothing to install.
+- Over APRS-IS everything works as on the phone (messaging, groups, map, packet log, beaconing, backup). **Radio channels need Pro** (USB/BLE/network TNC, audio modem).
+- Closing the window leaves the app in the tray, **still receiving and beaconing**; Quit from the tray stops it. "Start with Windows" is on by default (Radio screen, Run in the background). A computer has no GPS, so position comes from a fixed location or other source.
+- **Account**: Settings, Account (optional). Pro belongs to the aprsconnect.com account; one subscription covers Windows, web, Android, iPhone. Signing in syncs conversations, pinned stations, blocked list, settings. Two devices on the same callsign+SSID: only one beacons at a time.
+- Data is local and encrypted under the Windows account unless you sign in and sync; keep a backup (Settings, Data, Backup).
+- Not yet done by Charlie: install, account creation, sync direction choice. Check on the desktop first what each device sends/receives so blank desktop settings do not overwrite the phone's.
