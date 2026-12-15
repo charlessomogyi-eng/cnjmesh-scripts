@@ -3009,3 +3009,14 @@ Charlie wanted a MeshCore planner for the NJ MeshCore Discord. Research: Lehigh 
 - Models 910.525 MHz, 500 kHz, SF10, -15 dB decode floor: the same radio settings as CNJ Mesh. PhillyMesh layer at 919.5 MHz.
 - Features: 15 m USGS terrain + canopy + buildings, summer/winter foliage, SNR / link margin / 2+ repeater overlap views, repeater simulator, A to B relay finder, 25 recommended sites, what-if toggles, Share links, "Copy Spec Correction" JSON for data/node_overrides.json.
 - Still no public source or license, so it cannot be self-hosted or forked as is. CNJ Mesh already has CoreScope's planner running on cnjmesh1 (entry above).
+
+## 2026-12-14 (8:23 PM) — malla2 502 fixed: `malla-web` on cnjmesh2 had no published port
+
+- Symptom: malla2.cnjmesh.me returned 502 for 48+ hours (Cloudflare tunnel up, origin refusing). Discord/Fing alerts kept firing.
+- [V, pasted output] cnjmesh2 itself was healthy: `uptime -p` 4 days 8 h, one boot in the journal (Dec 11 on; older lines trimmed by the 50 MB cap), `malla-web`, `malla-capture` and `mosquitto` all "Up 4 days", RAM 206 MiB available, swap 146 MiB. So this was NOT the Pi Zero 2 W Wi-Fi/SDIO hang from October. A Dec 13 "power cycle" did not reset uptime, so it was either another Pi or did not take.
+- [V] `curl localhost:8080` was refused and `sudo docker port malla-web` printed nothing: the container was running with **no published port**. The compose file (`~/meshtastic-mqtt/docker-compose.yml`) correctly says `ports: "8080:5008"` for `malla-web`, matching `install-map-cnjmesh2.md`, so something created the container without the mapping. Malla's log shows starts on Dec 8 23:58 and Dec 10 16:39; what recreated it is NOT known.
+- Fix, run by Charlie 20:23: `cd ~/meshtastic-mqtt && sudo docker compose up -d --no-deps malla-web` (recreated in 28 s, data untouched in `./malla`). Then `docker port malla-web` = `5008/tcp -> 0.0.0.0:8080` and `curl localhost:8080` = 200.
+- `docker-compose.override.yml` on the Pi only configures `oktomqtt` (stopped), so it is not the cause. The main compose file is not in the repo (only `cnjmesh2/config/docker-compose.override.yml` and `mosquitto.conf`).
+- Mistake by Claude: suggested testing `localhost:5008` on cnjmesh2, the exact trap warned about in `docs/ports-quick-reference.md` (5008 is cnjmesh1's host port and cnjmesh2's container port). Caught by the refused 8080 test, not by the port.
+- Two Malla instances: cnjmesh1 `mqtt-malla-web-1` (host 5008, malla.cnjmesh.me) and cnjmesh2 `malla-web` (host 8080 -> container 5008, malla2.cnjmesh.me).
+- Open: confirm malla2.cnjmesh.me loads on Charlie's phone; find out what recreated the container without ports (`docker inspect malla-web` labels/created, before the fix this was not captured); consider a watchdog check that the published port still answers (a container "Up" does not prove it is reachable); copy the main compose file into `cnjmesh2/config/`.
