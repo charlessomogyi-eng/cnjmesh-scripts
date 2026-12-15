@@ -10,6 +10,7 @@ mesh/Pi documentation. Last updated: 2026-10-25.
 - `images/` - untouched CHIRP `.img` backups, read from each radio **before** any upload
 - `W2NJR.md` - notes on the W2NJR linked repeater system and what changed
 - `nifog.md` - notes from the CISA NIFOG (calling frequencies, HF emergency channels, GMRS/MURS/FRS)
+- `td-h9-chirp-aprs-fields.md` - TD-H9 native APRS settings as shown in CHIRP (from a Facebook group screenshot) and what to check on K2GIA-7
 - `voice-alert.md` - APRS Voice Alert (144.390 + CTCSS 100) notes and how it applies to our radios
 - `local-repeaters.md` - other local repeaters and nets (K2GE Sayreville, Middlesex Chat Group Net, CJTN)
 
