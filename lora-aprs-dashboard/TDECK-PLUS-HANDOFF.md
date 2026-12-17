@@ -41,6 +41,8 @@ Our nodes:
 
 ## 5. The T-Deck Plus
 
+- Full hardware reference: `T-DECK-PLUS-HARDWARE.md` (Dec 17). Charlie's unit is the 433 MHz **SMA external-antenna** version with the stock 433 whip (no pigtail needed); he has a 32 GB microSD for it.
+
 - Keyboard, screen, built-in GPS, 2000 mAh battery. SX1262 radio.
 - Antenna jack is **U.FL**. For a real antenna you need a U.FL to SMA pigtail, and the case has a knock-out for an external connector. Check connector genders.
 - The GPS module may be u-blox or L76K [?]. Which one Charlie got is not recorded.
