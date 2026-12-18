@@ -650,3 +650,10 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - LoRa profile "EU/WORLD" = 433.775 MHz, SF12, CR 4/5, BW 125 kHz, 20 dBm (matches our nodes). `repeaterMode` false, digipeater off at boot.
 - Wi-Fi setting enabled by default but no network saved; APRS-IS off (server euro.aprs2.net if ever used; ours is rotate.aprs2.net). Bluetooth off, name LoRaTracker, KISS.
 - Setup AP: `LoRa-Tracker-AP`, published default password, 192.168.4.1.
+
+## Dec 18, 16:40: T-Deck (K2GIA-8) as the test tracker for the LoRaAPRSWarDriver app (separate private repo)
+
+- Wardriver chat's instructions (Charlie relayed): on the T-Deck turn Bluetooth on (Setup > Bluetooth; BLE only on this board), Wi-Fi off, APRS-IS off, KISS or TNC2 both fine. On the Android phone do NOT pair in Android Bluetooth settings: open Chrome, loraaprs.io/wardriver, enter K2GIA-8, Connect, pick the device from Chrome's own picker (name `LoRaTracker`). Close any other app (APRS Connect) connected to the tracker first: one BLE link at a time.
+- Checked in F4MLV v2.12.1 source: BLE name default `LoRaTracker`, KISS uses service `00000001-ba2a-46c9-ae49-01b0961f68bb` (TX char ...0003, RX ...0002), TNC2 uses Nordic UART `6E400001-B5A3-F393-E0A9-E50E24DCCA9E`. Enabling Wi-Fi from the settings screen stops BLE ("coexistence"), so Wi-Fi stays off.
+- The on-screen Bluetooth switch sets the running state; the persistent saved value is `bluetooth.active` in the web config (the touch switch handler shows no config save). Set it in the web config so it survives reboots. [read from source, untested on device]
+- Changed plan: keep BLE name `LoRaTracker` (not `LoRaTracker8`) for the wardriver test, since the app's instructions say to pick that name. Rename later only if it clashes with K2GIA-9 in APRS Connect.
