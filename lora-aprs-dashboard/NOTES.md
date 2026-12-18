@@ -642,3 +642,11 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - From another chat: F4MLV has a digipeater fill-in mode. Verified in the F4MLV README and source (v2.12.1): `digipeatAlias` setting (default `WIDE1-1`, separate from the beacon path, selector in the Repeater screen) relays only packets no digi has repeated yet, uses up `WIDE1-1` and leaves `WIDE2-1`; self-echo guard (won't repeat its own beacon sent back) and won't repeat when the alias is already used (`ALIAS*`).
 - Source: the on/off flag `digipeaterActive` starts **false at every boot** and is toggled from the menu/Repeater screen; it is not saved in config (no save found), so it falls back to off after any reboot. [read from source, not tested on the device]
 - Plan (other chat's suggestion, Charlie not yet decided): leave fill-in off by default, turn it on only where K2GIA-10 doesn't reach. Dec 2 "no digi on the handheld" decision rested on a weak forum source; this narrows it to fill-in only, by choice. Risk: both K2GIA-10 and the T-Deck repeating the same packet (untested).
+
+## Dec 17, 19:15: F4MLV defaults that matter for K2GIA-8 (read from source, v2.12.1)
+
+- Beacon **path defaults to `WIDE1-1` only** (`other.path`). Must be changed to `WIDE1-1,WIDE2-1` in web config.
+- 4 beacon profiles, callsigns NOCALL-7..-10, SmartBeacon on; profile 1 = runner symbol `[` and SLOW settings, profile 2 = `<` MEDIUM, profiles 3-4 = `>` (car) FAST. Set profile 1 to K2GIA-8, car symbol, FAST/car.
+- LoRa profile "EU/WORLD" = 433.775 MHz, SF12, CR 4/5, BW 125 kHz, 20 dBm (matches our nodes). `repeaterMode` false, digipeater off at boot.
+- Wi-Fi setting enabled by default but no network saved; APRS-IS off (server euro.aprs2.net if ever used; ours is rotate.aprs2.net). Bluetooth off, name LoRaTracker, KISS.
+- Setup AP: `LoRa-Tracker-AP`, published default password, 192.168.4.1.
