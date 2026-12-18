@@ -635,3 +635,10 @@ Separate finding: the webhook in cnjmesh3's disk-temp-watchdog.service and peer-
 - Source check: with BLE connected the main loop still runs GPS and beaconing, and every received LoRa packet is forwarded to the phone. So the T-Deck keeps beaconing as K2GIA-8 while the app handles messages. Not tested on air yet.
 - Caveats from APRS-CONNECT.md: the app builds the frame, so messages go out under the app's Station identity (currently K2GIA-7, earlier -6), not -8; only one BLE link is live (T-Deck replaces -9 or the TD-H9); keep the app's Beaconing OFF so the phone doesn't send a second position.
 - F4MLV wiki: Wi-Fi and BLE off by default to save memory; avoid running Wi-Fi and BLE together.
+
+## Dec 17, 19:10: T-Deck firmware confirmed F4MLV; fill-in digipeater checked
+
+- Charlie (19:08): going with F4MLV (not Platy) for the T-Deck Plus.
+- From another chat: F4MLV has a digipeater fill-in mode. Verified in the F4MLV README and source (v2.12.1): `digipeatAlias` setting (default `WIDE1-1`, separate from the beacon path, selector in the Repeater screen) relays only packets no digi has repeated yet, uses up `WIDE1-1` and leaves `WIDE2-1`; self-echo guard (won't repeat its own beacon sent back) and won't repeat when the alias is already used (`ALIAS*`).
+- Source: the on/off flag `digipeaterActive` starts **false at every boot** and is toggled from the menu/Repeater screen; it is not saved in config (no save found), so it falls back to off after any reboot. [read from source, not tested on the device]
+- Plan (other chat's suggestion, Charlie not yet decided): leave fill-in off by default, turn it on only where K2GIA-10 doesn't reach. Dec 2 "no digi on the handheld" decision rested on a weak forum source; this narrows it to fill-in only, by choice. Risk: both K2GIA-10 and the T-Deck repeating the same packet (untested).
