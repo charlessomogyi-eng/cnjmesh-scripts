@@ -1,0 +1,7 @@
+# Netlify config for cnjmesh.me (static site, no build step).
+# Only the website folder is published. The ignore line skips the deploy when a push
+# changes nothing in website/cnjmesh-me (or this file), because every production
+# deploy costs 15 Netlify credits and the repo also holds Pi scripts and notes.
+[build]
+  publish = "website/cnjmesh-me"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF website/cnjmesh-me netlify.toml"

@@ -67,3 +67,8 @@ Charles deployed the corrected `getting-started.html` to cnjmesh.me via Netlify 
 - The button is a `.link-btn`, so the dormant "Currently unavailable" script already covers it by hostname. When the status checker (todo 15) is built, add `aprs.cnjmesh.me` to the hosts it checks.
 - Dec 6 17:40: status checker built (`watchdogs/status-checker/`, todo 15): runs on cnjmesh3 port 8092, served as https://status.cnjmesh.me via cnjmesh1's tunnel; alerts to #cnj-infrastructure-alerts optional. Homepage unchanged (its Nov 6 script already reads that URL). Install pending.
 - **Deployed 2026-12-06 17:46** (Charlie dragged the new folder; APRS button and both counters at 9). `website/cnjmesh-me/` matches live.
+
+## Update 2026-12-19: Git deploy prepared (not yet linked)
+- Added `netlify.toml` at the repo root: publishes `website/cnjmesh-me/` with no build step, and skips the deploy when a push changes nothing under `website/cnjmesh-me` or the toml itself (each production deploy costs 15 Netlify credits; free plan is 300 credits per team per month, and running out pauses every site on the team).
+- Plan: in Netlify, project cnjmesh.me > Project configuration > Continuous deployment > Repository > Link repository > GitHub > charlessomogyi-eng/cnjmesh-scripts, branch main, build command blank. Until that link is made, deploys are still the manual folder drag.
+- The cnjmesh.me site has no Netlify Forms (the contact page embeds a Google Form), so no form check is needed for it.
