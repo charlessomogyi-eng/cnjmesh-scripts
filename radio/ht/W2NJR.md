@@ -54,6 +54,20 @@ Howell 440.300 (KB2RF, +5), Toms River 447.51875 (AC2DW, CC2), Manahawkin 445.42
 - NJECT, Thursday 8:30 PM
 - NJ/NY YL Net, Wednesday 9:00 PM
 
+## New-site watch (not yet programmable)
+
+- **Egg Harbor Township (Atlantic County):** a Facebook post by John Vitale (seen 2026-12-19)
+  says it went live on the W2NJR system as of Fri 2026-12-18, thanks to K2CB Eric. As of
+  2026-12-19 it is not on w2njr.net or RepeaterBook, so **frequency, offset and tone are
+  unknown**. W2NJR is PL 141.3 everywhere else, but do not assume. This is Egg Harbor Township,
+  not Little Egg Harbor (Ocean County). About 60-70 miles from home, so a travel/shore-trip entry.
+- **Camden:** an older, undated copy of the W2NJR page showed Camden 445.275, -5, 141.3 as
+  "Coming Soon". Unconfirmed; not on the current site.
+- w2njr.net says it is still looking for sites in Atlantic, Cape May, Burlington and Camden
+  counties, so more additions in South Jersey are likely.
+- Re-check w2njr.net and RepeaterBook (search "W2NJR") before each programming session; add a
+  row to `codeplugs/W2NJR_analog_CHIRP.csv` only once the frequency is confirmed.
+
 ## Stale-entry watch
 
 RepeaterBook still lists a W2NJR West Orange machine on 440.050 (+5, 141.3) that is not on the
